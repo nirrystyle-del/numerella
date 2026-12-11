@@ -1,0 +1,39 @@
+{
+  "card": 13,
+  "name": "Smrt",
+  "klicova_slova": [
+    "proměna",
+    "konec starého",
+    "nové zrození",
+    "odvaha pustit",
+    "živé emoce"
+  ],
+  "obecne": "Smrt v matici vždy znamená proměnu a nové zrození. Karta říká, že něco ve Vašem životě dosloužilo: práce, zvyk, vztah k věci nebo způsob myšlení. Čím lehčeji to pustíte, tím rychleji se uvolní místo pro nové.",
+  "pozice": {
+    "situace": "Právě teď se ve Vašem životě něco uzavírá. Možná to cítíte už delší dobu: práce přestala naplňovat, rozhovory s některými lidmi pokračují jen ze zvyku a plán, který Vás kdysi hřál, už netáhne. Je to fáze proměny a k ní patří i trocha neklidu.",
+    "prekazka": "Brzdí Vás snaha držet se toho, co dávno nefunguje, protože známé se zdá bezpečnější. Třináctka v mínusu se bojí změn, nechává věci rozdělané a hromadí kolem sebe nepořádek. Když jí v životě chybí skutečné emoce, hledá adrenalin ve zbytečném riziku.",
+    "rada": "Vyberte jednu věc, která už odumřela, a ukončete ji ještě tento týden. Může to být rozdělaný projekt, skříň plná oblečení, které nenosíte, nebo závazek, který plníte jen ze zvyku. Do uvolněného místa pak pozvěte něco nového, třeba kurz, neznámé místo nebo zážitek, při kterém se Vám rozbuší srdce.",
+    "ja": "V tomto vztahu procházíte proměnou. To, co Vám dřív stačilo, už nestačí, a cítíte potřebu víc živých emocí a nových zážitků. Dovolte si tu změnu v sobě přiznat, i když ji zatím neumíte pojmenovat.",
+    "partner": "Partner teď může sám procházet změnami: něco ve svém životě uzavírá nebo hledá nový směr. Do vztahu přináší pohyb a možná i trochu neklidu. Nechte ho projít proměnou jeho vlastním tempem a nevykládejte si ji předem.",
+    "mezi_nami": "Mezi Vámi končí jedna etapa a začíná další. Staré zvyky, role a nevyslovené dohody přestávají fungovat a vztah si žádá novou podobu. Lekcí je pustit, co se usadilo v rutině, a vymyslet spolu něco nového, třeba místo, kde jste ještě nebyli, nebo nový společný rituál."
+  },
+  "ru": {
+    "name": "Смерть",
+    "klicova_slova": [
+      "трансформация",
+      "конец старого",
+      "новое рождение",
+      "смелость отпустить",
+      "яркие эмоции"
+    ],
+    "obecne": "Смерть в матрице всегда означает трансформацию и новое рождение. Карта говорит, что что-то в Вашей жизни отслужило своё: работа, привычка, отношение к вещи или способ мышления. Чем легче Вы это отпустите, тем быстрее освободится место для нового.",
+    "pozice": {
+      "situace": "Сейчас в Вашей жизни что-то завершается. Возможно, Вы чувствуете это уже давно: работа перестала наполнять, разговоры с некоторыми людьми идут только по привычке, и план, который когда-то грел, больше не тянет. Это фаза трансформации, и к ней относится немного беспокойства.",
+      "prekazka": "Вас тормозит желание держаться за то, что давно не работает, потому что знакомое кажется безопаснее. Тринадцатка в минусе боится перемен, оставляет дела незаконченными и копит вокруг себя беспорядок. Когда ей не хватает настоящих эмоций, она ищет адреналин в ненужном риске.",
+      "rada": "Выберите одну вещь, которая уже умерла, и завершите её ещё на этой неделе. Это может быть незаконченный проект, шкаф с одеждой, которую Вы не носите, или обязательство, которое Вы выполняете только по привычке. На освободившееся место пригласите что-то новое, например курс, незнакомое место или впечатление, от которого забьётся сердце.",
+      "ja": "В этих отношениях Вы проходите трансформацию. То, чего Вам раньше хватало, уже не хватает, и Вы чувствуете потребность в ярких эмоциях и новых впечатлениях. Позвольте себе признать эту перемену внутри, даже если пока не умеете её назвать.",
+      "partner": "Партнёр сейчас может сам быть в фазе перемен, что-то в своей жизни завершать или искать новое направление. Он приносит в отношения движение и, возможно, немного беспокойства. Дайте ему пройти свою трансформацию в своём темпе и не толкуйте её заранее.",
+      "mezi_nami": "Между Вами заканчивается один этап и начинается следующий. Старые привычки, роли и невысказанные договорённости перестают работать, и отношения требуют новой формы. Урок в том, чтобы отпустить то, что осело в рутине, и придумать вместе что-то новое, например место, где Вы ещё не были, или новый общий ритуал."
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "card": 3,
+  "name": "Císařovna",
+  "klicova_slova": [
+    "ženskost",
+    "tvoření",
+    "hojnost",
+    "potěšení",
+    "uvolnění"
+  ],
+  "obecne": "Císařovna přichází, když je čas tvořit a užívat si. Je to pravá ženská energie krásy, hojnosti a plodnosti, která roste z uvolnění a potěšení. Karta Vám připomíná, že všechno nést a hlídat sama opravdu nemusíte.",
+  "pozice": {
+    "situace": "Teď je ve Vašem životě prostor tvořit něco hmatatelného: projekt, vlastní produkt, domov, zahradu, rodinu. Věci rostou, když se o ně staráte s radostí, a důležitou roli mohou hrát ženy kolem Vás: maminka, kamarádky, kolegyně. Situace Vám přeje, pokud si ji dovolíte i užívat.",
+    "prekazka": "Brzdí Vás kontrola. Hlídáte, jak to dělají ostatní, držíte v hlavě nákup, účty i program celé rodiny a žijete podle hesla „všechno zvládnu sama“. Možná máte napjatý vztah s maminkou nebo se ženami kolem sebe, a právě tam Vám uniká síla.",
+    "rada": "Vyberte jednu věc, kterou máte pod kontrolou, a pusťte ji úplně, ať ji někdo jiný udělá po svém. Udělejte něco krásného pro sebe: oblečte se tak, aby Vás těšil pohled do zrcadla, upečte něco nebo dokončete rozdělanou ruční práci. A zavolejte mamince nebo kamarádce jen tak, bez důvodu.",
+    "ja": "Ve vztahu teď dáváte hodně péče a tepla a možná nesete i víc odpovědnosti, než je nutné. Umíte vytvořit krásný domov a postarat se o všechny. Všimněte si, kde partnera opravujete a vysvětlujete mu, jak se věci dělají správně.",
+    "partner": "Partner potřebuje cítit, že mu věříte a že ho obdivujete. Když dostane prostor rozhodovat a nést odpovědnost, může v tom vyrůst a ukázat, co v něm je. Jeho způsob řešení se může lišit od Vašeho a i to je v pořádku.",
+    "mezi_nami": "Mezi Vámi je prostor pro hojnost a pohodu, vztah může přinášet radost, krásu a společné tvoření. Lekcí je rozdělení rolí: Vy přinášíte uvolnění a potěšení, on dostává prostor pro vedení a odpovědnost. Čím méně spolu soupeříte o to, kdo to zvládne lépe, tím víc lásky mezi Vámi zůstane."
+  },
+  "ru": {
+    "klicova_slova": [
+      "женственность",
+      "творение",
+      "изобилие",
+      "удовольствие",
+      "расслабление"
+    ],
+    "obecne": "Императрица приходит, когда пора творить и наслаждаться. Это настоящая женская энергия красоты, изобилия и плодородия, которая растёт из расслабления и удовольствия. Карта напоминает Вам, что нести и контролировать всё самой правда не обязательно.",
+    "pozice": {
+      "situace": "Сейчас в Вашей жизни есть пространство создавать что-то осязаемое: проект, собственный продукт, дом, сад, семью. Всё растёт, когда Вы заботитесь об этом с радостью, и важную роль могут играть женщины вокруг Вас, мама, подруги, коллеги. Ситуация Вам благоприятствует, если Вы позволите себе ею и наслаждаться.",
+      "prekazka": "Вас тормозит контроль. Вы следите, как делают другие, держите в голове покупки, счета и расписание всей семьи и живёте под девизом «я всё сама». Возможно, у Вас напряжённые отношения с мамой или с женщинами вокруг, и именно там утекает сила.",
+      "rada": "Выберите одно дело, которое у Вас под контролем, и отпустите его полностью, пусть кто-то сделает его по-своему. Сделайте что-то красивое для себя: оденьтесь так, чтобы Вас радовал взгляд в зеркало, испеките что-нибудь или закончите начатое рукоделие. И позвоните маме или подруге просто так, без повода.",
+      "ja": "В отношениях Вы сейчас даёте много заботы и тепла и, возможно, несёте больше ответственности, чем нужно. Вы умеете создать красивый дом и позаботиться обо всех. Заметьте, где Вы поправляете партнёра и объясняете ему, как делать правильно.",
+      "partner": "Партнёру важно чувствовать, что Вы ему доверяете и восхищаетесь им. Когда у него есть пространство решать и нести ответственность, он может в этом вырасти и показать, что в нём есть. Его способ решать вопросы может отличаться от Вашего, и это тоже нормально.",
+      "mezi_nami": "Между Вами есть пространство для изобилия и уюта, отношения могут приносить радость, красоту и совместное творчество. Урок в распределении ролей: Вы приносите расслабление и удовольствие, он получает пространство для лидерства и ответственности. Чем меньше Вы соревнуетесь, кто справится лучше, тем больше любви между Вами останется."
+    }
+  }
+}

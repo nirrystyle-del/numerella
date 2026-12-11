@@ -1,0 +1,39 @@
+{
+  "card": 16,
+  "name": "Věž",
+  "klicova_slova": [
+    "rychlá proměna",
+    "probuzení",
+    "uvolnění starého",
+    "vhled",
+    "síla ducha"
+  ],
+  "obecne": "Věž je arkán duchovního probuzení. Přichází, když se něco zastaralého začne kymácet, aby uvolnilo místo novému a lepšímu. Bourá jen to, co už dosloužilo, a člověk s její silou se po každém otřesu zvedne jako pták Fénix.",
+  "pozice": {
+    "situace": "Právě teď se ve Vaší situaci něco hýbe rychleji, než se Vám líbí. Plán se mění, staré pravidlo přestává platit nebo vyjde najevo, jak se věci skutečně mají. Věž odnáší iluze a ukazuje pravdu, i když je zpočátku nepohodlná.",
+    "prekazka": "Brzdí Vás lpění na tom, co znáte: na věcech, na lidech, na práci nebo na představě, jak by to mělo být. Věž v mínusu přináší i pýchu a pocit, že správný je jen Váš názor. Čím pevněji se držíte, tím víc se to kolem Vás třese.",
+    "rada": "Pusťte dnes jednu věc, kterou držíte jen ze strachu, že o ni přijdete. Vyneste z bytu, co se tam roky hromadí, zrušte závazek, který Vás dusí, nebo si přiznejte pravdu, které se vyhýbáte. Ke svému cíli si pak připište, komu má pomoct, protože Věž dává sílu cílům s vyšším smyslem.",
+    "ja": "V tomto vztahu se ve Vás něco probouzí a staré představy o tom, jak má vztah vypadat, se rozpadají. Vidíte jasněji a už nechcete předstírat. Zkuste tuhle jasnost unést v klidu a nejednat v prvním návalu emocí.",
+    "partner": "Partner může procházet vlastním obdobím změn a přehodnocovat, co je pro něj důležité. Do vztahu přináší pohyb, upřímnost a možná i otřes, který bourá zaběhnuté zvyky. Neberte jeho proměnu osobně a dejte mu čas, aby se v ní našel.",
+    "mezi_nami": "Mezi Vámi se teď bourá to, co stálo na zvyku nebo na nevyslovených očekáváních. Přichází chvíle pravdy, která může vztah posunout výš, když ji oba přijmete s respektem. Lekcí je mluvit otevřeně o tom, co spolu chcete zažít dál, a domluvit se na jednom slově, které v hádce znamená stop."
+  },
+  "ru": {
+    "name": "Башня",
+    "klicova_slova": [
+      "быстрая трансформация",
+      "пробуждение",
+      "освобождение от старого",
+      "прозрение",
+      "сила духа"
+    ],
+    "obecne": "Башня это аркан духовного пробуждения. Она приходит, когда что-то устаревшее начинает шататься, чтобы освободить место новому и лучшему. Она рушит только то, что уже отслужило, и человек с её силой после каждого потрясения поднимается, как птица Феникс.",
+    "pozice": {
+      "situace": "Сейчас в Вашей ситуации что-то движется быстрее, чем Вам нравится. План меняется, старое правило перестаёт действовать или выясняется, как всё обстоит на самом деле. Башня уносит иллюзии и показывает правду, даже если поначалу она неудобна.",
+      "prekazka": "Вас тормозит привязанность к знакомому: к вещам, к людям, к работе или к представлению, как всё должно быть. Башня в минусе приносит и гордыню, и ощущение, что правильное мнение только Ваше. Чем крепче Вы держитесь, тем сильнее вокруг Вас трясёт.",
+      "rada": "Отпустите сегодня одну вещь, которую держите только из страха её потерять. Вынесите из квартиры то, что копится там годами, отмените обязательство, которое Вас душит, или признайте правду, которой избегаете. К своей цели допишите, кому она должна помочь, потому что Башня даёт силу целям с высшим смыслом.",
+      "ja": "В этих отношениях в Вас что-то пробуждается, и старые представления о том, какими должны быть отношения, рассыпаются. Вы видите яснее и больше не хотите притворяться. Позвольте себе выдержать эту ясность спокойно и не действовать на первой волне эмоций.",
+      "partner": "Партнёр может проходить свой период перемен и пересматривать, что для него важно. Он приносит в отношения движение, искренность и, возможно, встряску, которая ломает устоявшиеся привычки. Не принимайте его трансформацию на свой счёт и дайте ему время найти себя в ней.",
+      "mezi_nami": "Между Вами сейчас рушится то, что держалось на привычке или на невысказанных ожиданиях. Приходит момент правды, который может поднять отношения выше, если Вы оба примете его с уважением. Урок в том, чтобы открыто говорить о том, что Вы хотите прожить вместе дальше, и договориться об одном слове, которое в ссоре означает стоп."
+    }
+  }
+}

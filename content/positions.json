@@ -1,0 +1,141 @@
+{
+  "zony": [
+    {
+      "id": "stred",
+      "body": [
+        "E"
+      ],
+      "nazev": "Mise duše",
+      "kde": "ve středu matice",
+      "o": "Střed matice. Vaše hlavní energie a smysl, ke kterému jdete celý život.",
+      "dnes": "Den Vás může posunout k Vaší hlavní misi. Přibude chuti do života, síly a pracovního tahu. Když ji ale budete dusit, můžete mít pocit, že jste sami sobě vzdálení a žijete cizí den."
+    },
+    {
+      "id": "vyssi_ja",
+      "body": [
+        "A"
+      ],
+      "nazev": "Vyšší já",
+      "kde": "na bodě vyššího já",
+      "o": "Den narození. Kým jste ve své síle a jak Vás vidí ostatní.",
+      "dnes": "Ozývá se Vaše vyšší já. Snadno se ukážete v nejlepším světle a lidé Vás uslyší. V mínusu se mohou vrátit staré pochybnosti o tom, kdo vlastně jste."
+    },
+    {
+      "id": "linie_vyssiho_ja",
+      "body": [
+        "A1",
+        "A2"
+      ],
+      "nazev": "Linie vyššího já",
+      "kde": "na linii vyššího já",
+      "o": "Cesta od středu k Vašemu vyššímu já. Jak dorůstáte do své nejlepší verze.",
+      "dnes": "Den se dotýká cesty k Vaší nejlepší verzi. Dobrý čas pro rozhodnutí, která děláte sami za sebe, bez ohledu na názory okolí."
+    },
+    {
+      "id": "talent",
+      "body": [
+        "B"
+      ],
+      "nazev": "Talent",
+      "kde": "na bodě talentu",
+      "o": "Měsíc narození. Dar, se kterým jste přišli a který Vám jde sám od sebe.",
+      "dnes": "Probouzí se Váš talent. Co dnes uděláte rukama nebo hlavou, půjde lehčeji než jindy. Když ho necháte ležet ladem, může přijít nuda a podráždění."
+    },
+    {
+      "id": "linie_talentu",
+      "body": [
+        "B1",
+        "B2"
+      ],
+      "nazev": "Linie talentu",
+      "kde": "na linii talentu",
+      "o": "Cesta od středu k Vašemu talentu. Jak svůj dar rozvíjíte a ukazujete světu.",
+      "dnes": "Den leží na cestě k Vašemu talentu. Hodí se učit se, zkoušet nové a ukázat svou práci ostatním."
+    },
+    {
+      "id": "financni_karma",
+      "body": [
+        "C"
+      ],
+      "nazev": "Finanční karma",
+      "kde": "na bodě finanční karmy",
+      "o": "Rok narození. Jak k Vám přicházejí peníze a co se kolem nich máte naučit.",
+      "dnes": "Peníze se dnes mohou hýbat rychleji, přicházet i odcházet. Sledujte, jak s nimi zacházíte, a finanční rozhodnutí dělejte s chladnou hlavou."
+    },
+    {
+      "id": "linie_penez",
+      "body": [
+        "C1",
+        "C2"
+      ],
+      "nazev": "Linie peněz",
+      "kde": "na linii peněz",
+      "o": "Cesta od středu k penězům. Jak se Vaše energie mění v práci a výdělek.",
+      "dnes": "Den se dotýká Vaší linie peněz. Vyplatí se nabídnout svou práci, říct si o odměnu nebo uklidit ve financích."
+    },
+    {
+      "id": "hlavni_karma",
+      "body": [
+        "D"
+      ],
+      "nazev": "Hlavní karma minulého života",
+      "kde": "na bodě hlavní karmy",
+      "o": "Spodní bod. Úkol, který si nesete z minula a který se opakuje, dokud ho nezpracujete.",
+      "dnes": "Mohou se vrátit staré situace a reakce, které dobře znáte. Je to šance zachovat se tentokrát po svém a uzavřít kus starého příběhu."
+    },
+    {
+      "id": "linie_vztahu",
+      "body": [
+        "D1",
+        "D2"
+      ],
+      "nazev": "Linie vztahů",
+      "kde": "na linii vztahů",
+      "o": "Cesta od středu dolů. Partner, blízcí a to, jak se ve vztazích cítíte.",
+      "dnes": "Hlavním tématem dne budou vztahy: partner, blízcí a to, jak se vedle nich cítíte. Dobrý den pro upřímný rozhovor."
+    },
+    {
+      "id": "kanal",
+      "body": [
+        "L",
+        "M",
+        "R"
+      ],
+      "nazev": "Kanál lásky a peněz",
+      "kde": "v kanálu lásky a peněz",
+      "o": "Místo, kde se u Vás potkávají vztahy a peníze.",
+      "dnes": "Co se dnes stane ve vztazích, se může odrazit na financích, a naopak. Hlídejte, abyste za lásku neplatili penězi ani peníze nekupovali za cenu vztahu."
+    },
+    {
+      "id": "linie_otce",
+      "body": [
+        "F",
+        "F1",
+        "F2",
+        "Y",
+        "Y1",
+        "Y2"
+      ],
+      "nazev": "Rodová linie otce",
+      "kde": "na rodové linii otce",
+      "o": "Diagonála od levého horního rohu k pravému dolnímu. Co jste zdědili po otcově rodu.",
+      "dnes": "Může se ozvat vztah s otcem, s muži kolem Vás nebo s Vaší vlastní mužskou energií: síla, rozhodnost, schopnost se prosadit. Dobrý den podívat se, co Vám otcův rod dal do vínku a co z jeho strany dodnes bolí."
+    },
+    {
+      "id": "linie_matky",
+      "body": [
+        "P",
+        "P1",
+        "P2",
+        "X",
+        "X1",
+        "X2"
+      ],
+      "nazev": "Rodová linie matky",
+      "kde": "na rodové linii matky",
+      "o": "Diagonála od pravého horního rohu k levému dolnímu. Co jste zdědili po matčině rodu.",
+      "dnes": "Může se ozvat vztah s matkou, se ženami kolem Vás nebo s Vaší vlastní ženskou energií: péče, něha, schopnost přijímat. Dobrý den podívat se, co Vám matčin rod dal do vínku a co z jeho strany dodnes bolí."
+    }
+  ],
+  "host": "Dnešní energii ve své matici nemáte. Přichází k Vám jako host: přináší téma, které u Vás není každodenní, a proto ho dnes můžete vnímat silněji."
+}

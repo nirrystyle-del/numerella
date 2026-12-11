@@ -1,0 +1,39 @@
+{
+  "card": 21,
+  "name": "Svět",
+  "klicova_slova": [
+    "široké obzory",
+    "mír",
+    "diplomacie",
+    "otevřenost",
+    "prosperita"
+  ],
+  "obecne": "Svět je energie míru, prosperity a širokých obzorů. Karta přichází, když je čas otevřít se novému, vystoupit z úzkých představ a podívat se na situaci s větším nadhledem. Připomíná Vám, že můžete být doma kdekoli a s kýmkoli.",
+  "pozice": {
+    "situace": "Právě teď se Vaše situace otevírá do šíře: nové kontakty, cesty, projekty nebo lidé z jiného prostředí. Hodně se teď dá získat díky komunikaci a ochotě porozumět. Svět ukazuje, že řešení leží za hranicí Vašich zvyků.",
+    "prekazka": "Brzdí Vás omezující přesvědčení a hotové názory, třeba „velké peníze se poctivě vydělat nedají“. Jednadvacítka v mínusu soudí rychleji, než pozná, stěžuje si na všechno kolem a spěchá, takže snadno sáhne po půjčce. Úzký pohled Vám teď zavírá dveře, které jsou na dosah.",
+    "rada": "Napište si jedno přesvědčení, které Vás omezuje, a přepište ho na opak. Popovídejte si s někým, kdo žije úplně jinak než Vy, a opravdu poslouchejte. S velkými rozhodnutími a hlavně s půjčkami nespěchejte. Svět odměňuje trpělivost.",
+    "ja": "V tomto vztahu toužíte po volnosti, prostoru a společných obzorech. Umíte druhému porozumět a najít slova i tam, kde jiní mlčí. Všimněte si jen, kde ho posuzujete podle svých šablon dřív, než se zeptáte.",
+    "partner": "Partner teď do vztahu přináší jiný pohled, jiné zvyky nebo touhu po pohybu a nových zážitcích. Může mít potřebu cestovat, učit se a rozšiřovat svůj svět. Přijměte jeho odlišnost se zvědavostí, právě ona Vám může otevřít nové obzory.",
+    "mezi_nami": "Mezi Vámi je prostor pro mír a vzájemné obohacení, dva různé světy se tu mohou spojit v jeden širší. Vztah roste, když spolu objevujete nové, cestujete, učíte se nebo poznáváte jiné lidi. Lekcí je naslouchat druhému, zopakovat jeho názor vlastními slovy a teprve potom říct svůj."
+  },
+  "ru": {
+    "name": "Мир",
+    "klicova_slova": [
+      "широкие горизонты",
+      "мир",
+      "дипломатия",
+      "открытость",
+      "процветание"
+    ],
+    "obecne": "Мир это энергия мира, процветания и широких горизонтов. Карта приходит, когда пора открыться новому, выйти из узких представлений и посмотреть на ситуацию шире. Она напоминает, что Вы можете быть дома где угодно и с кем угодно.",
+    "pozice": {
+      "situace": "Сейчас Ваша ситуация раскрывается вширь: новые контакты, поездки, проекты или люди из другой среды. Многого сейчас можно добиться благодаря общению и готовности понять. Мир показывает, что решение лежит за границей Ваших привычек.",
+      "prekazka": "Вас тормозят ограничивающие убеждения и готовые мнения, например «большие деньги честно не заработать». Двадцать первая энергия в минусе судит быстрее, чем узнаёт, жалуется на всё вокруг и спешит, поэтому легко берёт кредит. Узкий взгляд сейчас закрывает перед Вами двери, которые совсем рядом.",
+      "rada": "Запишите одно убеждение, которое Вас ограничивает, и перепишите его на противоположное. Поговорите с кем-то, кто живёт совсем иначе, чем Вы, и по-настоящему слушайте. С большими решениями и особенно с кредитами не спешите, Мир вознаграждает терпение.",
+      "ja": "В этих отношениях Вам хочется свободы, пространства и общих горизонтов. Вы умеете понять другого и найти слова даже там, где другие молчат. Заметьте только, где Вы судите его по своим шаблонам раньше, чем спросите.",
+      "partner": "Партнёр сейчас приносит в отношения другой взгляд, другие привычки или стремление к движению и новым впечатлениям. У него может быть потребность путешествовать, учиться и расширять свой мир. Примите его непохожесть с любопытством, именно она может открыть Вам новые горизонты.",
+      "mezi_nami": "Между Вами есть пространство для мира и взаимного обогащения, два разных мира могут здесь соединиться в один, более широкий. Отношения растут, когда Вы вместе открываете новое, путешествуете, учитесь или знакомитесь с другими людьми. Урок в том, чтобы слушать другого, повторить его мнение своими словами и только потом сказать своё."
+    }
+  }
+}

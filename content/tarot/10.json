@@ -1,0 +1,38 @@
+{
+  "card": 10,
+  "name": "Kolo štěstí",
+  "klicova_slova": [
+    "štěstí",
+    "intuice",
+    "vnitřní hlas",
+    "lehkost",
+    "změna"
+  ],
+  "obecne": "Kolo štěstí přichází, když se věci dávají do pohybu a život Vám nabízí šťastné shody okolností. Je to energie intuice, vnitřního hlasu a lehkosti. Karta Vás vybízí věřit nápadům, které přicházejí jako blesk, a brát život trochu jako hru.",
+  "pozice": {
+    "situace": "Ve Vaší situaci se věci mohou otočit rychleji, než čekáte, a lidé a příležitosti se mohou objevit přesně ve chvíli, kdy je potřebujete. Vaše intuice teď dobře vnímá, co bude úspěšné. Otázkou zůstává, jestli víte, co opravdu chcete Vy.",
+    "prekazka": "Brzdí Vás úzkost a hlava plná myšlenek, ve které si přehráváte, co všechno se může pokazit. Možná také věci odkládáte, odpočinek se protáhl na celé dny a nápady se vytratily. A někdy už těžko rozeznáte, co chcete Vy a co chtějí ostatní.",
+    "rada": "Vypište si na papír všechny starosti, až do poslední, a pak si připomeňte, kolikrát se věci vyřešily lépe, než to vypadalo. Zapište si nápad, který Vás nedávno osvítil, a udělejte k němu jeden malý krok. U každého rozhodnutí se sama sebe zeptejte, jestli ho chcete Vy, protože Vaše vlastní přání poznáte podle radosti v těle.",
+    "ja": "Ve vztahu teď hodně cítíte a intuice Vám napovídá víc, než si připouštíte. Zároveň se můžete přizpůsobovat a kývat na přání partnera, i když toužíte po něčem jiném. Když Vás tíží úzkost, můžete mít chuť ho víc kontrolovat.",
+    "partner": "Partner do vztahu přináší lehkost, změnu a chuť nechat věci plynout. Může působit nevyzpytatelně nebo se rozhodovat podle momentálního pocitu. Když k němu přistoupíte s humorem a bez dramatu, může se s Vámi cítit volně a blízko.",
+    "mezi_nami": "Mezi Vámi se něco dává do pohybu a vztah se může posunout do nové fáze. Lekcí je důvěra: k vlastní intuici i k tomu, že se věci mezi Vámi mohou vyvíjet dobře i bez neustálého hlídání. Pomůže říct nahlas jedno své přání, třeba kam chcete jet o víkendu, a brát společný život s lehkostí."
+  },
+  "ru": {
+    "klicova_slova": [
+      "удача",
+      "интуиция",
+      "внутренний голос",
+      "лёгкость",
+      "перемены"
+    ],
+    "obecne": "Колесо Фортуны приходит, когда всё приходит в движение и жизнь предлагает Вам удачные совпадения. Это энергия интуиции, внутреннего голоса и лёгкости. Карта приглашает Вас доверять идеям, которые приходят как вспышка, и относиться к жизни немного как к игре.",
+    "pozice": {
+      "situace": "В Вашей ситуации всё может повернуться быстрее, чем Вы ожидаете, и люди и возможности могут появиться именно тогда, когда они нужны. Ваша интуиция сейчас хорошо чувствует, что будет успешным. Вопрос остаётся в том, знаете ли Вы, чего на самом деле хотите Вы.",
+      "prekazka": "Вас тормозит тревога и голова, полная мыслей, в которой Вы прокручиваете, что всё может пойти не так. Возможно, Вы также откладываете, отдых растянулся на целые дни, и идеи исчезли. А иногда уже трудно различить, чего хотите Вы, а чего хотят другие.",
+      "rada": "Выпишите все тревоги на бумагу, пока они не иссякнут, а потом вспомните, сколько раз всё решалось лучше, чем казалось. Запишите идею, которая недавно Вас озарила, и сделайте к ней один маленький шаг. При каждом решении спрашивайте себя, хотите ли этого Вы, потому что своё настоящее желание Вы узнаете по радости в теле.",
+      "ja": "В отношениях Вы сейчас много чувствуете, и интуиция подсказывает Вам больше, чем Вы себе признаёте. При этом Вы можете подстраиваться и соглашаться с желаниями партнёра, даже если мечтаете о другом. Когда Вас давит тревога, может появиться желание больше его контролировать.",
+      "partner": "Партнёр приносит в отношения лёгкость, перемены и желание отпустить всё течь своим чередом. Он может казаться непредсказуемым или решать по сиюминутному ощущению. Если Вы подойдёте к нему с юмором и без драмы, ему может быть с Вами свободно и близко.",
+      "mezi_nami": "Между Вами что-то приходит в движение, и отношения могут перейти в новую фазу. Урок в доверии, как к собственной интуиции, так и к тому, что всё между Вами может развиваться хорошо и без постоянного контроля. Поможет сказать вслух одно своё желание, например куда Вы хотите поехать на выходных, и относиться к совместной жизни с лёгкостью."
+    }
+  }
+}

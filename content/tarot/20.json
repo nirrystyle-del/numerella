@@ -1,0 +1,39 @@
+{
+  "card": 20,
+  "name": "Soud",
+  "klicova_slova": [
+    "rod",
+    "intuice",
+    "přijetí",
+    "spojování",
+    "projev"
+  ],
+  "obecne": "Soud je energie rodu, předků a velmi silné intuice. Karta přichází, když je čas spojovat, přijímat a slyšet vnitřní hlas, ve kterém mluví zkušenost celé Vaší rodiny. Vybízí Vás také ukázat se a dát o sobě vědět.",
+  "pozice": {
+    "situace": "Právě teď se ve Vaší situaci ozývají rodinná témata, staré vzorce nebo vztah s někým blízkým. Intuice Vám napovídá velmi přesně, i když logika zatím mlčí. Soud ukazuje, že odpověď najdete, když se podíváte na své kořeny.",
+    "prekazka": "Brzdí Vás stará křivda vůči někomu z rodiny nebo věta „s tím už nemluvíme“. Dvacítka v mínusu přináší zlost, netrpělivost a pýchu, která člověka od blízkých odřízne. Přílišné zaměření na hmotné věci Vás teď také vzdaluje od Vaší síly.",
+    "rada": "Zavolejte dnes rodičům, babičce nebo sourozenci a jen se zeptejte, jak se mají. Pokud je vztah složitý, stačí pár minut a klidný tón. Projděte si staré rodinné fotografie nebo se zeptejte na příběh někoho z předků a všímejte si, co Vám při tom intuice napoví.",
+    "ja": "V tomto vztahu do hry vstupuje to, co si nesete z rodiny: představy o tom, jak má vypadat partnerství a domov. Vaše intuice o vztahu ví víc, než zatím říkáte nahlas. Všimněte si, který vzorec je opravdu Váš a který přišel od rodičů.",
+    "partner": "Partner si teď do vztahu nese svou rodinu, její zvyky a svůj vztah k ní. Přináší hloubku, rodové kořeny a možná i téma, které s rodinou ještě neuzavřel. Přistupujte k jeho blízkým s respektem, i když jim úplně nerozumíte.",
+    "mezi_nami": "Mezi Vámi se setkávají dvě rodiny, dva příběhy a dva způsoby, jak žít. Vztah sílí, když umíte přijmout rodinu toho druhého a zároveň si vytvořit vlastní pravidla. Lekcí je spojovat, odpouštět staré křivdy a budovat domov, kde se oba cítíte sami sebou."
+  },
+  "ru": {
+    "name": "Суд",
+    "klicova_slova": [
+      "род",
+      "интуиция",
+      "принятие",
+      "объединение",
+      "проявление"
+    ],
+    "obecne": "Суд это энергия рода, предков и очень сильной интуиции. Карта приходит, когда пора объединять, принимать и слышать внутренний голос, в котором говорит опыт всей Вашей семьи. Она также зовёт Вас показать себя и заявить о себе.",
+    "pozice": {
+      "situace": "Сейчас в Вашей ситуации звучат семейные темы, старые сценарии или отношения с кем-то близким. Интуиция подсказывает очень точно, даже когда логика пока молчит. Суд показывает, что ответ Вы найдёте, посмотрев на свои корни.",
+      "prekazka": "Вас тормозит старая обида на кого-то из семьи или фраза «с ним мы больше не общаемся». Двадцатка в минусе приносит злость, нетерпение и гордыню, которая отрезает человека от близких. Чрезмерная сосредоточенность на материальном сейчас тоже отдаляет Вас от Вашей силы.",
+      "rada": "Позвоните сегодня родителям, бабушке или брату, сестре и просто спросите, как у них дела. Если отношения сложные, хватит нескольких минут и спокойного тона. Пересмотрите старые семейные фотографии или расспросите о судьбе кого-то из предков и замечайте, что при этом подскажет интуиция.",
+      "ja": "В этих отношениях в игру вступает то, что Вы несёте из семьи: представления о том, какими должны быть партнёрство и дом. Ваша интуиция знает об отношениях больше, чем Вы пока говорите вслух. Заметьте, какой сценарий действительно Ваш, а какой пришёл от родителей.",
+      "partner": "Партнёр сейчас приносит в отношения свою семью, её привычки и своё отношение к ней. Он приносит глубину, родовые корни и, возможно, тему, которую ещё не закрыл с семьёй. Относитесь к его близким с уважением, даже если не до конца их понимаете.",
+      "mezi_nami": "Между Вами встречаются две семьи, две истории и два способа жить. Отношения крепнут, когда Вы умеете принять семью другого и при этом создать свои правила. Урок в том, чтобы объединять, прощать старые обиды и строить дом, где Вы оба чувствуете себя собой."
+    }
+  }
+}

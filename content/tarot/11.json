@@ -1,0 +1,38 @@
+{
+  "card": 11,
+  "name": "Síla",
+  "klicova_slova": [
+    "životní energie",
+    "potenciál",
+    "tělo",
+    "domluva",
+    "odpočinek"
+  ],
+  "obecne": "Síla přichází, když je ve Vás víc energie a potenciálu, než si připouštíte. Je to energie lídrů, kteří umí strhnout ostatní a dotáhnout velký plán, a zároveň energie práce s tělem. Karta Vám připomíná, že s lidmi nejvíc dokážete domluvou a že nejvíc toho zvládne odpočaté tělo.",
+  "pozice": {
+    "situace": "Teď máte k dispozici velký náboj síly a chuť pustit se do věcí po hlavě. Lidé kolem Vás cítí, v jakém jste stavu, a když se nabijete Vy, nabijí se i oni. Situace nabízí prostor pro velké ambice a vedení.",
+    "prekazka": "Brzdí Vás tlak a netrpělivost. Chcete mít všechno hned a po svém, a když to nejde, roste ve Vás vztek, který možná ani neukážete a necháte ho v sobě. K tomu se přidává život na plný plyn bez přestávky, při které zapomínáte na odpočinek a na své tělo.",
+    "rada": "Naplánujte si odpočinek stejně vážně jako schůzku a dodržte ho. Energii i vztek pošlete do těla: plavání, rychlá chůze, tanec nebo pár dřepů. A tam, kde obvykle tlačíte, zkuste poprosit a navrhnout plán, ke kterému se ostatní mohou přidat sami.",
+    "ja": "Ve vztahu teď máte hodně energie a chuť věci rychle posouvat. Umíte partnera nabít, povzbudit a dodat mu odvahu. Jen se může stát, že prosadíte svou dřív, než stihne domluvit.",
+    "partner": "Partner je teď plný energie a může mít silnou vůli a vlastní tempo. Potřebuje pohyb, výkon nebo prostor, kam svou sílu poslat. Když mu nabídnete domluvu, může se Vám otevřít ochotněji než ve chvíli, kdy na něj zatlačíte.",
+    "mezi_nami": "Mezi Vámi je hodně síly, vášně a energie, se kterou spolu zvládnete velké věci. Lekcí je naučit se pracovat s napětím: mluvit spolu klidně, nechat druhého říct větu do konce a nepřetlačovat se. Společný pohyb, sport nebo výlet do přírody pomůže, aby se energie mezi Vámi měnila v radost."
+  },
+  "ru": {
+    "klicova_slova": [
+      "жизненная энергия",
+      "потенциал",
+      "тело",
+      "договорённость",
+      "отдых"
+    ],
+    "obecne": "Сила приходит, когда в Вас больше энергии и потенциала, чем Вы себе признаёте. Это энергия лидеров, которые умеют увлечь других и довести большой план до конца, и одновременно энергия работы с телом. Карта напоминает Вам, что с людьми лучше всего продвинуться через договорённость и что больше всего даёт отдохнувшее тело.",
+    "pozice": {
+      "situace": "Сейчас у Вас есть большой заряд силы и желание бросаться в дела с головой. Люди вокруг чувствуют, в каком Вы состоянии, и когда заряжаетесь Вы, заряжаются и они. Ситуация даёт пространство для больших амбиций и лидерства.",
+      "prekazka": "Вас тормозит давление и нетерпение. Хочется всего сразу и по-своему, а когда не получается, в Вас растёт злость, которую Вы, возможно, даже не покажете и оставите внутри. К этому добавляется гонка без перерыва, в которой Вы забываете об отдыхе и о своём теле.",
+      "rada": "Запланируйте отдых так же серьёзно, как встречу, и соблюдите его. Энергию и злость отправьте в тело: плавание, быстрая ходьба, танец или несколько приседаний. А там, где Вы обычно давите, попробуйте попросить и предложить план, к которому другие смогут присоединиться сами.",
+      "ja": "В отношениях у Вас сейчас много энергии и желания быстро двигать всё вперёд. Вы умеете зарядить партнёра, подбодрить и придать ему смелости. Только может случиться, что Вы настоите на своём раньше, чем он успеет договорить.",
+      "partner": "Партнёр сейчас полон энергии, у него может быть сильная воля и собственный темп. Ему нужно движение, результат или пространство, куда направить свою силу. Если Вы предложите ему договориться, он может открыться Вам охотнее, чем в момент, когда Вы на него надавите.",
+      "mezi_nami": "Между Вами много силы, страсти и энергии, с которой Вы вместе справитесь с большими делами. Урок в том, чтобы научиться работать с напряжением: говорить друг с другом спокойно, давать другому договорить и не перетягивать канат. Совместное движение, спорт или поездка на природу помогут, чтобы энергия между Вами превращалась в радость."
+    }
+  }
+}

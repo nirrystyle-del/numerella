@@ -1,0 +1,39 @@
+{
+  "card": 22,
+  "name": "Blázen",
+  "klicova_slova": [
+    "svoboda",
+    "lehkost",
+    "humor",
+    "spontánnost",
+    "zážitky"
+  ],
+  "obecne": "Blázen je energie svobody, humoru a lehkého přístupu k životu. Karta přichází, když berete věci zbytečně vážně nebo když potřebujete vystoupit z rámců, které Vás svazují. Připomíná Vám, že čím lehčeji se na situaci podíváte, tím snáz najdete řešení.",
+  "pozice": {
+    "situace": "Právě teď je ve Vaší situaci prostor pro spontánnost a nové zážitky. Něco Vás láká zkusit to jinak, bez plánu a bez dlouhého vážení. Blázen ukazuje, že se věci pohnou, když přestanete chtít mít všechno pod kontrolou.",
+    "prekazka": "Brzdí Vás omezení, která si nesete v hlavě, a pocit, že Vás něco svazuje: závazek, šéf, rozvrh určený někým jiným nebo dluh. Dvaadvacítka v mínusu lpí na hmotném, dře a žije v úzkých hranicích. Potřeba všechno kontrolovat Vám teď navíc bere lehkost.",
+    "rada": "Udělejte dnes jednu věc spontánně: jeďte jinou cestou, zavolejte kamarádce, se kterou se vždycky nasmějete, nebo si naplánujte malý výlet. Na jednu situaci, která Vás rozčílí, zkuste odpovědět smíchem. A odložte jeden zbytečný závazek, který Vás jen svazuje.",
+    "ja": "V tomto vztahu potřebujete vzduch, svobodu a hodně smíchu. Je Vám dobře, když se nic nemusí a všechno může. Všimněte si, kde Vás něco svazuje, a řekněte to otevřeně a s lehkostí.",
+    "partner": "Partner teď do vztahu přináší lehkost, humor a chuť zažívat něco nového. Může potřebovat víc prostoru a špatně snáší, když ho někdo řídí. Nechte ho dělat věci po svém, bez komentářů a kontrolních otázek.",
+    "mezi_nami": "Mezi Vámi je hravost a energie, která vztah osvěžuje. Vztah dýchá, když si oba necháte dost svobody a hodně se spolu smějete. Lekcí je pustit kontrolu, vymyslet spolu spontánní zážitek a budovat blízkost, ve které se nikdo necítí spoutaný."
+  },
+  "ru": {
+    "name": "Шут",
+    "klicova_slova": [
+      "свобода",
+      "лёгкость",
+      "юмор",
+      "спонтанность",
+      "впечатления"
+    ],
+    "obecne": "Шут это энергия свободы, юмора и лёгкого отношения к жизни. Карта приходит, когда Вы относитесь ко всему слишком серьёзно или когда Вам нужно выйти из рамок, которые Вас сковывают. Она напоминает, что чем легче Вы посмотрите на ситуацию, тем проще найдёте решение.",
+    "pozice": {
+      "situace": "Сейчас в Вашей ситуации есть место для спонтанности и новых впечатлений. Что-то манит Вас попробовать иначе, без плана и без долгих раздумий. Шут показывает, что всё сдвинется, когда Вы перестанете хотеть держать всё под контролем.",
+      "prekazka": "Вас тормозят ограничения, которые Вы носите в голове, и ощущение, что что-то Вас сковывает: обязательство, начальник, расписание, составленное кем-то другим, или долг. Двадцать вторая энергия в минусе цепляется за материальное, тяжело работает и живёт в узких рамках. Потребность всё контролировать сейчас ещё и забирает у Вас лёгкость.",
+      "rada": "Сделайте сегодня одно дело спонтанно: поезжайте другой дорогой, позвоните подруге, с которой всегда смеётесь, или запланируйте маленькую поездку. На одну ситуацию, которая Вас разозлит, попробуйте ответить смехом. И отложите одно ненужное обязательство, которое Вас только сковывает.",
+      "ja": "В этих отношениях Вам нужен воздух, свобода и много смеха. Вам хорошо, когда ничего не обязательно и всё можно. Заметьте, где Вас что-то сковывает, и скажите об этом открыто и легко.",
+      "partner": "Партнёр сейчас приносит в отношения лёгкость, юмор и желание переживать что-то новое. Ему может быть нужно больше пространства, и он плохо переносит, когда им кто-то управляет. Дайте ему делать всё по-своему, без комментариев и контрольных вопросов.",
+      "mezi_nami": "Между Вами игривость и энергия, которая освежает отношения. Отношения дышат, когда Вы оба оставляете друг другу достаточно свободы и много смеётесь вместе. Урок в том, чтобы отпустить контроль, придумать вместе спонтанное приключение и строить близость, в которой никто не чувствует себя скованным."
+    }
+  }
+}

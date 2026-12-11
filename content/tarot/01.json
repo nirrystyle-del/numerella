@@ -1,0 +1,38 @@
+{
+  "card": 1,
+  "name": "Mág",
+  "klicova_slova": [
+    "začátek",
+    "záměr",
+    "síla slova",
+    "nové nápady",
+    "vůdcovství"
+  ],
+  "obecne": "Mág přichází, když je čas začít. Je to energie tvůrce, který si život skládá vlastním záměrem, a věci se mu pohnou hned po prvním kroku. Karta zároveň připomíná, že Vaše slova a přání mají teď velkou váhu. Zacházejte s nimi proto vědomě.",
+  "pozice": {
+    "situace": "Právě teď máte v rukou začátek něčeho nového: nápad, projekt, nový zvyk nebo rozhodnutí, které ve Vás zraje už delší dobu. Okolnosti jsou na Vaší straně a lidé kolem Vás ve Vás mohou vidět víc síly, než cítíte Vy sama. Situace čeká hlavně na to, až začnete.",
+    "prekazka": "Brzdí Vás strach začít a tichá pochybnost, že jste vlastně úplně obyčejná a nikdo by Vám to nevěřil. Může se ozvat i opačná strana Mága: potřeba mít ve všem pravdu a přecitlivělost na kritiku. Obojí Vám bere energii, kterou potřebujete na tvoření.",
+    "rada": "Udělejte první krok ještě dnes, klidně jen na deset minut: napište první odstavec, pošlete první e-mail, zaplaťte první lekci. Nápad, který nosíte v hlavě, si zapište na papír a připište k němu datum, kdy začnete. A když Vás někdo pochválí, poděkujte a nic nevysvětlujte.",
+    "ja": "Ve vztahu teď přinášíte energii, nápady a chuť posunout věci dál. Možná právě Vy přicházíte s plánem na víkend, s novým nápadem nebo s rozhodnutím, na které druhý čeká. Hlídejte si jen, aby se z vedení nestala potřeba mít poslední slovo ve všem.",
+    "partner": "Partner do vztahu přináší energii začátku a vlastní pohled na věci. Může mít chuť rozhodovat a vést a potřebuje cítit, že jeho nápady berete vážně. Jeho slova teď mají váhu, a tak stojí za to poslouchat ho pozorně.",
+    "mezi_nami": "Mezi Vámi je teď hodně tvořivé síly a vztah se může posunout do nové fáze, pokud ji spolu vědomě začnete. Lekcí je mluvit nahlas a s respektem o tom, co chcete, protože slova, která si řeknete, se mezi Vámi rychle zhmotňují. Když se navzájem podporujete a nikdo nikoho neshazuje, můžete spolu vybudovat opravdu hodně."
+  },
+  "ru": {
+    "klicova_slova": [
+      "начало",
+      "намерение",
+      "сила слова",
+      "новые идеи",
+      "лидерство"
+    ],
+    "obecne": "Маг приходит, когда пора начинать. Это энергия творца, который строит жизнь собственным намерением, и дела у него сдвигаются сразу после первого шага. Карта также напоминает, что Ваши слова и желания сейчас имеют большой вес, поэтому обращайтесь с ними осознанно.",
+    "pozice": {
+      "situace": "Прямо сейчас у Вас в руках старт чего-то нового: идея, проект, новая привычка или решение, которое зреет уже давно. Обстоятельства на Вашей стороне, и люди вокруг могут видеть в Вас больше силы, чем чувствуете Вы сама. Ситуация ждёт главным образом того, чтобы Вы начали.",
+      "prekazka": "Вас тормозит страх начать и тихое сомнение, что Вы на самом деле совсем обычная и Вам никто не поверит. Может проявиться и обратная сторона Мага: потребность быть правой во всём и болезненная реакция на критику. И то и другое забирает энергию, которая нужна Вам для творчества.",
+      "rada": "Сделайте первый шаг ещё сегодня, пусть всего на десять минут: напишите первый абзац, отправьте первое письмо, оплатите первое занятие. Идею, которую носите в голове, запишите на бумагу и добавьте дату, когда начнёте. А когда Вас кто-то похвалит, поблагодарите и ничего не объясняйте.",
+      "ja": "В отношениях Вы сейчас приносите энергию, идеи и желание двигать всё дальше. Возможно, именно Вы приходите с планом на выходные, с новой идеей или с решением, которого ждёт другой. Следите только, чтобы лидерство не превратилось в потребность оставлять последнее слово за собой во всём.",
+      "partner": "Партнёр приносит в отношения энергию начала и собственный взгляд на вещи. У него может быть желание решать и вести, и ему важно чувствовать, что Вы серьёзно относитесь к его идеям. Его слова сейчас имеют вес, поэтому стоит слушать его внимательно.",
+      "mezi_nami": "Между Вами сейчас много творческой силы, и отношения могут перейти в новую фазу, если Вы вместе осознанно её начнёте. Урок в том, чтобы вслух и с уважением говорить о том, чего Вы хотите, потому что слова, сказанные друг другу, между Вами быстро воплощаются. Когда Вы поддерживаете друг друга и никто никого не принижает, вместе Вы можете построить очень многое."
+    }
+  }
+}

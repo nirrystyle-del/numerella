@@ -1,0 +1,38 @@
+{
+  "card": 7,
+  "name": "Vůz",
+  "klicova_slova": [
+    "pohyb",
+    "cíl",
+    "vytrvalost",
+    "směr",
+    "týmová síla"
+  ],
+  "obecne": "Vůz přichází, když je čas jet dopředu. Je to energie vítěze a pohybu, která dává rychlost a výkon, pokud ví, kam jede. Karta Vás vybízí vybrat si jeden velký cíl a každý den k němu udělat malý, skutečný krok.",
+  "pozice": {
+    "situace": "Teď je ve Vašem životě hodně pohybu: rozjeté projekty, cesty, změny, spousta úkolů najednou. Máte sílu dosáhnout toho, co chcete, a věci se mohou rozběhnout rychleji, než čekáte. Otázkou je, kterým směrem se Vaše energie právě valí.",
+    "prekazka": "Brzdí Vás rozptýlenost a tisíc drobností, na které se Vaše síla tříští. Možná se ženete za cíli typu „musím“, které Vás jen vyčerpávají, a neumíte včas odpočívat. Může se ozvat i nedůvěra k lidem a netrpělivost, kdy máte chuť ostatní převálcovat.",
+    "rada": "Napište si jeden velký cíl, který Vás opravdu těší, a ještě dnes k němu udělejte jeden krok, třeba jen půl hodiny práce. Dejte důvěru člověku, který Vám nabízí pomoc nebo spolupráci. A netrpělivost pošlete do těla: rychlá chůze, kolo nebo jízda autem s hudbou.",
+    "ja": "Ve vztahu teď máte hodně energie a chuť věci posouvat. Možná spěcháte, plánujete a chcete výsledek hned. Zároveň můžete být ve střehu a zkoumat, jestli se na druhého dá spolehnout.",
+    "partner": "Partner je teď v pohybu, má své cíle a energii jít dopředu. Může působit zaneprázdněně nebo netrpělivě, protože ho žene vlastní tempo. Blízkost s ním roste, když máte společný směr.",
+    "mezi_nami": "Mezi Vámi je síla dvou lidí, kteří spolu mohou dojít daleko, protože tahle energie roste nejrychleji ve dvou. Lekcí je mít společný cíl, který dává smysl oběma, a jet k němu klidně, bez tlačení jeden na druhého. Velká rozhodnutí teď mohou počkat a víc Vás spojí společná aktivita, výlet nebo pohyb."
+  },
+  "ru": {
+    "klicova_slova": [
+      "движение",
+      "цель",
+      "упорство",
+      "направление",
+      "командная сила"
+    ],
+    "obecne": "Колесница приходит, когда пора ехать вперёд. Это энергия победителя и движения, которая даёт скорость и результат, если знает, куда едет. Карта приглашает Вас выбрать одну большую цель и каждый день делать к ней маленький, но настоящий шаг.",
+    "pozice": {
+      "situace": "Сейчас в Вашей жизни много движения: запущенные проекты, поездки, перемены, множество задач одновременно. У Вас есть сила достичь того, чего Вы хотите, и всё может разогнаться быстрее, чем Вы ожидаете. Вопрос в том, в каком направлении сейчас несётся Ваша энергия.",
+      "prekazka": "Вас тормозит рассеянность и тысяча мелочей, о которые дробится Ваша сила. Возможно, Вы едете по целям вида «я должна», которые только истощают, и не умеете вовремя отдыхать. Может проявиться и недоверие к людям, и нетерпение, когда хочется других просто укатать.",
+      "rada": "Запишите одну большую цель, которая Вас по-настоящему радует, и ещё сегодня сделайте к ней один шаг, хотя бы полчаса работы. Доверьтесь человеку, который предлагает Вам помощь или сотрудничество. А нетерпение отправьте в тело: быстрая ходьба, велосипед или поездка на машине с музыкой.",
+      "ja": "В отношениях у Вас сейчас много энергии и желания двигать всё вперёд. Возможно, Вы спешите, планируете и хотите результата сразу. При этом Вы можете быть настороже и проверять, можно ли на другого положиться.",
+      "partner": "Партнёр сейчас в движении, у него свои цели и энергия идти вперёд. Он может казаться занятым или нетерпеливым, потому что его гонит собственный темп. Близость с ним растёт, когда у Вас общее направление.",
+      "mezi_nami": "Между Вами сила двух людей, которые вместе могут далеко зайти, потому что эта энергия растёт быстрее всего вдвоём. Урок в том, чтобы иметь общую цель, которая имеет смысл для обоих, и спокойно двигаться к ней, не давя друг на друга. Большие решения сейчас могут подождать, а больше Вас объединит совместная активность, поездка или движение."
+    }
+  }
+}

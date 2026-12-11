@@ -1,0 +1,39 @@
+{
+  "card": 14,
+  "name": "Mírnost",
+  "klicova_slova": [
+    "rovnováha",
+    "harmonie",
+    "tvoření",
+    "klid",
+    "správná míra"
+  ],
+  "obecne": "Mírnost přichází, když potřebujete najít rovnováhu a znovu se spojit se svou duší. Je to energie zralé duše a tvoření, nejjemnější v celé matici. Karta Vám říká, že klid a správná míra Vám teď otevřou víc než jakákoli snaha.",
+  "pozice": {
+    "situace": "Právě teď se snažíte vyvážit víc věcí najednou: práci, domov, vlastní potřeby i nálady lidí kolem. Situace se pomalu usazuje a spěch jí nepomůže. Čtrnáctka ukazuje, že odpověď přijde ve chvíli, kdy se uklidníte.",
+    "prekazka": "Brzdí Vás ztráta rovnováhy. Nálady se mění z minuty na minutu, drobnost Vás rozladí a netrpělivost Vás žene k ukvapeným rozhodnutím. Může se také vracet stará křivda, kterou pořád nosíte v sobě, nebo chuť zajídat napětí čímkoli, co na chvíli uleví.",
+    "rada": "Najděte si dnes aspoň dvacet minut na tvoření vlastníma rukama: kreslete, vařte, aranžujte květiny, pište. Hlava se při tom vypne a ozve se duše. Důležité rozhodnutí nechte den uležet a vraťte se k němu v klidu.",
+    "ja": "V tomto vztahu toužíte po klidu a harmonii a napětí obvykle urovnáváte jako první. Umíte najít kompromis a dát vztahu krásu v drobnostech. Hlídejte si jen, aby se kvůli klidu nezametalo pod koberec to, co Vás opravdu trápí.",
+    "partner": "Partner teď může hledat vlastní rovnováhu a potřebuje čas, aby si věci srovnal. Do vztahu přináší jemnost, cit pro krásu a snahu vyhnout se konfliktu. Pokud se uzavře, dopřejte mu klid a vraťte se k rozhovoru, až budete oba klidní.",
+    "mezi_nami": "Mezi Vámi se teď hledá správná míra: kolik blízkosti a kolik prostoru, kolik dávat a kolik přijímat. Vztah roste pomalu, přes společné chvíle a drobné pozornosti. Lekcí je odpustit malé křivdy a vytvořit spolu něco, co Vás oba těší, třeba večeři, výlet nebo společný projekt."
+  },
+  "ru": {
+    "name": "Умеренность",
+    "klicova_slova": [
+      "равновесие",
+      "гармония",
+      "творчество",
+      "спокойствие",
+      "правильная мера"
+    ],
+    "obecne": "Умеренность приходит, когда Вам нужно найти равновесие и снова соединиться со своей душой. Она принадлежит зрелой душе и творчеству и является самой тонкой энергией всей матрицы. Карта говорит, что спокойствие и правильная мера откроют Вам сейчас больше, чем любые усилия.",
+    "pozice": {
+      "situace": "Сейчас Вы пытаетесь уравновесить много всего сразу: работу, дом, свои потребности и настроения людей вокруг. Ситуация постепенно успокаивается, и спешка ей не поможет. Четырнадцатка показывает, что ответ придёт в тот момент, когда Вы успокоитесь.",
+      "prekazka": "Вас тормозит потеря равновесия. Настроение меняется каждую минуту, мелочь выбивает из колеи, а нетерпение толкает к поспешным решениям. Может возвращаться и старая обида, которую Вы до сих пор носите в себе, или желание заедать напряжение чем угодно, что ненадолго облегчит.",
+      "rada": "Найдите сегодня хотя бы двадцать минут на творчество своими руками: рисуйте, готовьте, составляйте букеты, пишите. Мозг при этом выключается, и душа подаёт голос. Важное решение дайте отлежаться день и вернитесь к нему спокойно.",
+      "ja": "В этих отношениях Вы стремитесь к спокойствию и гармонии и часто первой сглаживаете напряжение. Вы умеете найти компромисс и подарить отношениям красоту в мелочах. Следите только, чтобы ради спокойствия под ковёр не заметалось то, что Вас действительно тревожит.",
+      "partner": "Партнёр сейчас может искать своё равновесие, и ему нужно время, чтобы всё разложить по местам. Он приносит в отношения мягкость, чувство красоты и желание избежать конфликта. Если он закроется, дайте ему покой и вернитесь к разговору, когда Вы оба будете в равновесии.",
+      "mezi_nami": "Между Вами сейчас ищется правильная мера: сколько близости и сколько пространства, сколько отдавать и сколько принимать. Отношения растут медленно, через общие моменты и маленькие знаки внимания. Урок в том, чтобы простить мелкие обиды и создать вместе что-то, что радует Вас обоих, например ужин, поездку или общий проект."
+    }
+  }
+}

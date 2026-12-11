@@ -1,0 +1,39 @@
+{
+  "card": 12,
+  "name": "Viselec",
+  "klicova_slova": [
+    "pomoc druhým",
+    "jiný úhel pohledu",
+    "vlastní hranice",
+    "zastavení",
+    "kreativní řešení"
+  ],
+  "obecne": "Viselec přichází ve chvíli, kdy dáváte víc, než dostáváte, nebo kdy se něco zaseklo a čeká, až se na to podíváte z jiné strany. Je to karta služby a velkého srdce. Připomíná Vám, že pomáhat se dá jen z plnosti, a k tomu je potřeba nejdřív dát na první místo sebe.",
+  "pozice": {
+    "situace": "Právě teď nesete na svých ramenou starosti druhých a Vaše vlastní přání čekají někde na konci seznamu. Situace se může zdát zaseknutá a čím víc tlačíte, tím méně se hýbe. Viselec ukazuje, že odpověď leží tam, kam se zatím nedíváte.",
+    "prekazka": "Brzdí Vás neschopnost říct ne a pocit, že bez Vás to nikdo nezvládne. Kývnete dřív, než si stihnete uvědomit, jestli na to máte sílu, a pak přichází únava a tichá křivda. Z laskavosti se tak pomalu stává role oběti, která bere víc energie, než si myslíte.",
+    "rada": "Vyberte si dnes jednu prosbu, kterou odmítnete, a řekněte to klidně a bez dlouhého vysvětlování: „Teď to udělat nemohu.“ Uvolněný čas věnujte jedné věci jen pro sebe. Potom se na svůj problém podívejte, jako by patřil kamarádce, a napište si tři řešení, která Vás dřív nenapadla.",
+    "ja": "V tomto vztahu dáváte hodně: péči, čas, pochopení, často víc, než si druhý řekne. Možná přitom tiše čekáte, že si toho všimne a vrátí Vám to. Viselec Vám ukazuje, kde ve vztahu zapomínáte na sebe.",
+    "partner": "Partner teď může potřebovat Vaši oporu, nebo prochází obdobím, kdy věci vidí po svém a nechce je uspěchat. Přináší do vztahu jiný úhel pohledu, který Vás může zpočátku zarazit. Dejte mu prostor a sledujte, co uvidíte jeho očima.",
+    "mezi_nami": "Mezi Vámi se teď řeší téma dávání a přijímání. Když jeden nese víc než druhý, vztah se zastaví a čeká, až se rovnováha vrátí. Lekcí je říct otevřeně, co potřebujete, a nechat druhého, aby Vám to dal po svém."
+  },
+  "ru": {
+    "name": "Повешенный",
+    "klicova_slova": [
+      "помощь другим",
+      "другой угол зрения",
+      "свои границы",
+      "остановка",
+      "творческое решение"
+    ],
+    "obecne": "Повешенный приходит, когда Вы отдаёте больше, чем получаете, или когда что-то застряло и ждёт, пока Вы посмотрите на это с другой стороны. Это карта служения и большого сердца. Она напоминает, что помогать можно только из наполненности, и для этого сначала нужно поставить себя на первое место.",
+    "pozice": {
+      "situace": "Сейчас Вы несёте на плечах заботы других, а Ваши собственные желания ждут где-то в конце списка. Ситуация может казаться застрявшей, и чем сильнее Вы толкаете, тем меньше она движется. Повешенный показывает, что ответ лежит там, куда Вы пока не смотрите.",
+      "prekazka": "Вас тормозит неумение сказать нет и ощущение, что без Вас никто не справится. Вы соглашаетесь раньше, чем успеваете понять, есть ли на это силы, и потом приходят усталость и тихая обида. Так из доброты постепенно вырастает роль жертвы, которая забирает больше энергии, чем Вам кажется.",
+      "rada": "Выберите сегодня одну просьбу, от которой откажетесь, и скажите это спокойно и без долгих объяснений: «Сейчас я не могу это сделать». Освободившееся время посвятите одному делу только для себя. Потом посмотрите на свою проблему так, будто она принадлежит подруге, и запишите три решения, которые раньше не приходили в голову.",
+      "ja": "В этих отношениях Вы отдаёте много: заботу, время, понимание, часто больше, чем другой просит. Возможно, Вы при этом тихо ждёте, что он заметит и вернёт. Повешенный показывает, где в отношениях Вы забываете о себе.",
+      "partner": "Партнёру сейчас может быть нужна Ваша опора, или он проходит период, когда видит вещи по-своему и не хочет торопиться. Он приносит в отношения другой угол зрения, который поначалу может Вас озадачить. Дайте ему пространство и наблюдайте, что откроется Вам через его взгляд.",
+      "mezi_nami": "Между Вами сейчас идёт тема отдавать и принимать. Когда один несёт больше другого, отношения останавливаются и ждут, пока вернётся равновесие. Урок в том, чтобы открыто сказать, что Вам нужно, и позволить другому дать это по-своему."
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "card": 15,
+  "name": "Ďábel",
+  "klicova_slova": [
+    "vášeň",
+    "přitažlivost",
+    "požitek",
+    "intuice",
+    "intenzita"
+  ],
+  "obecne": "Ďábel je arkán pokušení a nejvášnivější energie matice. Karta přináší intenzitu, přitažlivost a chuť do života a zároveň ukazuje, co Vás drží silněji, než je Vám milé. Vidí přímo do jádra věci a pomáhá přiznat si touhy, které v sobě schováváte.",
+  "pozice": {
+    "situace": "Právě teď je ve Vaší situaci hodně emocí a přitažlivosti. Něco nebo někdo Vás silně láká a je těžké myslet na cokoli jiného. Patnáctka Vám zároveň zostřuje intuici, takže vidíte, o co v situaci doopravdy jde.",
+    "prekazka": "Brzdí Vás to, bez čeho si teď nedokážete představit den: sladkosti, víno, telefon, nákupy nebo myšlenky na jednoho člověka. Patnáctka v mínusu chce vlastnit a mít všechno pod kontrolou. Odtud pramení žárlivost a nutkání tlačit na lidi tam, kde je to bolí. Všimněte si, co si z Vás bere víc, než chcete dát.",
+    "rada": "Dopřejte si požitek vědomě: kupte si něco krásného, objednejte si skvělou večeři, oblečte se svůdně a vychutnejte si to celou bytostí. Pak se zastavte dřív, než si Vás požitek vezme. Napište si také jednu touhu, kterou si zakazujete, a jeden malý krok, jak si ji dovolit.",
+    "ja": "V tomto vztahu cítíte silnou přitažlivost a hodně emocí. Možná toužíte mít druhého jen pro sebe a pokaždé, když se vzdálí, Vás to vyvede z klidu. Patnáctka Vám ukazuje, kde se z vášně stává potřeba vlastnit.",
+    "partner": "Partner Vás teď silně přitahuje a umí ve Vás probudit emoce, které se jinde neozvou. Přináší do vztahu vášeň, intenzitu a možná i provokaci, která Vás vybízí ukázat své skutečné já. Vnímejte, co ve Vás jeho přítomnost probouzí, protože právě to Vám o Vás řekne nejvíc.",
+    "mezi_nami": "Mezi Vámi je silná chemie, která vtahuje oba. Taková přitažlivost umí vztah rozpálit, a když se jí nechá volná ruka, snadno z ní vyroste žárlivost a vzájemná kontrola. Lekcí je dopřát si vášeň a přitom si nechat dost svobody, abyste se k sobě vraceli z vlastní chuti."
+  },
+  "ru": {
+    "name": "Дьявол",
+    "klicova_slova": [
+      "страсть",
+      "притяжение",
+      "удовольствие",
+      "интуиция",
+      "интенсивность"
+    ],
+    "obecne": "Дьявол это аркан искушения и самая страстная энергия матрицы. Карта приносит интенсивность, притяжение и вкус к жизни и одновременно показывает, что держит Вас сильнее, чем Вам приятно. Она видит прямо в суть вещей и помогает признаться себе в желаниях, которые Вы прячете.",
+    "pozice": {
+      "situace": "Сейчас в Вашей ситуации много эмоций и притяжения. Что-то или кто-то сильно Вас манит, и трудно думать о чём-то другом. Пятнадцатка одновременно обостряет интуицию, и Вы видите, о чём на самом деле идёт речь.",
+      "prekazka": "Вас тормозит то, без чего Вы сейчас не представляете дня: сладкое, вино, телефон, покупки или мысли об одном человеке. Пятнадцатка в минусе хочет владеть и держать всё под контролем, отсюда ревность и желание давить на людей там, где им больно. Заметьте, что забирает у Вас больше, чем Вы хотите отдать.",
+      "rada": "Позвольте себе удовольствие осознанно: купите что-то красивое, закажите прекрасный ужин, оденьтесь соблазнительно и насладитесь этим всем существом. Потом остановитесь раньше, чем удовольствие заберёт Вас. Запишите также одно желание, которое Вы себе запрещаете, и один маленький шаг, как его себе разрешить.",
+      "ja": "В этих отношениях Вы чувствуете сильное притяжение и много эмоций. Возможно, Вам хочется, чтобы другой принадлежал только Вам, и каждое его отдаление выбивает Вас из равновесия. Пятнадцатка показывает, где страсть превращается в потребность владеть.",
+      "partner": "Партнёр сейчас сильно Вас притягивает и умеет пробудить в Вас эмоции, которые больше нигде не отзываются. Он приносит в отношения страсть, интенсивность и, возможно, провокацию, которая побуждает Вас показать своё настоящее я. Чувствуйте, что пробуждает в Вас его присутствие, потому что именно это больше всего расскажет Вам о Вас.",
+      "mezi_nami": "Между Вами сильная химия, которая затягивает обоих. Такое притяжение умеет разжечь отношения, а если дать ему волю, из него легко вырастают ревность и взаимный контроль. Урок в том, чтобы позволить себе страсть и при этом оставить друг другу достаточно свободы, чтобы возвращаться друг к другу по собственному желанию."
+    }
+  }
+}

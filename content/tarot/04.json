@@ -1,0 +1,38 @@
+{
+  "card": 4,
+  "name": "Císař",
+  "klicova_slova": [
+    "vedení",
+    "odpovědnost",
+    "řád",
+    "pevná vůle",
+    "delegování"
+  ],
+  "obecne": "Císař přichází, když je potřeba vzít věci do svých rukou a rozhodnout. Je to energie vedení, odpovědnosti, obchodu a pevné vůle. Karta Vás zároveň učí, kde moc použít a kde ji pustit, protože kontrolovat všechno a všechny bere obrovské množství sil.",
+  "pozice": {
+    "situace": "Vaše situace potřebuje někoho, kdo ví, co dál, a tím člověkem můžete být Vy. Věci, které stojí, se dají do pohybu jedním jasným rozhodnutím. Okolí ve Vás teď může vidět autoritu, za kterou rádo půjde.",
+    "prekazka": "Brzdí Vás potřeba mít všechno pod kontrolou a řídit i to, co Vám nepatří. Těžko se omlouváte, těžko ustupujete a řešíte za ostatní jejich záležitosti. Pokud se v tom ozývá i nevyřešený vztah s otcem, energie se zasekává právě tam.",
+    "rada": "Rozhodněte to, co rozhodnout máte Vy, a jednu věc předejte někomu celou, bez dohledu. Než odpovíte v emocích, třikrát se pomalu nadechněte. A doma si dovolte víc lehkosti a nechte ostatní, ať si své věci řeší po svém.",
+    "ja": "Ve vztahu teď držíte otěže. Řešíte, organizujete, platíte, vymýšlíte a možná nesete i to, co by mohl nést partner. Je to velká síla, jen ve vztahu Vás může stát lehkost a pocit, že se máte o koho opřít.",
+    "partner": "Partner potřebuje prostor, aby se ve vztahu cítil mužem, rozhodoval a nesl svůj díl odpovědnosti. Může mít vlastní pevný názor a nerad se nechává řídit. Když mu dáte důvěru a řešení necháte na něm, může Vás překvapit, co všechno zvládne.",
+    "mezi_nami": "Mezi Vámi se teď řeší otázka vedení: kdo rozhoduje, kdo nese odpovědnost a kdo ustupuje. Lekcí je přestat soupeřit o to, kdo je silnější, a rozdělit si role tak, aby se každý mohl opřít o toho druhého. Věta „věřím, že na to přijdeš“ mezi Vámi udělá víc než sebelepší rada."
+  },
+  "ru": {
+    "klicova_slova": [
+      "лидерство",
+      "ответственность",
+      "порядок",
+      "твёрдая воля",
+      "делегирование"
+    ],
+    "obecne": "Император приходит, когда нужно взять дела в свои руки и принять решение. Это энергия лидерства, ответственности, бизнеса и твёрдой воли. Карта также учит Вас, где власть применить, а где отпустить, потому что контролировать всё и всех забирает огромное количество сил.",
+    "pozice": {
+      "situace": "В Вашей ситуации нужен кто-то, кто знает, что дальше, и этим человеком можете быть Вы. То, что стоит на месте, сдвинет одно ясное решение. Окружение сейчас может видеть в Вас авторитет, за которым охотно пойдёт.",
+      "prekazka": "Вас тормозит потребность держать всё под контролем и управлять даже тем, что Вам не принадлежит. Вам трудно извиняться, трудно уступать, и Вы решаете за других их дела. Если в этом отзываются и неразрешённые отношения с отцом, энергия застревает именно там.",
+      "rada": "Решите то, что решать должны Вы, а одно дело передайте кому-то целиком, без надзора. Прежде чем ответить на эмоциях, трижды медленно вдохните. А дома позвольте себе быть легче и дайте другим решать свои дела по-своему.",
+      "ja": "В отношениях Вы сейчас держите вожжи. Решаете, организуете, платите, придумываете и, возможно, несёте и то, что мог бы нести партнёр. Это большая сила, только в отношениях она может стоить Вам лёгкости и ощущения, что есть на кого опереться.",
+      "partner": "Партнёру нужно пространство, чтобы чувствовать себя в отношениях мужчиной, решать и нести свою часть ответственности. У него может быть собственное твёрдое мнение, и он не любит, когда им управляют. Когда Вы даёте ему доверие и оставляете решение за ним, он может удивить Вас тем, со сколькими вещами справится.",
+      "mezi_nami": "Между Вами сейчас решается вопрос лидерства: кто принимает решения, кто несёт ответственность и кто уступает. Урок в том, чтобы перестать соревноваться, кто сильнее, и распределить роли так, чтобы каждый мог опереться на другого. Фраза «я верю, что ты разберёшься» сделает между Вами больше, чем самый лучший совет."
+    }
+  }
+}

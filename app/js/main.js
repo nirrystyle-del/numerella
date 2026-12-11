@@ -1,0 +1,94 @@
+/**
+ * Numerella Mini App entry point.
+ * Nina's texts come from content.js; everything personal or paid goes through the server (/api/*)
+ * with Telegram initData, so the browser never writes to the database.
+ */
+import { S, store, profile } from "./state.js";
+import { DEMO_PROFILE, LIMITS, BOT_LINK, LIVE_HOST } from "./config.js";
+import { $, esc, localDateKey } from "./util.js";
+import { setup, inTelegram, tg, viewportHeights } from "./telegram.js";
+import { loadMe } from "./api.js";
+import { OCTA } from "./components.js";
+import { actions, openTab } from "./actions.js";
+import { render } from "./render.js";
+
+/* Hide the bottom bar while the keyboard is open, so the chat box stays visible. */
+function checkKeyboard() {
+  const { visible, stable } = viewportHeights();
+  const el = document.activeElement;
+  const typing = el && /INPUT|TEXTAREA/.test(el.tagName) && el.type !== "range";
+  document.body.classList.toggle("kb", Boolean(typing) && visible < stable * 0.8);
+}
+
+function listen() {
+  document.querySelectorAll(".tab").forEach(b => { b.onclick = () => openTab(b.dataset.t); });
+  window.visualViewport?.addEventListener("resize", checkKeyboard);
+  document.addEventListener("focusin", e => {
+    checkKeyboard();
+    if (e.target.closest?.(".composer")) setTimeout(() => e.target.scrollIntoView({ block: "center", behavior: "smooth" }), 300);
+  });
+  document.addEventListener("focusout", () => setTimeout(() => document.body.classList.remove("kb"), 100));
+  window.addEventListener("offline", () => document.body.classList.add("offline"));
+  window.addEventListener("online", () => document.body.classList.remove("offline"));
+}
+
+/** Chat history is kept per day on the device; drop the days that are gone. */
+function cleanOldChats() {
+  const today = "nm-chat-" + localDateKey();
+  try {
+    Object.keys(localStorage).filter(k => k.startsWith("nm-chat-") && k !== today).forEach(k => localStorage.removeItem(k));
+  } catch { /* storage unavailable */ }
+}
+
+function showFatal(message) {
+  $("screen").innerHTML = `<div class="loading">${OCTA}<p class="err" style="text-align:center;max-width:28ch">${esc(message)}</p><button class="btn" onclick="location.reload()">Zkusit znovu</button></div>`;
+}
+
+/** Opened in a normal browser on the live address: send the person to Telegram instead of showing the demo. */
+function showOpenInTelegram() {
+  const link = BOT_LINK ? `<a class="btn solid" href="${BOT_LINK}">Otevřít v Telegramu</a>` : "";
+  $("screen").innerHTML = `<div class="welcome">${OCTA}<h1 class="w-title">Numerella</h1><p class="w-sub">Numerella žije v Telegramu. Otevřete ji tam a bude znát Vaši matici.</p>${link}</div>`;
+}
+
+/** Demo outside Telegram. ?new=1 starts with the welcome screen, ?free=1 shows the app without a subscription. */
+function startDemo() {
+  const q = new URLSearchParams(location.search);
+  if (q.has("new")) { store.remove("demo-profile"); store.remove("demo-anketa"); }
+  S.mode = "demo";
+  S.me = {
+    user: null,
+    profile: q.has("new") ? null : store.get("demo-profile", DEMO_PROFILE),
+    access: { active: !q.has("free"), managed: false },
+    limits: { questionsLeft: LIMITS.questions, spreadsLeft: LIMITS.spreads, singleLeft: LIMITS.single },
+    kolo: null,
+    people: q.has("new") ? [] : store.get("demo-people", []),
+    slots: { total: 3, free: 3, extra: 0, price: "90 Kč měsíčně", canBuy: true },
+    days: q.has("new") ? [] : store.get("demo-days", []),
+    letters: [],
+    letterWeek: new Date().getDay() === 0 && new Date().getHours() >= 18 ? "2026-W44" : null
+  };
+  if (q.has("new")) { store.remove("demo-people"); store.remove("demo-days"); }
+}
+
+async function boot() {
+  listen();
+  if (inTelegram()) {
+    S.mode = "tg";
+    S.initData = tg.initData;
+    setup({ onBack: () => actions.back(), onViewport: checkKeyboard });
+    try { await loadMe(); } catch (e) { showFatal(e.message); return; }
+  } else if (LIVE_HOST && location.hostname.endsWith(LIVE_HOST) && !new URLSearchParams(location.search).has("demo")) {
+    showOpenInTelegram();
+    return;
+  } else {
+    startDemo();
+  }
+  render();
+  cleanOldChats();
+  // opened from a Telegram message: ?open=vecer | dopis (also as the start parameter of a direct link)
+  const open = new URLSearchParams(location.search).get("open") || (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || "";
+  if (open === "vecer" && profile()) actions.openVecer();
+  if (open === "dopis" && profile()) actions.openDopis();
+}
+
+boot();

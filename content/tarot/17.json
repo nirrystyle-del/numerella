@@ -1,0 +1,39 @@
+{
+  "card": 17,
+  "name": "Hvězda",
+  "klicova_slova": [
+    "talent",
+    "viditelnost",
+    "inspirace",
+    "optimismus",
+    "vytrvalost"
+  ],
+  "obecne": "Hvězda přichází, když je čas ukázat se světu. Je to energie talentu, kreativity a záření a připomíná Vám, že máte co nabídnout, i když si to zrovna nemyslíte. Talent přitom může být úplně jednoduchý: inspirovat, mít vkus, rozzářit místnost svou náladou.",
+  "pozice": {
+    "situace": "Právě teď máte příležitost být vidět. Lidé si Vás všímají a Vaše práce nebo nápad mohou zaujmout víc, než čekáte. Hvězda ukazuje, že se situace pohne ve chvíli, kdy vystoupíte ze stínu.",
+    "prekazka": "Brzdí Vás stud a pochybnosti o sobě. Pochvalu zlehčíte, nápad si necháte pro sebe a čekáte, až první krok udělá někdo jiný. Opačnou stranou je hvězdná nemoc: pocit, že stojíte nad ostatními, a obojí odvádí energii od Vašeho talentu.",
+    "rada": "Ukažte dnes jednu věc, kterou umíte: zveřejněte příspěvek, nabídněte nápad na poradě, pošlete svou práci někomu, kdo ji dokáže ocenit. Každou pochvalu jen přijměte a řekněte „děkuji“. Když se něco nepovede napoprvé, zkuste to znovu. Vytrvalost k Hvězdě patří stejně jako záře.",
+    "ja": "V tomto vztahu máte potřebu zářit a cítit, že si Vás druhý všímá. Možná se přitom kvůli vztahu trochu schováváte a tlumíte to, co je na Vás výjimečné. Hvězda Vám připomíná, že láska Vás nemá zmenšovat.",
+    "partner": "Partner Vás teď může inspirovat, nebo naopak hledá inspiraci u Vás. Přináší do vztahu optimismus, fantazii a chuť ukázat se v tom nejlepším světle. Řekněte mu nahlas, co se Vám na něm líbí, a sledujte, jak se rozzáří.",
+    "mezi_nami": "Mezi Vámi je prostor pro radost, kreativitu a vzájemnou podporu. Vztah září nejvíc, když se oba můžete projevovat a fandit si v úspěších. Lekcí je radovat se z úspěchu toho druhého bez srovnávání a vymyslet spolu něco neobvyklého, třeba večeři na balkoně při svíčkách."
+  },
+  "ru": {
+    "name": "Звезда",
+    "klicova_slova": [
+      "талант",
+      "заметность",
+      "вдохновение",
+      "оптимизм",
+      "настойчивость"
+    ],
+    "obecne": "Звезда приходит, когда пора показать себя миру. Это энергия таланта, творчества и сияния, и она напоминает, что Вам есть что предложить, даже если Вы сейчас так не думаете. Талант при этом может быть совсем простым: вдохновлять, иметь вкус, озарять комнату своим настроением.",
+    "pozice": {
+      "situace": "Сейчас у Вас есть возможность быть замеченной. Люди обращают на Вас внимание, и Ваша работа или идея могут заинтересовать больше, чем Вы ждёте. Звезда показывает, что ситуация сдвинется, когда Вы выйдете из тени.",
+      "prekazka": "Вас тормозят стыд и сомнения в себе. Похвалу Вы обесцениваете, идею оставляете при себе и ждёте, что первый шаг сделает кто-то другой. Обратная сторона это звёздная болезнь, ощущение, что Вы стоите над другими, и то и другое уводит энергию от Вашего таланта.",
+      "rada": "Покажите сегодня одну вещь, которую Вы умеете: опубликуйте пост, предложите идею на совещании, отправьте свою работу тому, кто сможет её оценить. Каждую похвалу просто примите и скажите спасибо. Если что-то не получится с первого раза, попробуйте снова, настойчивость принадлежит Звезде так же, как сияние.",
+      "ja": "В этих отношениях Вам нужно сиять и чувствовать, что другой Вас замечает. Возможно, при этом Вы ради отношений немного прячетесь и приглушаете то, что в Вас особенное. Звезда напоминает, что любовь не должна Вас уменьшать.",
+      "partner": "Партнёр сейчас может Вас вдохновлять или, наоборот, ищет вдохновение у Вас. Он приносит в отношения оптимизм, фантазию и желание показать себя с лучшей стороны. Скажите ему вслух, что Вам в нём нравится, и посмотрите, как он засияет.",
+      "mezi_nami": "Между Вами есть пространство для радости, творчества и взаимной поддержки. Отношения сияют ярче всего, когда Вы оба можете проявляться и болеть друг за друга в успехах. Урок в том, чтобы радоваться успеху другого без сравнений и придумать вместе что-то необычное, например ужин на балконе при свечах."
+    }
+  }
+}

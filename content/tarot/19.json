@@ -1,0 +1,39 @@
+{
+  "card": 19,
+  "name": "Slunce",
+  "klicova_slova": [
+    "radost",
+    "hojnost",
+    "vedení",
+    "štědrost",
+    "rozsah"
+  ],
+  "obecne": "Slunce přináší radost ze života, hojnost a energii lídra. Karta Vám říká, že máte dost světla pro mnoho lidí a mnoho oblastí a že se Vám daří, když myslíte ve velkém. Slunce hřeje, když se jeho energie rozdělí, a pálí, když míří jen na jedno místo.",
+  "pozice": {
+    "situace": "Právě teď máte v situaci hodně energie a lidé se k Vám přirozeně obracejí. Je to čas růstu, viditelnosti a odvahy pustit se do větších věcí. Slunce ukazuje, že se Vám daří tam, kde máte rozsah a volnost jednat.",
+    "prekazka": "Brzdí Vás soustředění veškeré energie na jedinou oblast, nejčastěji na práci. Slunce v mínusu propadá workoholismu, je vznětlivé, přísné na sebe i na druhé a špatně snáší, když nemá hlavní slovo. Také šetření na každém kroku a honba za slevami Vám teď ubírají víc energie, než přinášejí.",
+    "rada": "Rozdělte svou energii mezi víc oblastí: zavolejte kamarádce, udělejte si hodinu pohybu, pochvalte kolegu, naplánujte něco pro rodinu. Nahromaděné napětí vypusťte sportem nebo tancem. U jedné věci si dnes dovolte vybrat kvalitnější variantu, která Vám udělá radost.",
+    "ja": "V tomto vztahu dáváte hodně tepla, péče a energie a máte chuť vztah vést. Druhý se u Vás může cítit jako na slunci. Hlídejte si jen, aby Vaší péče nebylo tolik, že by mu nezbyl prostor dýchat.",
+    "partner": "Partner se teď u Vás může nabíjet a hledat ve Vás oporu a radost. Přináší do vztahu otevřenost, nadšení a chuť dělat věci ve velkém. Pokud se chce v něčem prosadit, nechte mu tu roli a radujte se z jeho úspěchu.",
+    "mezi_nami": "Mezi Vámi je hodně energie, radosti a možná i tiché soutěžení o to, kdo bude mít hlavní slovo. Vztahu se daří, když má každý z Vás i vlastní svět: přátele, koníčky, své projekty. Lekcí je rozdělit si světlo tak, aby hřálo oba, a dopřát si spolu něco velkorysého, třeba výlet nebo oslavu s přáteli."
+  },
+  "ru": {
+    "name": "Солнце",
+    "klicova_slova": [
+      "радость",
+      "изобилие",
+      "лидерство",
+      "щедрость",
+      "масштаб"
+    ],
+    "obecne": "Солнце приносит радость жизни, изобилие и энергию лидера. Карта говорит, что у Вас достаточно света для многих людей и многих сфер и что у Вас всё получается, когда Вы мыслите масштабно. Солнце греет, когда его энергия распределяется, и обжигает, когда направлено только в одно место.",
+    "pozice": {
+      "situace": "Сейчас в ситуации у Вас много энергии, и люди естественно обращаются к Вам. Это время роста, заметности и смелости взяться за большее. Солнце показывает, что у Вас получается там, где есть масштаб и свобода действовать.",
+      "prekazka": "Вас тормозит концентрация всей энергии на одной сфере, чаще всего на работе. Солнце в минусе уходит в трудоголизм, вспыльчиво, строго к себе и к другим и плохо переносит, когда главное слово не за ним. Экономия на каждом шагу и погоня за скидками тоже сейчас забирают больше энергии, чем приносят.",
+      "rada": "Распределите свою энергию между несколькими сферами: позвоните подруге, устройте себе час движения, похвалите коллегу, запланируйте что-то для семьи. Накопившееся напряжение выпустите через спорт или танец. В одной вещи сегодня позвольте себе выбрать более качественный вариант, который Вас порадует.",
+      "ja": "В этих отношениях Вы даёте много тепла, заботы и энергии, и Вам хочется вести. Другой рядом с Вами может чувствовать себя как на солнце. Следите только, чтобы Ваша забота не была такой плотной, что ему не останется пространства дышать.",
+      "partner": "Партнёр сейчас может заряжаться рядом с Вами и искать в Вас опору и радость. Он приносит в отношения открытость, энтузиазм и желание делать всё с размахом. Если он хочет в чём-то проявить себя, оставьте ему эту роль и радуйтесь его успеху.",
+      "mezi_nami": "Между Вами много энергии, радости и, возможно, тихого соревнования за то, у кого будет главное слово. Отношениям хорошо, когда у каждого из Вас есть и свой мир: друзья, хобби, свои проекты. Урок в том, чтобы разделить свет так, чтобы он грел обоих, и позволить себе вместе что-то щедрое, например поездку или праздник с друзьями."
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "card": 2,
+  "name": "Velekněžka",
+  "klicova_slova": [
+    "intuice",
+    "empatie",
+    "diplomacie",
+    "ticho",
+    "rozhodnutí"
+  ],
+  "obecne": "Velekněžka přichází, když odpověď v sobě už znáte a jen ji přehlušuje hlava. Je to energie intuice, jemného vnímání lidí a diplomacie. Karta Vás vybízí věřit prvnímu dojmu a rozhodnout se i bez stoprocentní jistoty.",
+  "pozice": {
+    "situace": "Ve Vaší situaci je víc, než je vidět na povrchu. Cítíte nálady lidí, nevyslovené věci a napětí, o kterém nikdo nemluví, a Váš první dojem se teď obvykle nemýlí. Možná stojíte mezi dvěma lidmi nebo dvěma možnostmi a čekáte, až to za Vás vyřeší okolnosti.",
+    "prekazka": "Brzdí Vás váhání a pochybnosti o všem a o všech. Můžete chtít dvě protichůdné věci zároveň, a tak se nerozhodujete vůbec a čekáte. K tomu se přidávají strachy, které Vám berou víc sil, než by Vás stála i méně povedená volba.",
+    "rada": "Dejte si termín a do něj se rozhodněte. Napište si obě možnosti na papír a ke každé připište, čeho se v ní bojíte. Často se ukáže, že jedna z nich je ve skutečnosti jen strach. Zvolte tu, při které je Vám v těle lehčeji, a potom si dopřejte pár minut v přírodě, klidně jen v parku.",
+    "ja": "Ve vztahu teď hodně cítíte a málo říkáte. Náladu partnera vnímáte dřív, než ji vysloví, a umíte doma vytvořit klid a teplo. Jen se může stát, že své vlastní přání necháte pro sebe, aby mezi Vámi nevzniklo napětí.",
+    "partner": "Partner je teď citlivý na atmosféru mezi Vámi a hodně toho vnímá beze slov. Může působit tišeji nebo uzavřeněji a potřebuje spíš důvěru než dlouhé vysvětlování. Upřímnost, kterou mu nabídnete, se Vám od něj může vrátit.",
+    "mezi_nami": "Mezi Vámi je silné citové spojení a rozumíte si i beze slov. Lekcí tohoto vztahu je upřímnost: říct nahlas, co cítíte, a nenechat věci viset v tichu, kde se z nich rodí domněnky. Čím víc si budete důvěřovat, tím víc tepla a klidu mezi Vámi bude."
+  },
+  "ru": {
+    "klicova_slova": [
+      "интуиция",
+      "эмпатия",
+      "дипломатия",
+      "тишина",
+      "решение"
+    ],
+    "obecne": "Верховная Жрица приходит, когда ответ Вы уже знаете внутри, а голова его только заглушает. Это энергия интуиции, тонкого восприятия людей и дипломатии. Карта приглашает Вас доверять первому впечатлению и решаться даже без стопроцентной уверенности.",
+    "pozice": {
+      "situace": "В Вашей ситуации больше, чем видно на поверхности. Вы чувствуете настроения людей, невысказанное и напряжение, о котором никто не говорит, и Ваше первое впечатление сейчас обычно не ошибается. Возможно, Вы стоите между двумя людьми или двумя вариантами и ждёте, что обстоятельства решат за Вас.",
+      "prekazka": "Вас тормозят колебания и сомнения во всём и во всех. Вы можете хотеть двух противоположных вещей одновременно и поэтому не решаетесь вообще и ждёте. К этому добавляются страхи, которые забирают больше сил, чем стоил бы даже не самый удачный выбор.",
+      "rada": "Назначьте себе срок и до него примите решение. Запишите оба варианта на бумагу и к каждому допишите, чего Вы в нём боитесь, часто оказывается, что один из них на самом деле просто страх. Выберите тот, при котором телу легче, а потом подарите себе несколько минут на природе, хотя бы в парке.",
+      "ja": "В отношениях Вы сейчас много чувствуете и мало говорите. Настроение партнёра Вы улавливаете раньше, чем он его выскажет, и умеете создать дома покой и тепло. Только может случиться, что своё собственное желание Вы оставите при себе, чтобы между Вами не возникло напряжения.",
+      "partner": "Партнёр сейчас чувствителен к атмосфере между Вами и многое воспринимает без слов. Он может казаться тише или закрытее, и ему нужно скорее доверие, чем долгие объяснения. Искренность, которую Вы ему предложите, может вернуться к Вам от него.",
+      "mezi_nami": "Между Вами работает сильная связь на уровне чувств, и Вы понимаете друг друга без слов. Урок этих отношений в искренности: сказать вслух, что Вы чувствуете, и не оставлять вещи висеть в тишине, где из них рождаются догадки. Чем больше Вы будете доверять друг другу, тем больше тепла и покоя будет между Вами."
+    }
+  }
+}

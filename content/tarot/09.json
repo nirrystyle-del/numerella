@@ -1,0 +1,38 @@
+{
+  "card": 9,
+  "name": "Poustevník",
+  "klicova_slova": [
+    "moudrost",
+    "samota",
+    "hloubka",
+    "předat dál",
+    "pustit staré"
+  ],
+  "obecne": "Poustevník přichází, když je čas zastavit se, ztišit se a pak přinést svou moudrost mezi lidi. Je to nejhlubší energie matice, energie znalostí, samoty a věrnosti. Karta Vás učí čerpat sílu o samotě a přitom se před světem neschovávat.",
+  "pozice": {
+    "situace": "Teď potřebujete víc času pro sebe a ticho, ve kterém si srovnáte myšlenky. Odpověď na Vaši otázku už v sobě nosíte, vychází z toho, co víte, a z Vašich zkušeností. Lidé se na Vás mohou obracet pro radu, protože ve Vás cítí hloubku.",
+    "prekazka": "Brzdí Vás pocit, že na to ještě nemáte dost znalostí, a další kurz nebo kniha, kterou chcete mít za sebou, než se ukážete. Může Vás držet také něco starého: vzpomínky, věci, křivdy nebo vztah, se kterým se těžko loučíte. A někdy i tichá pýcha, kdy Vám lidé kolem připadají povrchní.",
+    "rada": "Dopřejte si chvíli samoty, procházku bez lidí nebo večer s knihou, a pak jednu věc, kterou umíte, někomu opravdu předejte. Rozlučte se s jednou starou věcí: vyhoďte ji, darujte nebo smažte z telefonu. A ukažte se o kousek víc, třeba příspěvkem, nabídkou nebo radou, kterou řeknete nahlas.",
+    "ja": "Ve vztahu teď potřebujete prostor a čas pro sebe a možná se trochu stahujete do svého světa. Ke vztahu přistupujete věrně a s plnou odpovědností, jen o svých pocitech mluvíte málo. Partner tak nemusí vědět, co se ve Vás děje.",
+    "partner": "Partner teď může potřebovat víc samoty a ticha, protože právě tak se nabíjí a srovnává si myšlenky. Svou hloubku ukazuje spíš činy a věrností než slovy. Když mu dáte prostor a pak se jemně zeptáte, co ho zaměstnává, může se Vám otevřít.",
+    "mezi_nami": "Mezi Vámi je hluboké spojení, které nepotřebuje mnoho slov, a každý z Vás má svůj bohatý vnitřní svět. Lekcí je najít rovnováhu mezi časem o samotě a časem spolu, aby se z ticha nestal odstup. Pomůže pustit staré křivdy a podělit se o to, co každý z Vás ví a cítí."
+  },
+  "ru": {
+    "klicova_slova": [
+      "мудрость",
+      "уединение",
+      "глубина",
+      "передать дальше",
+      "отпустить старое"
+    ],
+    "obecne": "Отшельник приходит, когда пора остановиться, притихнуть, а потом принести свою мудрость к людям. Это самая глубокая энергия матрицы, энергия знаний, уединения и верности. Карта учит Вас черпать силы в одиночестве и при этом не прятаться от мира.",
+    "pozice": {
+      "situace": "Сейчас Вам нужно больше времени для себя и тишины, в которой Вы приведёте мысли в порядок. Ответ на Ваш вопрос Вы уже носите в себе, он исходит из того, что Вы знаете, и из Вашего опыта. Люди могут обращаться к Вам за советом, потому что чувствуют в Вас глубину.",
+      "prekazka": "Вас тормозит ощущение, что Вам пока не хватает знаний, и ещё один курс или книга, которые хочется пройти, прежде чем показаться. Вас может держать и что-то старое: воспоминания, вещи, обиды или отношения, с которыми трудно проститься. А иногда и тихая гордыня, когда люди вокруг кажутся поверхностными.",
+      "rada": "Подарите себе немного уединения, прогулку без людей или вечер с книгой, а потом одно то, что Вы умеете, по-настоящему передайте кому-то. Проститесь с одной старой вещью: выбросьте, подарите или удалите из телефона. И покажитесь чуть больше, например постом, предложением или советом, сказанным вслух.",
+      "ja": "В отношениях Вам сейчас нужно пространство и время для себя, и, возможно, Вы немного уходите в свой мир. К отношениям Вы относитесь верно и с полной ответственностью, только о своих чувствах говорите мало. Поэтому партнёр может не знать, что у Вас внутри.",
+      "partner": "Партнёру сейчас может быть нужно больше уединения и тишины, потому что именно так он заряжается и приводит мысли в порядок. Свою глубину он показывает скорее поступками и верностью, чем словами. Если Вы дадите ему пространство, а потом мягко спросите, что его занимает, он может Вам открыться.",
+      "mezi_nami": "Между Вами глубокая связь, которой не нужно много слов, и у каждого из Вас свой богатый внутренний мир. Урок в том, чтобы найти равновесие между временем наедине с собой и временем вместе, чтобы тишина не превратилась в отдаление. Поможет отпустить старые обиды и делиться тем, что каждый из Вас знает и чувствует."
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "card": 5,
+  "name": "Hierofant",
+  "klicova_slova": [
+    "pořádek",
+    "učení",
+    "hlas",
+    "tradice",
+    "rodina"
+  ],
+  "obecne": "Hierofant přichází, když je čas udělat pořádek a předat dál, co víte. Je to energie učitele a žáka, hodnot, rodinných tradic a síly hlasu. Karta Vám říká, že klid v hlavě přijde díky struktuře a soustředění na jednu věc.",
+  "pozice": {
+    "situace": "Teď se ve Vašem životě hodně věcí točí kolem učení, znalostí a pořádku. Možná se učíte něco nového, nebo je naopak čas podělit se o to, co už umíte. Do situace může vstupovat také rodina, rodinná pravidla a otázka, jaké hodnoty chcete držet.",
+    "prekazka": "Brzdí Vás rozptýlenost a chaos: deset rozdělaných věcí, papíry a úkoly bez systému. K tomu se může přidat strach promluvit a vnitřní hlas, který tvrdí, že o tom ještě nevíte dost, abyste to řekla nahlas.",
+    "rada": "Vyberte jednu hlavní věc a dotáhněte ji do konce, než začnete další. Sepište si úkoly na papír a srovnejte jednu oblast kolem sebe: dokumenty, pracovní stůl nebo telefon. A řekněte nahlas, co víte: na poradě, kamarádce do telefonu nebo klientce v hlasové zprávě.",
+    "ja": "Ve vztahu teď přinášíte řád, hodnoty a představu o tom, jak by měla rodina fungovat. Umíte vysvětlit, poradit a vytvořit tradice, které spojují. Hlídejte si jen, aby se z rady nestalo poučování.",
+    "partner": "Partner do vztahu přináší svůj pohled na rodinu, pravidla a to, co je pro něj důležité. Hodnoty si nese z vlastního domova a potřebuje pro ně respekt, i když se od Vašich liší. Když se ho zeptáte, jak to u nich doma chodilo, dozvíte se o něm hodně.",
+    "mezi_nami": "Mezi Vámi se teď tvoří společné hodnoty a pravidla, podle kterých chcete žít. Lekcí je vytvořit si vlastní tradice, které budou patřit jen Vám dvěma, a vybrat si z obou rodin to, co chcete zachovat. Pomůže pravidelný rituál, třeba společná večeře bez telefonů nebo nedělní procházka."
+  },
+  "ru": {
+    "klicova_slova": [
+      "порядок",
+      "учёба",
+      "голос",
+      "традиции",
+      "семья"
+    ],
+    "obecne": "Иерофант приходит, когда пора навести порядок и передать дальше то, что Вы знаете. Это энергия учителя и ученика, ценностей, семейных традиций и силы голоса. Карта говорит Вам, что покой в голове придёт через структуру и сосредоточенность на одном деле.",
+    "pozice": {
+      "situace": "Сейчас в Вашей жизни многое крутится вокруг учёбы, знаний и порядка. Возможно, Вы учитесь чему-то новому, или, наоборот, пора поделиться тем, что Вы уже умеете. В ситуацию может входить и семья, семейные правила и вопрос, каких ценностей Вы хотите держаться.",
+      "prekazka": "Вас тормозят рассеянность и хаос: десять начатых дел, бумаги и задачи без системы. К этому может добавиться страх говорить и внутренний голос, который утверждает, что Вы знаете ещё недостаточно, чтобы сказать это вслух.",
+      "rada": "Выберите одно главное дело и доведите его до конца, прежде чем начинать следующее. Выпишите задачи на бумагу и наведите порядок в одной зоне вокруг себя, в документах, на рабочем столе или в телефоне. И скажите вслух то, что знаете: на совещании, подруге или в голосовом сообщении клиентке.",
+      "ja": "В отношениях Вы сейчас приносите порядок, ценности и представление о том, как должна жить семья. Вы умеете объяснить, посоветовать и создать традиции, которые объединяют. Следите только, чтобы совет не превращался в поучение.",
+      "partner": "Партнёр приносит в отношения свой взгляд на семью, правила и то, что для него важно. Свои ценности он несёт из собственного дома, и ему нужно уважение к ним, даже если они отличаются от Ваших. Если Вы спросите его, как было принято у них дома, Вы многое о нём узнаете.",
+      "mezi_nami": "Между Вами сейчас складываются общие ценности и правила, по которым Вы хотите жить. Урок в том, чтобы создать собственные традиции, которые будут принадлежать только Вам двоим, и выбрать из обеих семей то, что хочется сохранить. Поможет регулярный ритуал, например совместный ужин без телефонов или воскресная прогулка."
+    }
+  }
+}

@@ -1,0 +1,263 @@
+{
+  "intro": "Představte si, že každá oblast v kole má 100 % a Vy u ní označíte, kolik energie v ní teď opravdu cítíte. Mozek rád věci přikrášluje, aby to nebolelo, proto dejte číslo podle toho, jak to skutečně je, i když by se Vám líbilo jiné. Energie, kterou máte, je pořád stejná, jen není rovnoměrně rozložená: může celá odcházet do lásky a chybět v seberealizaci, nebo proudit do zábavy, až jinde nic nezbude. Když je jí v jedné oblasti málo, obvykle odtéká jinam, do strachů, úzkostí, závislostí nebo přemýšlení dokola.",
+  "spheres": [
+    {
+      "id": "laska",
+      "nazev": "Láska a partnerství",
+      "ikona": "heart",
+      "otazka": "Cítíte ve svém vztahu, nebo v tom, jak ho hledáte, tolik lásky a blízkosti, kolik opravdu chcete?",
+      "podoblasti": [
+        "Vztahy",
+        "Partnerství",
+        "Intimita",
+        "Vděčnost"
+      ],
+      "nizka": "Láska teď dostává méně energie, než potřebuje, a dá se to začít měnit malým krokem. Dnes řekněte blízkému člověku jednu konkrétní věc, za kterou mu děkujete, a pokud zrovna nejste ve vztahu, napište si tři věty o tom, jak se v lásce chcete cítit.",
+      "vysoka": "Láska je teď u Vás živá a dává Vám sílu, jen hlídejte, aby kvůli ní nezůstaly prázdné ostatní oblasti."
+    },
+    {
+      "id": "rodina",
+      "nazev": "Rodina a domov",
+      "ikona": "home",
+      "otazka": "Je Váš domov místo, kam se těšíte, a máte v rodině oporu, nebo hlavně povinnosti?",
+      "podoblasti": [
+        "Podpora",
+        "Tradice",
+        "Společné aktivity",
+        "Odpovědnost a stabilita",
+        "Prostředí, úklid a estetika"
+      ],
+      "nizka": "Doma a v rodině teď energie chybí, a často stačí začít u prostoru kolem sebe. Dnes ukliďte jedno místo, které Vás dlouho ruší, nebo domluvte se s rodinou na jedné společné věci na víkend, třeba procházku nebo večeři.",
+      "vysoka": "Rodina a domov Vás teď drží a z tohoto zázemí můžete brát sílu i pro ostatní oblasti."
+    },
+    {
+      "id": "penize",
+      "nazev": "Peníze",
+      "ikona": "coin",
+      "otazka": "Víte přesně, kolik vyděláváte, kolik utrácíte a kolik Vám každý měsíc zůstává?",
+      "podoblasti": [
+        "Příjem",
+        "Úspory",
+        "Plánování rozpočtu",
+        "Investování",
+        "Finanční nezávislost"
+      ],
+      "nizka": "Peníze teď dostávají málo Vaší pozornosti, a s tím obvykle roste i strach kolem nich. Dnes si na deset minut sedněte a sepište, kolik Vám tento měsíc přišlo a kam to odešlo, jen čísla, bez hodnocení.",
+      "vysoka": "S penězi máte teď jasno, a právě v takové chvíli se vyplatí myslet i na úspory a investice."
+    },
+    {
+      "id": "zdravi",
+      "nazev": "Zdraví a tělo",
+      "ikona": "leaf",
+      "otazka": "Jak se Vaše tělo cítí ráno po probuzení a kolik péče mu dáváte během dne?",
+      "podoblasti": [
+        "Strava",
+        "Pohyb",
+        "Odpočinek",
+        "Duševní zdraví",
+        "Hygiena"
+      ],
+      "nizka": "Tělo teď dostává méně energie, než potřebuje, a začít se dá úplně jednoduše. Dnes jděte spát o půl hodiny dřív a zítra si dejte dvacet minut chůze venku.",
+      "vysoka": "Tělo Vás teď nese a má sílu, tak mu dál dopřávejte pohyb a spánek, které mu svědčí."
+    },
+    {
+      "id": "kariera",
+      "nazev": "Kariéra a osobní růst",
+      "ikona": "star",
+      "otazka": "Děláte práci, ve které rostete, a víte, kam chcete dojít za rok?",
+      "podoblasti": [
+        "Cíle",
+        "Uznání",
+        "Rozvoj",
+        "Vzdělání",
+        "Studium"
+      ],
+      "nizka": "Seberealizace teď dostává málo energie a ta se pak často rozpouští ve strachu nebo v přemýšlení dokola. Dnes si napište jeden cíl na tento měsíc a udělejte k němu první malý krok, třeba jeden e-mail nebo přihlášku na kurz.",
+      "vysoka": "V práci a růstu máte teď hodně energie, a vyplatí se zkontrolovat, jestli kvůli tomu nestrádá láska nebo tělo."
+    },
+    {
+      "id": "lide",
+      "nazev": "Lidé a komunikace",
+      "ikona": "people",
+      "otazka": "Máte kolem sebe lidi, se kterými můžete mluvit otevřeně, a je ve Vašem životě prostor dávat i přijímat pomoc?",
+      "podoblasti": [
+        "Kontakty",
+        "Přátelé",
+        "Otevřenost",
+        "Pomoc druhým",
+        "Dobrovolnictví"
+      ],
+      "nizka": "Kontakt s lidmi teď dostává málo energie a samota pak snadno přechází v přemýšlení dokola. Dnes napište jednomu člověku, na kterého často myslíte, a domluvte se s ním na kávu nebo aspoň na telefonát.",
+      "vysoka": "Kolem Vás je teď hodně lidí a spojení, jen si nechte i chvíle, které patří jen Vám."
+    },
+    {
+      "id": "vnitrni",
+      "nazev": "Vnitřní stav a sebepoznání",
+      "ikona": "moon",
+      "otazka": "Jak často během dne cítíte klid a víte, co se ve Vás právě děje?",
+      "podoblasti": [
+        "Emoce",
+        "Nálada",
+        "Sebepoznání",
+        "Spiritualita",
+        "Inspirace"
+      ],
+      "nizka": "Na vnitřní klid Vám teď zbývá málo energie a ta pak snadno odtéká do úzkostí a starostí. Dnes večer si vezměte papír a deset minut pište, co cítíte, bez opravování a bez hodnocení.",
+      "vysoka": "Uvnitř máte teď klid a jasno, a z tohoto stavu se Vám bude lépe rozhodovat i v ostatních oblastech."
+    },
+    {
+      "id": "pece",
+      "nazev": "Péče o sebe a radost",
+      "ikona": "flame",
+      "otazka": "Kolik času v týdnu patří jen Vám, Vaší radosti, odpočinku a tomu, jak se cítíte ve svém vzhledu?",
+      "podoblasti": [
+        "Relax a zábava",
+        "Cestování",
+        "Vlasy a pleť",
+        "Styl a držení těla",
+        "Sebevědomí"
+      ],
+      "nizka": "Na sebe a na radost Vám teď zbývá málo, a to se rychle ukáže na náladě i sebevědomí. Dnes si naplánujte půl hodiny jen pro sebe, na koupel, procházku nebo cokoli, co Vás těší, a dodržte ji jako schůzku.",
+      "vysoka": "Umíte se o sebe postarat a užívat si, jen hlídejte, aby zábava nebrala energii, která Vám chybí jinde."
+    }
+  ],
+  "reflexe": [
+    "Kde cítíte nedostatek energie a proč?",
+    "Kam směřuje Vaše pozornost?",
+    "Na kterou oblast se soustředíte až příliš a kde naopak vnímáte prázdnotu?"
+  ],
+  "ru": {
+    "intro": "Представьте, что каждая сфера в колесе равна 100 %, и отметьте, сколько энергии Вы в ней сейчас действительно чувствуете. Мозг любит приукрашивать, чтобы не было больно, поэтому ставьте цифру так, как есть на самом деле, даже если Вам хотелось бы другую. Энергия, которая у Вас есть, всегда одинаковая, она просто распределена неравномерно: вся может уходить в любовь и не доходить до самореализации, или течь в развлечения, так что на остальное ничего не остаётся. Если в одной сфере её мало, обычно она утекает в другое место, в страхи, тревоги, зависимости или бесконечные мысли по кругу.",
+    "spheres": [
+      {
+        "id": "laska",
+        "nazev": "Любовь и партнёрство",
+        "ikona": "heart",
+        "otazka": "Чувствуете ли Вы в своих отношениях, или в том, как Вы их ищете, столько любви и близости, сколько Вам действительно хочется?",
+        "podoblasti": [
+          "Отношения",
+          "Партнёрство",
+          "Интимность",
+          "Благодарность"
+        ],
+        "nizka": "Любви сейчас достаётся меньше энергии, чем ей нужно, и начать менять это можно с маленького шага. Сегодня скажите близкому человеку одну конкретную вещь, за которую Вы ему благодарны, а если Вы сейчас не в отношениях, напишите три предложения о том, как Вы хотите чувствовать себя в любви.",
+        "vysoka": "Любовь у Вас сейчас живая и даёт Вам силы, просто следите, чтобы из-за неё не опустели остальные сферы."
+      },
+      {
+        "id": "rodina",
+        "nazev": "Семья и дом",
+        "ikona": "home",
+        "otazka": "Ваш дом это место, куда Вам хочется возвращаться, и есть ли у Вас в семье опора, или в основном обязанности?",
+        "podoblasti": [
+          "Поддержка",
+          "Традиции",
+          "Совместные занятия",
+          "Ответственность и стабильность",
+          "Пространство, порядок и эстетика"
+        ],
+        "nizka": "Дома и в семье сейчас не хватает энергии, и часто достаточно начать с пространства вокруг себя. Сегодня уберите одно место, которое Вас давно раздражает, или договоритесь с семьёй об одном общем деле на выходные, например о прогулке или ужине.",
+        "vysoka": "Семья и дом сейчас Вас держат, и из этой опоры можно брать силы и для других сфер."
+      },
+      {
+        "id": "penize",
+        "nazev": "Деньги",
+        "ikona": "coin",
+        "otazka": "Знаете ли Вы точно, сколько зарабатываете, сколько тратите и сколько у Вас остаётся каждый месяц?",
+        "podoblasti": [
+          "Доход",
+          "Сбережения",
+          "Планирование бюджета",
+          "Инвестиции",
+          "Финансовая независимость"
+        ],
+        "nizka": "Деньгам сейчас достаётся мало Вашего внимания, и вместе с этим обычно растёт страх вокруг них. Сегодня сядьте на десять минут и выпишите, сколько денег пришло в этом месяце и куда они ушли, только цифры, без оценок.",
+        "vysoka": "С деньгами у Вас сейчас ясность, и именно в такой момент стоит подумать о сбережениях и инвестициях."
+      },
+      {
+        "id": "zdravi",
+        "nazev": "Здоровье и тело",
+        "ikona": "leaf",
+        "otazka": "Как Ваше тело чувствует себя утром после пробуждения и сколько заботы Вы даёте ему в течение дня?",
+        "podoblasti": [
+          "Питание",
+          "Движение",
+          "Отдых",
+          "Душевное здоровье",
+          "Гигиена"
+        ],
+        "nizka": "Телу сейчас достаётся меньше энергии, чем ему нужно, и начать можно совсем просто. Сегодня ложитесь спать на полчаса раньше, а завтра выделите двадцать минут на прогулку на улице.",
+        "vysoka": "Тело сейчас Вас несёт и полно сил, так что продолжайте давать ему движение и сон, которые ему подходят."
+      },
+      {
+        "id": "kariera",
+        "nazev": "Карьера и личностный рост",
+        "ikona": "star",
+        "otazka": "Делаете ли Вы работу, в которой растёте, и знаете ли Вы, куда хотите прийти через год?",
+        "podoblasti": [
+          "Цели",
+          "Признание",
+          "Развитие",
+          "Образование",
+          "Учёба"
+        ],
+        "nizka": "Самореализации сейчас достаётся мало энергии, и она часто растворяется в страхе или мыслях по кругу. Сегодня запишите одну цель на этот месяц и сделайте к ней первый маленький шаг, например одно письмо или заявку на курс.",
+        "vysoka": "В работе и росте у Вас сейчас много энергии, и стоит проверить, не страдают ли из-за этого любовь или тело."
+      },
+      {
+        "id": "lide",
+        "nazev": "Люди и общение",
+        "ikona": "people",
+        "otazka": "Есть ли рядом с Вами люди, с которыми можно говорить открыто, и есть ли в Вашей жизни место для того, чтобы давать и принимать помощь?",
+        "podoblasti": [
+          "Контакты",
+          "Друзья",
+          "Открытость",
+          "Помощь другим",
+          "Волонтёрство"
+        ],
+        "nizka": "Общению с людьми сейчас достаётся мало энергии, и одиночество тогда легко переходит в мысли по кругу. Сегодня напишите одному человеку, о котором часто думаете, и договоритесь о кофе или хотя бы о звонке.",
+        "vysoka": "Вокруг Вас сейчас много людей и связей, просто оставляйте себе и моменты, которые принадлежат только Вам."
+      },
+      {
+        "id": "vnitrni",
+        "nazev": "Внутреннее состояние и самопознание",
+        "ikona": "moon",
+        "otazka": "Как часто в течение дня Вы чувствуете покой и понимаете, что с Вами сейчас происходит?",
+        "podoblasti": [
+          "Эмоции",
+          "Настроение",
+          "Самопознание",
+          "Духовность",
+          "Вдохновение"
+        ],
+        "nizka": "Внутреннему покою сейчас достаётся мало, и энергия легко утекает в тревоги и заботы. Сегодня вечером возьмите лист бумаги и десять минут пишите, что Вы чувствуете, ничего не исправляя и не оценивая.",
+        "vysoka": "Внутри у Вас сейчас покой и ясность, и из этого состояния Вам будет легче принимать решения и в других сферах."
+      },
+      {
+        "id": "pece",
+        "nazev": "Забота о себе и радость",
+        "ikona": "flame",
+        "otazka": "Сколько времени в неделю принадлежит только Вам, Вашей радости, отдыху и тому, как Вы чувствуете себя в своей внешности?",
+        "podoblasti": [
+          "Релакс и развлечения",
+          "Путешествия",
+          "Волосы и кожа",
+          "Стиль и осанка",
+          "Уверенность в себе"
+        ],
+        "nizka": "На себя и на радость у Вас сейчас остаётся мало, и это быстро отражается на настроении и уверенности в себе. Сегодня запланируйте полчаса только для себя, на ванну, прогулку или что угодно, что Вас радует, и соблюдайте это как встречу.",
+        "vysoka": "Вы умеете о себе позаботиться и наслаждаться жизнью, только следите, чтобы развлечения не забирали энергию там, где её не хватает в другом месте."
+      }
+    ],
+    "reflexe": [
+      "Где Вы чувствуете нехватку энергии и почему?",
+      "Куда направлено Ваше внимание?",
+      "На какой сфере Вы сосредоточены слишком сильно, а где, наоборот, чувствуете пустоту?"
+    ]
+  },
+  "proc": [
+    "Kolo rovnováhy je jednoduchý obrázek Vašeho života právě teď. Osm oblastí a u každé poctivé číslo, kolik energie do ní opravdu dáváte.",
+    "Mně kolo kdysi pomohlo víc než cokoliv jiného. Když jsem ho začala pravidelně vyplňovat, uviděla jsem, kam mi utíká síla a které oblasti dlouho hladoví. Krok za krokem jsem tak vytáhla úplně všechny zóny svého života.",
+    "Proto se k němu vracejte každý měsíc. Uvidíte, co se pohnulo, co zase spadlo a kam se vyplatí dát pozornost teď. Když jedna oblast dlouho chybí, energie z ní odtéká do strachů a přemýšlení dokola. Kolo Vám to ukáže dřív, než to ucítíte."
+  ]
+}

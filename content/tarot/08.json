@@ -1,0 +1,38 @@
+{
+  "card": 8,
+  "name": "Spravedlnost",
+  "klicova_slova": [
+    "příčina a následek",
+    "odpovědnost",
+    "zasloužit si",
+    "odpuštění",
+    "rovnováha"
+  ],
+  "obecne": "Spravedlnost přichází, když se vrací to, co bylo zaseto. Je to energie karmy, příčiny a následku a zároveň nejpeněžnější energie matice. Karta Vám připomíná, že výsledky přicházejí s malým zpožděním a že si zasloužíte to nejlepší.",
+  "pozice": {
+    "situace": "Teď se ve Vašem životě ukazují důsledky dřívějších rozhodnutí a zároveň právě zakládáte to, co přijde za pár týdnů. Situace je spravedlivá a dá se změnit, protože ji tvoříte vlastními myšlenkami a činy. Může se v ní řešit i téma peněz a toho, kolik si dovolíte přijmout.",
+    "prekazka": "Brzdí Vás pocit viny a potřeba dokazovat, kdo má pravdu. Můžete se obviňovat z drobností, z odpočinku, z každého „ne“ a hluboko uvnitř věřit, že víc si nezasloužíte. K tomu se může přidat odsuzování druhých, které často roste z toho, jak přísně soudíte sama sebe.",
+    "rada": "Vzpomeňte si na jednu situaci, kterou si dlouho vyčítáte, a odpusťte si ji: řekněte si „mám právo na chybu“ a vezměte si z ní jen poučení. Jeden spor, ve kterém chcete mít poslední slovo, dnes pusťte. A udělejte jednu věc ze sebeúcty: řekněte si o plnou cenu nebo přijměte pochvalu bez omlouvání.",
+    "ja": "Ve vztahu teď hodně vážíte, co je fér. Počítáte, kdo kolik dává, a možná se v duchu vracíte k tomu, kdo měl v poslední hádce pravdu. Zároveň na sebe můžete brát vinu i za věci, které nejsou Vaše.",
+    "partner": "Partner do vztahu přináší vlastní představu o tom, co je správné, a umí si za ní pevně stát. Potřebuje být vyslechnutý, i když situaci vidí jinak než Vy. Slovo, které dá, pro něj obvykle hodně znamená.",
+    "mezi_nami": "Mezi Vámi teď platí jednoduchý zákon: co do vztahu vložíte, to se Vám s malým zpožděním vrátí. Lekcí je přestat řešit, kdo má pravdu, a mluvit o tom, co cítíte a co potřebujete. Když z Vašeho vztahu odejdou vina a výčitky, může se uvolnit místo pro lehkost i hojnost."
+  },
+  "ru": {
+    "klicova_slova": [
+      "причина и следствие",
+      "ответственность",
+      "быть достойной",
+      "прощение",
+      "равновесие"
+    ],
+    "obecne": "Справедливость приходит, когда возвращается то, что было посеяно. Это энергия кармы, причины и следствия и одновременно самая денежная энергия матрицы. Карта напоминает Вам, что результаты приходят с небольшой задержкой и что Вы достойны самого лучшего.",
+    "pozice": {
+      "situace": "Сейчас в Вашей жизни проявляются последствия прежних решений, и одновременно Вы закладываете то, что придёт через пару недель. Ситуация справедлива, и её можно изменить, потому что Вы создаёте её собственными мыслями и поступками. В ней может решаться и тема денег и того, сколько Вы позволите себе принять.",
+      "prekazka": "Вас тормозит чувство вины и потребность доказывать, кто прав. Вы можете винить себя за мелочи, за отдых, за каждое «нет» и глубоко внутри верить, что большего не заслуживаете. К этому может добавиться осуждение других, которое часто растёт из того, насколько строго Вы судите саму себя.",
+      "rada": "Вспомните одну ситуацию, за которую Вы давно себя вините, и простите себя: скажите себе «я имею право на ошибку» и возьмите из неё только урок. Один спор, в котором хочется оставить последнее слово за собой, сегодня отпустите. И сделайте одно дело из уважения к себе: назовите полную цену или примите похвалу без оправданий.",
+      "ja": "В отношениях Вы сейчас много взвешиваете, что честно. Считаете, кто сколько даёт, и, возможно, мысленно возвращаетесь к тому, кто был прав в последней ссоре. При этом Вы можете брать на себя вину и за то, что не Ваше.",
+      "partner": "Партнёр приносит в отношения собственное представление о том, что правильно, и умеет твёрдо на нём стоять. Ему нужно быть выслушанным, даже если он видит ситуацию иначе, чем Вы. Слово, которое он даёт, обычно много для него значит.",
+      "mezi_nami": "Между Вами сейчас действует простой закон: что Вы вкладываете в отношения, то с небольшой задержкой к Вам возвращается. Урок в том, чтобы перестать выяснять, кто прав, и говорить о том, что Вы чувствуете и что Вам нужно. Когда из Ваших отношений уходят вина и упрёки, может освободиться место для лёгкости и изобилия."
+    }
+  }
+}
