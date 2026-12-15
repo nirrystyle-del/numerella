@@ -1,0 +1,62 @@
+# Numerella server
+
+Vercel serverless functions (Node 22, CommonJS) behind the Telegram Mini App. Every request carries
+the Mini App `initData`; the server verifies its signature with the bot token, so the person's
+Telegram id is never trusted from the body. The browser never talks to Supabase or Stripe directly.
+
+## Endpoints (all POST with JSON `{ initData, ... }` unless noted)
+
+| Endpoint | Body | Returns |
+|---|---|---|
+| `/api/me` | | profile, access, limits, latest wheel, questionnaire answers, close people, slots, lived days, letters, `letterWeek`; creates the users row and marks today as lived |
+| `/api/profile` | `{name, date "DD.MM.RRRR", sex "z"/"m", notify}` | `{profile}`; the birth date may change once in 30 days (409 with `daysLeft`) |
+| `/api/guide` | `{question}` | `{answer, left}`; subscribers, `QUESTION_LIMIT` per Prague day |
+| `/api/spread` | `{type, question?, partnerDob?, optA?, optB?}` | `{cards, reading, kind, left}`; `jedna` counts against `SINGLE_LIMIT` per day, the rest against `SPREAD_LIMIT` per ISO week |
+| `/api/kolo` | `{values: {sphere: 0..100}}` | `{saved, comment}`; one Numerella comment per calendar month |
+| `/api/anketa` | `{answers: {id: text}}` | `{answers, answered, total}`; merged, empty value deletes, free for everyone |
+| `/api/blizci` | `{action: "save", slot, name, relation, date}` / `{action: "remove", slot}` | `{people, slots}`; 3 places, each keeps its birth date 30 days |
+| `/api/vecer` | `{note}` | `{day, energy, note, reply}`; subscribers get one reply per day |
+| `/api/dopis` | | `{ready, letter?, letters}`; the Sunday letter of the week on offer (from Sunday 18:00 Prague), written once |
+| `/api/checkout` | `{kind?}` | `{url}` Stripe Checkout for the subscription (409 when active); `kind: "slot"` / `"slot_remove"` changes the monthly add-on for one more close person and returns `{slots, extra}` |
+| `/api/customer-portal` | | `{url}` Stripe billing portal of the verified user |
+| `/api/stripe-webhook` | Stripe event (raw body) | signature checked, subscription re-fetched from Stripe, access and `users.extra_slots` mirrored |
+| `/api/cron-morning?slot=morning\|evening\|sunday` | GET, `Authorization: Bearer CRON_SECRET` | Telegram messages: 8:00 energy of the day, 21:00 "Jak Vám dnes bylo?", Sunday 19:00 "dopis je připravený"; runs outside their Prague hour do nothing |
+
+Errors come back as `{ error: "Czech sentence for the person" }` with 400 / 401 / 402 / 409 / 429 / 500.
+
+## Environment variables (Vercel → Settings → Environment Variables)
+
+Required: `TELEGRAM_BOT_TOKEN`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `ANTHROPIC_API_KEY`,
+`STRIPE_SECRET_KEY`, `STRIPE_PRICE_ID` (monthly subscription price), `STRIPE_WEBHOOK_SECRET`,
+`APP_URL` (the deployed app, e.g. `https://numerella.vercel.app`), `CRON_SECRET` (any long random string;
+Vercel sends it with every cron call).
+
+Optional:
+- `BOT_LINK` (`https://t.me/maticeosudu_bot`): the button back to Telegram on the thank-you page.
+- `FREE_ACCESS_IDS` (`123,456`): Telegram ids with full access without paying (Nina, testers).
+- `STRIPE_SLOT_PRICE_ID`: recurring monthly price for one more close-person slot, added to the
+  subscription as an item whose quantity is the number of extra slots. Without it the button is hidden.
+  `SLOT_PRICE_TEXT` (`90 Kč měsíčně`): the price as shown in the app.
+- `QUESTION_LIMIT` (3), `SPREAD_LIMIT` (3), `SINGLE_LIMIT` (1), `FREE_PEOPLE_SLOTS` (3).
+- `GUIDE_MODEL`, `KOLO_MODEL`, `VECER_MODEL` (claude-sonnet-5-5), `SPREAD_MODEL`, `LETTER_MODEL` (claude-opus-5-5),
+  `CLAUDE_TIMEOUT_MS` (40000), `CRON_BUDGET_MS` (50000).
+
+## Database (Supabase SQL editor, in this order)
+
+`sql/001_numerella.sql` (usage, messages, kolo), `002_profile.sql` (notify, comment, unique keys),
+`003_lockdown.sql` (row level security everywhere, anon locked out, atomic `bump_usage`, checks),
+`004_anketa.sql`, `005_blizci.sql` (close people, `users.extra_slots`), `006_dny.sql` (lived days,
+letters, evening/sunday bookkeeping). All are safe to re-run. The `users` and `subscriptions` tables
+come from the site and keep their data.
+
+## Cron
+
+`vercel.json` fires each slot twice (winter and summer UTC offset); the handler checks the Prague hour
+and does nothing in the wrong one. Vercel Hobby allows two cron jobs in total, so the evening and
+Sunday messages need the Pro plan. A run stops after `CRON_BUDGET_MS` and the next run resumes:
+every sent message is noted in `users.morning_sent_on` / `evening_sent_on` / `sunday_sent_on`.
+
+## Tests
+
+`node test/run.js` runs offline with fake Supabase, Stripe, Telegram and Claude and the real signature
+checks and knowledge (also from `release/`: `npm test`).

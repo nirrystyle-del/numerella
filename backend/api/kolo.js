@@ -1,9 +1,9 @@
 // POST /api/kolo  { initData, values: { sphereId: 0..100, ... } }
 // Saves this month's wheel of balance. Once per calendar month (Prague time) Numerella adds
 // a short comment; later saves in the same month return the stored comment.
-const { verifyInitData } = require("../lib/telegram");
+const { authed } = require("../lib/telegram");
 const db = require("../lib/supabase");
-const { ask } = require("../lib/claude");
+const { ask, MODELS } = require("../lib/claude");
 const { data, buildContext } = require("../lib/knowledge");
 const { pragueParts } = require("../lib/dates");
 
@@ -22,12 +22,10 @@ function cleanValues(v) {
 }
 
 module.exports = async function handler(req, res) {
-  if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
   try {
-    const { initData, values } = req.body || {};
-    const user = verifyInitData(initData, process.env.TELEGRAM_BOT_TOKEN);
-    if (!user) return res.status(401).json({ error: "Otevřete prosím aplikaci znovu přes Telegram." });
-    const tid = String(user.id);
+    const a = await authed(req, res); if (!a) return;
+    const { tid } = a;
+    const { values } = a.body;
     if (!(await db.hasActiveAccess(tid))) return res.status(402).json({ error: "Kolo rovnováhy je součástí předplatného." });
 
     const vals = cleanValues(values);
@@ -48,11 +46,12 @@ module.exports = async function handler(req, res) {
 
     let comment = null;
     try {
-      const ctx = buildContext({ profile, kolo: vals });
+      const [anketa, people] = await Promise.all([db.getAnketa(tid), db.getPeople(tid)]);
+      const ctx = buildContext({ profile, kolo: vals, anketa, people });
       comment = await ask({
         system: data().system,
         messages: [{ role: "user", content: ctx.text + "\n\n## Úkol\nOkomentuj kolo rovnováhy podle pravidel pro kolo." }],
-        model: process.env.KOLO_MODEL || "claude-sonnet-5-5",
+        model: MODELS.kolo,
         maxTokens: 700
       });
       await db.sb(`kolo?telegram_id=eq.${encodeURIComponent(tid)}&month_key=eq.${monthKey}`, {

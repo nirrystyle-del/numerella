@@ -30,25 +30,28 @@ export const DAY_PART_TITLES = { penize: "Peníze", laska: "Láska a vztahy", st
     Until a picture exists the golden symbol is shown; pictures and symbol rotate by date. */
 export const DAY_ART = {};
 
+/** Decks for the 3- and 5-card spreads: Nina's 22 energies, or the whole tarot of 78 cards. */
+export const DECKS = [["energie", "Energie"], ["tarot", "Celý tarot"]];
+
 export const SPREADS = {
   jedna: {
     n: 1, title: "Odpověď", intro: "Jedna otázka, jedna karta. Rychlá odpověď na to, co Vás dnes zaměstnává.",
     pos: [["odpoved", "Odpověď"]]
   },
   tri: {
-    n: 3, title: "Situace", intro: "Karty ukážou, co se děje, co Vám brání a kam jít dál.",
+    n: 3, title: "Situace", decks: true, intro: "Karty ukážou, co se děje, co Vám brání a kam jít dál.",
     pos: [["situace", "Situace"], ["prekazka", "Co brání"], ["rada", "Rada"]]
   },
   vz: {
-    n: 3, title: "Vztahy", intro: "Karty ukážou Vás, partnera a to, co je mezi Vámi.",
+    n: 3, title: "Vztahy", decks: true, intro: "Karty ukážou Vás, partnera a to, co je mezi Vámi.",
     pos: [["ja", "Já"], ["partner", "Partner"], ["mezi_nami", "Mezi námi"]]
   },
   kriz: {
-    n: 5, title: "Kříž", intro: "Hlubší pohled na jednu věc: co se děje, co brání, co zatím nevidíte, rada a kam to vede.",
+    n: 5, title: "Kříž", decks: true, intro: "Hlubší pohled na jednu věc: co se děje, co brání, co zatím nevidíte, rada a kam to vede.",
     pos: [["situace", "Situace"], ["prekazka", "Co brání"], ["skryte", "Co je skryté"], ["rada", "Rada"], ["vysledek", "Kam to vede"]]
   },
   volba: {
-    n: 5, title: "Rozhodnutí", intro: "Stojíte mezi dvěma možnostmi. Pojmenujte je a karty ukážou obě cesty.",
+    n: 5, title: "Rozhodnutí", decks: true, intro: "Stojíte mezi dvěma možnostmi. Pojmenujte je a karty ukážou obě cesty.",
     pos: [["kde_stojim", "Kde stojím"], ["cesta_a", "Cesta A"], ["kam_a", "Kam vede A"], ["cesta_b", "Cesta B"], ["kam_b", "Kam vede B"]]
   },
   matice: {

@@ -1,0 +1,53 @@
+/** App state and the small per-device storage (Telegram webview localStorage). */
+import { LIMITS } from "./config.js";
+
+/** localStorage wrapper: never throws (private mode, blocked storage). */
+export const store = {
+  get(key, fallback) {
+    try { const v = localStorage.getItem("nm-" + key); return v ? JSON.parse(v) : fallback; } catch { return fallback; }
+  },
+  set(key, value) {
+    try { localStorage.setItem("nm-" + key, JSON.stringify(value)); } catch { /* storage unavailable */ }
+  },
+  remove(key) {
+    try { localStorage.removeItem("nm-" + key); } catch { /* storage unavailable */ }
+  }
+};
+
+const savedTab = store.get("tab", "dnes");
+
+/**
+ * mode     "tg" inside Telegram, "demo" in a normal browser
+ * me       server data: user, profile, access, limits, kolo
+ * tab      dnes | obdobi | rozklad | matice | kolo
+ * sub      open sub-page of the current tab (e.g. "penize", "profil")
+ * per      "m" month or "y" year on the Měsíc tab
+ * spread   chosen spread type
+ * onboarding  null | "form"; reveal: show the soul-mission reveal; pay: show the paywall
+ */
+export const S = {
+  mode: "demo",
+  initData: "",
+  me: null,
+  tab: savedTab === "ja" ? "matice" : savedTab,
+  sub: null,
+  per: "m",
+  spread: store.get("spread", "tri"),
+  deck: store.get("deck", "energie"),   // "energie" (22) or "tarot" (78) for the spreads that allow it
+  onboarding: null,
+  reveal: false,
+  pay: false,
+  anketa: false,   // the questionnaire "O mně" is open
+  anketaAt: null,  // null = intro, "list" = all answers, number = question index
+  blizciEdit: null, // slot being edited on the Blízcí page
+  slotAsk: null,    // "add" | "remove": confirmation before a monthly slot changes
+  dopis: null,      // {loading} or the letter being shown
+  vecerEditing: false,
+  gen: 0          // bumped on every render; async actions use it to notice that their screen is gone
+};
+
+export const profile = () => S.me && S.me.profile;
+export const isActive = () => Boolean(S.me && S.me.access && S.me.access.active);
+export const limits = () => (S.me && S.me.limits) || {};
+/** Total allowed per period, as the server reports it (falls back to the app's defaults). */
+export const limitTotal = kind => Number(limits()[kind]) || LIMITS[kind];

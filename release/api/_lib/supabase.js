@@ -1,0 +1,136 @@
+// Server-side Supabase access with the service role key (never sent to the browser).
+// Tables: users, subscriptions (from the site), usage, messages, kolo, anketa, blizci, dny, dopisy (sql/).
+const { periodKey } = require("./dates");
+
+function cfg() {
+  const url = process.env.SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) throw new Error("Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY");
+  return { url, key };
+}
+
+async function sb(path, opt = {}) {
+  const { url, key } = cfg();
+  const r = await fetch(`${url}/rest/v1/${path}`, {
+    ...opt,
+    headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json", ...(opt.headers || {}) }
+  });
+  if (!r.ok) throw new Error(`Supabase ${r.status}: ${await r.text()}`);
+  if (r.status === 204) return null;
+  const t = await r.text();
+  return t ? JSON.parse(t) : null;
+}
+
+const q = v => encodeURIComponent(String(v));
+const upsert = (table, conflict, body) => sb(`${table}?on_conflict=${conflict}`, {
+  method: "POST", headers: { Prefer: "resolution=merge-duplicates" }, body: JSON.stringify(body)
+});
+
+/* ---------- users, access ---------- */
+async function getProfile(telegramId) {
+  const rows = await sb(`users?telegram_id=eq.${q(telegramId)}&select=*`);
+  return rows && rows[0] ? rows[0] : null;
+}
+const patchUser = (telegramId, patch) => sb(`users?telegram_id=eq.${q(telegramId)}`, { method: "PATCH", body: JSON.stringify(patch) });
+
+async function getSubscription(telegramId) {
+  const rows = await sb(`subscriptions?telegram_id=eq.${q(telegramId)}&select=*`);
+  return rows && rows[0] ? rows[0] : null;
+}
+function isActive(row) {
+  if (!row || row.status !== "active") return false;
+  return !row.expires_at || new Date(row.expires_at).getTime() > Date.now();
+}
+/** Telegram ids with access without paying (Nina, testers): env FREE_ACCESS_IDS="123,456". */
+function isFree(telegramId) {
+  return String(process.env.FREE_ACCESS_IDS || "").split(",").map(s => s.trim()).filter(Boolean).includes(String(telegramId));
+}
+async function hasActiveAccess(telegramId) {
+  return isFree(telegramId) || isActive(await getSubscription(telegramId));
+}
+
+/* ---------- usage counters ---------- */
+async function getUsage(telegramId, kind, now = new Date()) {
+  const key = periodKey(kind, now);
+  const rows = await sb(`usage?telegram_id=eq.${q(telegramId)}&kind=eq.${kind}&period_key=eq.${key}&select=count`);
+  return rows && rows[0] ? rows[0].count : 0;
+}
+/** Atomic +1 through the bump_usage function (sql/003), so two parallel requests cannot share one slot. */
+async function bumpUsage(telegramId, kind, now = new Date()) {
+  const r = await sb("rpc/bump_usage", {
+    method: "POST",
+    body: JSON.stringify({ p_telegram_id: Number(telegramId), p_kind: kind, p_period_key: periodKey(kind, now) })
+  });
+  return Number(typeof r === "number" ? r : (r && (r.count ?? r.bump_usage)) || 0);
+}
+
+/* ---------- conversation memory ---------- */
+async function recentMessages(telegramId, limit = 8, kind = "question") {
+  const rows = await sb(`messages?telegram_id=eq.${q(telegramId)}&kind=eq.${kind}&select=role,content,created_at&order=created_at.desc&limit=${limit}`);
+  return (rows || []).reverse();
+}
+async function messagesSince(telegramId, fromIso, kind = "question", limit = 40) {
+  const rows = await sb(`messages?telegram_id=eq.${q(telegramId)}&kind=eq.${kind}&created_at=gte.${q(fromIso)}&select=role,content,created_at&order=created_at.asc&limit=${limit}`);
+  return rows || [];
+}
+async function saveMessage(telegramId, role, content, kind = "question") {
+  await sb("messages", { method: "POST", body: JSON.stringify({ telegram_id: Number(telegramId), role, content, kind }) });
+}
+/** Memory is short: anything older than `days` goes. */
+async function purgeOldMessages(telegramId, days = 60) {
+  const before = new Date(Date.now() - days * 86400000).toISOString();
+  await sb(`messages?telegram_id=eq.${q(telegramId)}&created_at=lt.${q(before)}`, { method: "DELETE" });
+}
+
+/* ---------- questionnaire ---------- */
+async function getAnketa(telegramId) {
+  const rows = await sb(`anketa?telegram_id=eq.${q(telegramId)}&select=answers,updated_at`);
+  return rows && rows[0] && rows[0].answers ? rows[0].answers : {};
+}
+const saveAnketa = (telegramId, answers) => upsert("anketa", "telegram_id", { telegram_id: Number(telegramId), answers, updated_at: new Date().toISOString() });
+
+/* ---------- close people ---------- */
+async function getPeople(telegramId) {
+  const rows = await sb(`blizci?telegram_id=eq.${q(telegramId)}&select=*&order=slot.asc`);
+  return rows || [];
+}
+const savePerson = (telegramId, row) => upsert("blizci", "telegram_id,slot", { telegram_id: Number(telegramId), ...row });
+const patchPerson = (telegramId, slot, patch) => sb(`blizci?telegram_id=eq.${q(telegramId)}&slot=eq.${Number(slot)}`, { method: "PATCH", body: JSON.stringify(patch) });
+
+/* ---------- days (evening notes) ---------- */
+async function getDays(telegramId, limit = 400) {
+  const rows = await sb(`dny?telegram_id=eq.${q(telegramId)}&select=day,energy,note,reply&order=day.desc&limit=${limit}`);
+  return rows || [];
+}
+async function getDay(telegramId, day) {
+  const rows = await sb(`dny?telegram_id=eq.${q(telegramId)}&day=eq.${q(day)}&select=*`);
+  return rows && rows[0] ? rows[0] : null;
+}
+async function getDaysBetween(telegramId, from, to) {
+  const rows = await sb(`dny?telegram_id=eq.${q(telegramId)}&day=gte.${q(from)}&day=lte.${q(to)}&select=day,energy,note,reply&order=day.asc`);
+  return rows || [];
+}
+/** The person opened the app today: the day counts as lived with its energy (mosaic), nothing else changes. */
+const touchDay = (telegramId, day, energy) => sb("dny?on_conflict=telegram_id,day", {
+  method: "POST", headers: { Prefer: "resolution=ignore-duplicates" },
+  body: JSON.stringify({ telegram_id: Number(telegramId), day, energy })
+});
+const saveDay = (telegramId, row) => upsert("dny", "telegram_id,day", { telegram_id: Number(telegramId), ...row });
+
+/* ---------- Sunday letters ---------- */
+async function getLetters(telegramId, limit = 30) {
+  const rows = await sb(`dopisy?telegram_id=eq.${q(telegramId)}&select=week_key,text,created_at&order=week_key.desc&limit=${limit}`);
+  return rows || [];
+}
+async function getLetter(telegramId, weekKey) {
+  const rows = await sb(`dopisy?telegram_id=eq.${q(telegramId)}&week_key=eq.${q(weekKey)}&select=week_key,text,created_at`);
+  return rows && rows[0] ? rows[0] : null;
+}
+const saveLetter = (telegramId, weekKey, text) => upsert("dopisy", "telegram_id,week_key", { telegram_id: Number(telegramId), week_key: weekKey, text, created_at: new Date().toISOString() });
+
+module.exports = {
+  sb, q, upsert, getProfile, patchUser, getSubscription, isActive, isFree, hasActiveAccess,
+  getUsage, bumpUsage, recentMessages, messagesSince, saveMessage, purgeOldMessages,
+  getAnketa, saveAnketa, getPeople, savePerson, patchPerson,
+  getDays, getDay, getDaysBetween, touchDay, saveDay, getLetters, getLetter, saveLetter
+};

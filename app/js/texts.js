@@ -16,6 +16,12 @@ export function dayText(n) {
 export const monthText = n => (C.month && C.month[n]) || {};
 export const yearText = n => (C.year && C.year[n]) || {};
 export const tarotText = n => (C.tarot && C.tarot[n]) || {};
+/** A minor arcana card by id ("pohary_01"); {} for the 22 energies. */
+export const minorText = id => (C.minor && C.minor.karty && C.minor.karty[id]) || {};
+export const isMinor = id => typeof id === "string" && !/^\d+$/.test(id);
+/** Name of any card: energy number or minor id. */
+export const cardName = id => (isMinor(id) ? minorText(id).name || id : `${id}. ${tarotText(Number(id)).name || energyName(Number(id))}`);
+export const cardSrc = id => `cards/${id}.jpg`;
 export const keywords = (n, count) => (tarotText(n).klicova_slova || []).slice(0, count);
 
 const personKey = () => (S.me.user ? S.me.user.id : profile().date);

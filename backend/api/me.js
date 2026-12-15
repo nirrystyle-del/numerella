@@ -1,12 +1,14 @@
 // POST /api/me  { initData }
-// Everything the Mini App needs on start: who the user is, the saved profile, access state,
-// remaining limits and the latest wheel of balance. Creates the users row on first visit.
-const { verifyInitData } = require("../lib/telegram");
+// Everything the Mini App needs on start: who the person is, the saved profile, access state,
+// remaining limits, the latest wheel, questionnaire answers, close people, lived days and letters.
+// Creates the users row on first visit and marks today as lived (energy mosaic).
+const { authed } = require("../lib/telegram");
 const db = require("../lib/supabase");
-const { formatDate } = require("../lib/dates");
-
-const QUESTION_LIMIT = Number(process.env.QUESTION_LIMIT || 3);
-const SPREAD_LIMIT = Number(process.env.SPREAD_LIMIT || 3);
+const { formatDate, pragueParts, pragueDate } = require("../lib/dates");
+const { LIMITS, KIND, left } = require("../lib/limits");
+const { FREE_SLOTS, slotCount, peopleOut } = require("../lib/blizci");
+const { forecast } = require("../lib/knowledge");
+const { letterWeek } = require("./dopis");
 
 function profileOut(row) {
   if (!row || !row.birth_day || !row.birth_month || !row.birth_year) return null;
@@ -33,42 +35,60 @@ async function ensureUser(user, row) {
   const patch = {};
   if (!row.telegram_username && username) patch.telegram_username = username;
   if (!row.telegram_first_name && first) patch.telegram_first_name = first;
-  if (Object.keys(patch).length) {
-    await db.sb(`users?telegram_id=eq.${tid}`, { method: "PATCH", body: JSON.stringify(patch) });
-  }
+  if (Object.keys(patch).length) await db.patchUser(tid, patch);
 }
 
 module.exports = async function handler(req, res) {
-  if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
   try {
-    const { initData } = req.body || {};
-    const user = verifyInitData(initData, process.env.TELEGRAM_BOT_TOKEN);
-    if (!user) return res.status(401).json({ error: "Otevřete prosím aplikaci znovu přes Telegram." });
-    const tid = String(user.id);
+    const a = await authed(req, res); if (!a) return;
+    const { user, tid } = a;
+    const now = new Date();
 
-    const [row, sub, questionsUsed, spreadsUsed, koloRows] = await Promise.all([
-      db.getProfile(tid),
-      db.getSubscription(tid),
-      db.getUsage(tid, "question"),
-      db.getUsage(tid, "spread"),
-      db.sb(`kolo?telegram_id=eq.${encodeURIComponent(tid)}&select=month_key,values,comment&order=month_key.desc&limit=1`)
+    const [row, sub, qUsed, sUsed, oneUsed, koloRows, anketa, peopleRows, days, letters] = await Promise.all([
+      db.getProfile(tid), db.getSubscription(tid),
+      db.getUsage(tid, KIND.questions, now), db.getUsage(tid, KIND.spreads, now), db.getUsage(tid, KIND.single, now),
+      db.sb(`kolo?telegram_id=eq.${db.q(tid)}&select=month_key,values,comment&order=month_key.desc&limit=1`),
+      db.getAnketa(tid), db.getPeople(tid), db.getDays(tid), db.getLetters(tid)
     ]);
     await ensureUser(user, row);
+
+    const active = db.isFree(tid) || db.isActive(sub);
+    const profile = profileOut(row);
+    let dayList = days;
+    if (profile) {
+      // today counts as lived once the app is opened
+      const todayKey = pragueParts(now).iso;
+      if (!days.some(x => x.day === todayKey)) {
+        const energy = forecast(Number(row.birth_day), Number(row.birth_month), pragueDate(now)).day;
+        try { await db.touchDay(tid, todayKey, energy); dayList = [{ day: todayKey, energy, note: null, reply: null }, ...days]; } catch (e) { console.error("touchDay", e.message); }
+      }
+    }
+    // the letter of the week is offered once there is something in that week to write about
+    let week = null;
+    if (active && profile) {
+      const lw = letterWeek(now);
+      if (letters.some(l => l.week_key === lw.key) || dayList.some(x => x.day >= lw.from && x.day <= lw.to && (x.note || x.reply))) week = lw.key;
+    }
 
     const k = koloRows && koloRows[0];
     return res.status(200).json({
       user: { id: user.id, first_name: user.first_name || "" },
-      profile: profileOut(row),
-      access: {
-        active: db.isActive(sub),
-        expiresAt: (sub && sub.expires_at) || null,
-        managed: !!(sub && sub.stripe_customer_id)
-      },
+      profile,
+      access: { active, expiresAt: (sub && sub.expires_at) || null, managed: !!(sub && sub.stripe_customer_id) },
       limits: {
-        questionsLeft: Math.max(0, QUESTION_LIMIT - questionsUsed),
-        spreadsLeft: Math.max(0, SPREAD_LIMIT - spreadsUsed)
+        questions: LIMITS.questions, spreads: LIMITS.spreads, single: LIMITS.single,
+        questionsLeft: left("questions", qUsed), spreadsLeft: left("spreads", sUsed), singleLeft: left("single", oneUsed)
       },
-      kolo: k ? { monthKey: k.month_key, values: k.values, comment: k.comment || null } : null
+      kolo: k ? { monthKey: k.month_key, values: k.values, comment: k.comment || null } : null,
+      anketa: anketa || {},
+      people: peopleOut(peopleRows),
+      slots: {
+        total: slotCount(row), free: FREE_SLOTS, extra: slotCount(row) - FREE_SLOTS,
+        price: process.env.SLOT_PRICE_TEXT || "", canBuy: Boolean(process.env.STRIPE_SLOT_PRICE_ID)
+      },
+      days: dayList.map(x => ({ day: x.day, energy: x.energy, note: x.note || null, reply: x.reply || null })),
+      letters: letters.map(l => ({ week_key: l.week_key, text: l.text, created_at: l.created_at })),
+      letterWeek: week
     });
   } catch (e) {
     console.error("me error", e);

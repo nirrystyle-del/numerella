@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0407">
+<title>Numerella</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Jost:wght@300;400;500&display=swap">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div class="app">
+  <main class="screen">
+    <div class="welcome">
+      <svg class="octa" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1"><rect x="45" y="45" width="110" height="110"/><rect x="45" y="45" width="110" height="110" transform="rotate(45 100 100)"/><circle cx="100" cy="100" r="34" stroke-dasharray="2 5"/></g><circle cx="100" cy="100" r="5" fill="currentColor"/></svg>
+      <h1 class="w-title" id="title">Děkuji</h1>
+      <p class="w-sub" id="text">Platba proběhla. Vraťte se do Telegramu, Numerella už na Vás čeká s celým dnem.</p>
+      <a class="btn solid" id="open" href="#" hidden>Otevřít Numerellu</a>
+    </div>
+  </main>
+</div>
+<script>
+  // After Stripe Checkout the browser lands here. ?stav=ok | zruseno, ?bot=https://t.me/<bot> (optional).
+  const q = new URLSearchParams(location.search);
+  if (q.get("stav") === "zruseno") {
+    document.getElementById("title").textContent = "Platba nebyla dokončena";
+    document.getElementById("text").textContent = "Nic se nestalo. Numerellu můžete dál používat zdarma a předplatné aktivovat kdykoliv později.";
+  }
+  const bot = q.get("bot") || "";
+  if (/^https:\/\/t\.me\/[A-Za-z0-9_]+/.test(bot)) {
+    const a = document.getElementById("open");
+    a.href = bot; a.hidden = false;
+  }
+</script>
+</body>
+</html>

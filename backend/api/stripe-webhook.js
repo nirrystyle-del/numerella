@@ -1,25 +1,18 @@
 // POST /api/stripe-webhook  (called by Stripe)
-// Same event handling as the production app, but the Stripe signature is verified first, so
-// nobody can grant themselves access by posting a fake event.
+// The signature is verified over the raw bytes first, so nobody can grant themselves access by
+// posting a fake event. The subscription state is then fetched from Stripe for every event, never
+// taken from the event body, and mirrored into subscriptions (access) and users.extra_slots.
 const db = require("../lib/supabase");
 const { stripe, verifySignature } = require("../lib/stripe");
+const { readRaw } = require("../lib/body");
+const slots = require("../lib/slots");
 
-function readRaw(req) {
-  return new Promise((resolve, reject) => {
-    const chunks = [];
-    req.on("data", c => chunks.push(Buffer.isBuffer(c) ? c : Buffer.from(c)));
-    req.on("end", () => resolve(Buffer.concat(chunks).toString("utf8")));
-    req.on("error", reject);
-  });
-}
-
-function getSubscription(id) {
-  return stripe(`subscriptions/${encodeURIComponent(id)}`, { method: "GET" });
-}
+const getSubscription = id => stripe(`subscriptions/${encodeURIComponent(id)}`, { method: "GET" });
+const telegramIdOf = sub => { const t = sub.metadata && sub.metadata.telegram_id; return t && /^\d+$/.test(String(t)) ? String(t) : null; };
 
 async function saveAccess(subscription, statusOverride) {
-  const telegramId = subscription.metadata?.telegram_id;
-  if (!telegramId || telegramId === "unknown") throw new Error("Missing telegram_id in Stripe subscription metadata");
+  const telegramId = telegramIdOf(subscription);
+  if (!telegramId) { console.error("Stripe subscription without telegram_id:", subscription.id); return; }
 
   const stripeStatus = statusOverride || subscription.status || "unknown";
   const accessStatus = stripeStatus === "active" || stripeStatus === "trialing" ? "active" : stripeStatus;
@@ -28,7 +21,7 @@ async function saveAccess(subscription, statusOverride) {
   const periodEnd = end ? new Date(end * 1000).toISOString() : null;
 
   const payload = {
-    telegram_id: String(telegramId),
+    telegram_id: telegramId,
     status: accessStatus,
     provider: "stripe",
     expires_at: periodEnd,
@@ -39,34 +32,41 @@ async function saveAccess(subscription, statusOverride) {
     subscription_until: periodEnd,
     updated_at: new Date().toISOString()
   };
-
-  const updated = await db.sb(`subscriptions?telegram_id=eq.${encodeURIComponent(String(telegramId))}`, {
-    method: "PATCH",
-    headers: { Prefer: "return=representation" },
-    body: JSON.stringify(payload)
+  const updated = await db.sb(`subscriptions?telegram_id=eq.${db.q(telegramId)}`, {
+    method: "PATCH", headers: { Prefer: "return=representation" }, body: JSON.stringify(payload)
   });
-  if (Array.isArray(updated) && updated.length) return;
-  await db.sb("subscriptions", {
-    method: "POST",
-    headers: { Prefer: "return=representation" },
-    body: JSON.stringify({ ...payload, started_at: new Date().toISOString() })
-  });
+  if (!(Array.isArray(updated) && updated.length)) {
+    await db.sb("subscriptions", {
+      method: "POST", headers: { Prefer: "return=representation" },
+      body: JSON.stringify({ ...payload, started_at: new Date().toISOString() })
+    });
+  }
+  // extra places for close people live as a recurring item on the subscription; its quantity is the truth
+  const gone = stripeStatus === "canceled" || stripeStatus === "incomplete_expired";
+  await db.patchUser(telegramId, { extra_slots: gone ? 0 : slots.slotsOf(subscription) });
 }
 
 async function processEvent(event) {
   const obj = event.data && event.data.object;
   if (!obj) return;
-  if (event.type === "checkout.session.completed" && obj.subscription) {
-    await saveAccess(await getSubscription(obj.subscription));
-  }
-  if (event.type === "invoice.paid" && obj.subscription) {
-    await saveAccess(await getSubscription(obj.subscription));
-  }
-  if (event.type === "invoice.payment_failed" && obj.subscription) {
-    await saveAccess(await getSubscription(obj.subscription), "payment_failed");
-  }
-  if (event.type === "customer.subscription.updated" || event.type === "customer.subscription.deleted") {
-    await saveAccess(obj);
+  const subId = typeof obj.subscription === "string" ? obj.subscription : obj.subscription?.id;
+  switch (event.type) {
+    case "checkout.session.completed":
+    case "invoice.paid":
+      if (subId) await saveAccess(await getSubscription(subId));
+      break;
+    case "invoice.payment_failed":
+      if (subId) await saveAccess(await getSubscription(subId), "payment_failed");
+      break;
+    case "customer.subscription.created":
+    case "customer.subscription.updated":
+      if (obj.id) await saveAccess(await getSubscription(obj.id));
+      break;
+    case "customer.subscription.deleted":
+      await saveAccess(obj, "canceled");
+      break;
+    default:
+      break;
   }
 }
 
@@ -76,12 +76,12 @@ module.exports = async function handler(req, res) {
   try {
     const secret = process.env.STRIPE_WEBHOOK_SECRET;
     if (!secret) return res.status(500).send("Missing STRIPE_WEBHOOK_SECRET");
-    const raw = typeof req.body === "string" ? req.body : Buffer.isBuffer(req.body) ? req.body.toString("utf8") : await readRaw(req);
-    if (!verifySignature(raw, req.headers["stripe-signature"], secret)) {
-      return res.status(400).send("Invalid signature");
-    }
+    // a pre-parsed body means Vercel's body parser ran: re-serialised JSON cannot be checked against the signature
+    if (req.body && typeof req.body === "object" && !Buffer.isBuffer(req.body)) return res.status(400).send("Body must be raw");
+    const raw = await readRaw(req);
+    if (!verifySignature(raw, req.headers["stripe-signature"], secret)) return res.status(400).send("Invalid signature");
     event = JSON.parse(raw);
-  } catch (e) {
+  } catch {
     return res.status(400).send("Invalid payload");
   }
   try {
@@ -89,8 +89,7 @@ module.exports = async function handler(req, res) {
     return res.status(200).json({ received: true });
   } catch (e) {
     console.error("Stripe webhook error:", e);
-    // 500 makes Stripe retry later.
-    return res.status(500).send("Webhook error: " + e.message);
+    return res.status(500).send("Webhook error: " + e.message);   // 500 makes Stripe retry later
   }
 };
 

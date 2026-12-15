@@ -5,6 +5,13 @@ OUT = os.path.join(ROOT, "backend", "data")
 os.makedirs(OUT, exist_ok=True)
 shutil.copy(os.path.join(ROOT, "knowledge", "energies.json"), OUT)
 shutil.copy(os.path.join(ROOT, "content", "numerella_system_cs.md"), OUT)
+for extra in ("anketa.json", "positions.json", "minor.json"):
+    d = json.load(open(os.path.join(ROOT, "content", extra), encoding="utf8"))
+    def strip(x):
+        if isinstance(x, dict): return {k: strip(v) for k, v in x.items() if k != "ru" and not k.startswith("_")}
+        if isinstance(x, list): return [strip(v) for v in x]
+        return x
+    json.dump(strip(d), open(os.path.join(OUT, extra), "w"), ensure_ascii=False)
 tarot, names = {}, {}
 for f in sorted(glob.glob(os.path.join(ROOT, "content", "tarot", "*.json"))):
     b = os.path.basename(f)[:-5]

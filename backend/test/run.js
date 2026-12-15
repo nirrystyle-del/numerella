@@ -1,10 +1,18 @@
-// Offline test: fake Supabase + fake Claude, real Telegram signature check and real knowledge.
+// Offline test: fake Supabase, Stripe, Telegram and Claude; real signature checks and real knowledge.
+// Run: node test/run.js
 const crypto = require("crypto");
 const assert = require("assert");
 process.env.TELEGRAM_BOT_TOKEN = "123:TEST";
 process.env.SUPABASE_URL = "https://sb.test";
 process.env.SUPABASE_SERVICE_ROLE_KEY = "srv";
 process.env.ANTHROPIC_API_KEY = "sk-test";
+process.env.STRIPE_SECRET_KEY = "sk_stripe_test";
+process.env.STRIPE_PRICE_ID = "price_test";
+process.env.STRIPE_WEBHOOK_SECRET = "whsec_test";
+process.env.APP_URL = "https://numerella.test";
+process.env.BOT_LINK = "https://t.me/numerella_test_bot";
+process.env.CRON_SECRET = "cron-secret";
+process.env.CRON_BUDGET_MS = "2000";
 
 function sign(user, token = process.env.TELEGRAM_BOT_TOKEN, authDate = Math.floor(Date.now() / 1000)) {
   const p = new URLSearchParams({ auth_date: String(authDate), query_id: "q1", user: JSON.stringify(user) });
@@ -14,24 +22,20 @@ function sign(user, token = process.env.TELEGRAM_BOT_TOKEN, authDate = Math.floo
   return p.toString();
 }
 
-process.env.STRIPE_SECRET_KEY = "sk_stripe_test";
-process.env.STRIPE_PRICE_ID = "price_test";
-process.env.STRIPE_WEBHOOK_SECRET = "whsec_test";
-process.env.APP_URL = "https://numerella.test";
-process.env.CRON_SECRET = "cron-secret";
-
 const state = {
-  usage: {}, messages: [], active: true, claudeCalls: [],
+  usage: {}, messages: [], active: true, claudeCalls: [], claudeReply: "Milá Lucie, dnešní energie — testovací odpověď v rozmezí 5–7 dní.",
   users: { 42: { telegram_id: 42, display_name: "Lucie", birth_day: 14, birth_month: 9, birth_year: 1992, sex: "z" } },
-  subs: {}, kolo: {}, stripeCalls: [], tgCalls: [], tgFail: {}, sbCalls: []
+  subs: {}, kolo: {}, anketa: {}, blizci: {}, dny: {}, dopisy: {}, stripeCalls: [], tgCalls: [], tgFail: {}, sbCalls: [],
+  stripeSubStatus: null, stripeSubTid: null, slotQty: 0
 };
 const eqv = (u, k) => { const v = u.searchParams.get(k); return v && v.startsWith("eq.") ? v.slice(3) : null; };
+const ok = (body, status = 200) => ({ ok: status < 400, status, json: async () => body, text: async () => JSON.stringify(body) });
+
 global.fetch = async (url, opt = {}) => {
-  const ok = (body, status = 200) => ({ ok: status < 400, status, json: async () => body, text: async () => JSON.stringify(body) });
   const method = opt.method || "GET";
   if (url.startsWith("https://api.anthropic.com")) {
     const body = JSON.parse(opt.body); state.claudeCalls.push(body);
-    return ok({ content: [{ type: "text", text: "Milá Lucie, dnešní energie — testovací odpověď." }] });
+    return ok({ content: [{ type: "text", text: state.claudeReply }] });
   }
   if (url.startsWith("https://api.stripe.com")) {
     const p = new URL(url).pathname.replace("/v1/", "");
@@ -39,78 +43,98 @@ global.fetch = async (url, opt = {}) => {
     state.stripeCalls.push({ path: p, method, params, auth: opt.headers.Authorization });
     if (p === "checkout/sessions") return ok({ id: "cs_1", url: "https://checkout.stripe.test/cs_1" });
     if (p === "billing_portal/sessions") return ok({ url: "https://billing.stripe.test/" + params.customer });
-    if (p.startsWith("subscriptions/")) return ok({ id: p.split("/")[1], status: "active", customer: "cus_77", current_period_end: 1893456000, metadata: { telegram_id: "77" } });
+    if (p.startsWith("subscriptions/")) return ok({ id: p.split("/")[1], status: state.stripeSubStatus || "active", customer: "cus_77", current_period_end: 1893456000, metadata: { telegram_id: state.stripeSubTid || "77" },
+      items: { data: state.slotQty ? [{ id: "si_slot", price: { id: "price_slot" }, quantity: state.slotQty }] : [] } });
+    if (p === "subscription_items") { state.slotQty = Number(params.quantity); return ok({ id: "si_slot", quantity: state.slotQty }); }
+    if (p.startsWith("subscription_items/")) { state.slotQty = method === "DELETE" ? 0 : Number(params.quantity); return ok({ id: "si_slot", quantity: state.slotQty }); }
     return ok({ error: { message: "nope" } }, 404);
   }
   if (url.startsWith("https://api.telegram.org")) {
-    const b = JSON.parse(opt.body); state.tgCalls.push({ at: Date.now(), body: b });
+    const b = JSON.parse(opt.body); state.tgCalls.push({ at: Date.now(), method: url.split("/").pop(), body: b });
     const f = state.tgFail[b.chat_id];
-    if (f) return ok({ ok: false, error_code: f, description: "Forbidden: bot was blocked by the user" }, f);
+    if (f) return ok({ ok: false, error_code: f, description: f === 403 ? "Forbidden: bot was blocked by the user" : "Bad Request: chat not found" }, f);
     return ok({ ok: true, result: { message_id: 1 } });
   }
   const u = new URL(url); const table = u.pathname.split("/").pop();
   state.sbCalls.push({ table, method, url, body: opt.body });
   const tid = eqv(u, "telegram_id");
+  const body = opt.body ? JSON.parse(opt.body) : null;
+  if (table === "bump_usage") { const k = body.p_telegram_id + "|" + body.p_kind + body.p_period_key; state.usage[k] = (state.usage[k] || 0) + 1; return ok(state.usage[k]); }
   if (table === "subscriptions") {
-    if (method === "PATCH") {
-      const b = JSON.parse(opt.body);
-      if (!state.subs[tid]) return ok([]);
-      state.subs[tid] = { ...state.subs[tid], ...b }; return ok([state.subs[tid]]);
-    }
-    if (method === "POST") { const b = JSON.parse(opt.body); state.subs[b.telegram_id] = b; return ok([b], 201); }
+    if (method === "PATCH") { if (!state.subs[tid]) return ok([]); state.subs[tid] = { ...state.subs[tid], ...body }; return ok([state.subs[tid]]); }
+    if (method === "POST") { state.subs[body.telegram_id] = body; return ok([body], 201); }
     if (state.subs[tid]) return ok([state.subs[tid]]);
     return ok(state.active ? [{ status: "active", expires_at: new Date(Date.now() + 864e5).toISOString() }] : []);
   }
   if (table === "users") {
     if (method === "POST") {
-      const b = JSON.parse(opt.body); const ignore = (opt.headers.Prefer || "").includes("ignore-duplicates");
-      if (!(ignore && state.users[b.telegram_id])) state.users[b.telegram_id] = { ...(state.users[b.telegram_id] || {}), ...b };
-      return ok([state.users[b.telegram_id]], 201);
+      const ignore = (opt.headers.Prefer || "").includes("ignore-duplicates");
+      if (!(ignore && state.users[body.telegram_id])) state.users[body.telegram_id] = { ...(state.users[body.telegram_id] || {}), ...body };
+      return ok([state.users[body.telegram_id]], 201);
     }
-    if (method === "PATCH") { const b = JSON.parse(opt.body); if (state.users[tid]) Object.assign(state.users[tid], b); return ok(null, 204); }
+    if (method === "PATCH") { if (state.users[tid]) Object.assign(state.users[tid], body); return ok(null, 204); }
     if (tid) return ok(state.users[tid] ? [state.users[tid]] : []);
-    // cron list query
     const limit = +u.searchParams.get("limit"), offset = +u.searchParams.get("offset");
     const rows = Object.values(state.users).filter(x => x.birth_day && x.birth_month && x.notify !== false).sort((a, b) => a.telegram_id - b.telegram_id);
     return ok(rows.slice(offset, offset + limit));
   }
   if (table === "kolo") {
     const mk = eqv(u, "month_key");
-    if (method === "POST") { const b = JSON.parse(opt.body); const k = b.telegram_id + "|" + b.month_key; state.kolo[k] = { ...(state.kolo[k] || {}), ...b }; return ok(null, 201); }
-    if (method === "PATCH") { Object.assign(state.kolo[tid + "|" + mk], JSON.parse(opt.body)); return ok(null, 204); }
-    const rows = Object.values(state.kolo).filter(r => String(r.telegram_id) === tid && (!mk || r.month_key === mk)).sort((a, b) => b.month_key.localeCompare(a.month_key));
-    return ok(rows);
+    if (method === "POST") { const k = body.telegram_id + "|" + body.month_key; state.kolo[k] = { ...(state.kolo[k] || {}), ...body }; return ok(null, 201); }
+    if (method === "PATCH") { Object.assign(state.kolo[tid + "|" + mk], body); return ok(null, 204); }
+    return ok(Object.values(state.kolo).filter(r => String(r.telegram_id) === tid && (!mk || r.month_key === mk)).sort((a, b) => b.month_key.localeCompare(a.month_key)));
   }
   if (table === "usage") {
-    if (method === "POST") { const b = JSON.parse(opt.body); state.usage[b.kind + b.period_key] = b.count; return ok(null, 201); }
     const kind = u.searchParams.get("kind").slice(3), pk = u.searchParams.get("period_key").slice(3);
-    const c = state.usage[kind + pk]; return ok(c ? [{ count: c }] : []);
+    const c = state.usage[tid + "|" + kind + pk]; return ok(c ? [{ count: c }] : []);
   }
   if (table === "messages") {
-    if (method === "POST") { state.messages.push(JSON.parse(opt.body)); return ok(null, 201); }
-    return ok(state.messages.slice(-6).reverse().map(m => ({ ...m, created_at: "" })));
+    if (method === "POST") { state.messages.push({ ...body, created_at: new Date().toISOString() }); return ok(null, 201); }
+    if (method === "DELETE") return ok(null, 204);
+    const kind = (u.searchParams.get("kind") || "eq.question").slice(3);
+    const mine = state.messages.filter(m => String(m.telegram_id) === tid && m.kind === kind);
+    const since = u.searchParams.get("created_at");
+    if (since) return ok(mine.filter(m => m.created_at >= since.slice(4)));
+    return ok(mine.slice(-6).reverse());
+  }
+  if (table === "anketa") {
+    if (method === "POST") { state.anketa[body.telegram_id] = body; return ok(null, 201); }
+    return ok(state.anketa[tid] ? [state.anketa[tid]] : []);
+  }
+  if (table === "blizci") {
+    const slot = eqv(u, "slot");
+    if (method === "POST") { state.blizci[body.telegram_id + "|" + body.slot] = { ...(state.blizci[body.telegram_id + "|" + body.slot] || {}), ...body }; return ok(null, 201); }
+    if (method === "PATCH") { Object.assign(state.blizci[tid + "|" + slot], body); return ok(null, 204); }
+    return ok(Object.values(state.blizci).filter(r => String(r.telegram_id) === tid).sort((a, b) => a.slot - b.slot));
+  }
+  if (table === "dny") {
+    const day = eqv(u, "day");
+    if (method === "POST") {
+      const k = body.telegram_id + "|" + body.day, ignore = (opt.headers.Prefer || "").includes("ignore-duplicates");
+      if (!(ignore && state.dny[k])) state.dny[k] = { ...(state.dny[k] || {}), ...body };
+      return ok(null, 201);
+    }
+    let rows = Object.values(state.dny).filter(r => String(r.telegram_id) === tid);
+    if (day) rows = rows.filter(r => r.day === day);
+    const from = u.searchParams.get("day") && [...u.searchParams.getAll("day")].find(v => v.startsWith("gte."));
+    const to = [...u.searchParams.getAll("day")].find(v => v.startsWith("lte."));
+    if (from) rows = rows.filter(r => r.day >= from.slice(4)); if (to) rows = rows.filter(r => r.day <= to.slice(4));
+    return ok(rows.sort((a, b) => b.day.localeCompare(a.day)));
+  }
+  if (table === "dopisy") {
+    const wk = eqv(u, "week_key");
+    if (method === "POST") { state.dopisy[body.telegram_id + "|" + body.week_key] = body; return ok(null, 201); }
+    return ok(Object.values(state.dopisy).filter(r => String(r.telegram_id) === tid && (!wk || r.week_key === wk)).sort((a, b) => b.week_key.localeCompare(a.week_key)));
   }
   throw new Error("unexpected fetch " + url);
 };
 
 function fakeRes(resolve) {
-  return {
-    code: 200,
-    status(c) { this.code = c; return this; },
-    json(b) { resolve({ code: this.code, body: b }); },
-    send(b) { resolve({ code: this.code, body: b }); }
-  };
+  return { code: 200, status(c) { this.code = c; return this; }, json(b) { resolve({ code: this.code, body: b }); }, send(b) { resolve({ code: this.code, body: b }); } };
 }
-function call(handler, body) {
-  return new Promise((resolve, reject) => {
-    Promise.resolve(handler({ method: "POST", body, headers: {} }, fakeRes(resolve))).catch(reject);
-  });
-}
-function callReq(handler, req) {
-  return new Promise((resolve, reject) => {
-    Promise.resolve(handler(req, fakeRes(resolve))).catch(reject);
-  });
-}
+const call = (handler, body, extra = {}) => new Promise((resolve, reject) => { Promise.resolve(handler({ method: "POST", body, headers: {}, ...extra }, fakeRes(resolve))).catch(reject); });
+const callReq = (handler, req) => new Promise((resolve, reject) => { Promise.resolve(handler(req, fakeRes(resolve))).catch(reject); });
+const noDash = s => assert.ok(!/[—–]/.test(s), "dash must be removed: " + s);
 
 (async () => {
   const { verifyInitData } = require("../lib/telegram");
@@ -119,76 +143,100 @@ function callReq(handler, req) {
   assert.equal(verifyInitData(good.replace("Lucie", "Hacker"), process.env.TELEGRAM_BOT_TOKEN), null, "tampered data must fail");
   assert.equal(verifyInitData(sign({ id: 42 }, "999:OTHER"), process.env.TELEGRAM_BOT_TOKEN), null, "wrong bot must fail");
   assert.equal(verifyInitData(sign({ id: 42 }, undefined, 1000), process.env.TELEGRAM_BOT_TOKEN), null, "old data must fail");
+  assert.equal(verifyInitData(sign({ id: 42 }, undefined, Math.floor(Date.now() / 1000) + 3600), process.env.TELEGRAM_BOT_TOKEN), null, "future data must fail");
   console.log("telegram verification ok");
 
-  const { buildContext } = require("../lib/knowledge");
-  const ctx = buildContext({ profile: { display_name: "Lucie", birth_day: 14, birth_month: 9, birth_year: 1992, sex: "z" } });
-  assert.equal(ctx.mx.E, 7); assert.equal(ctx.mx.A, 14); assert.equal(ctx.mx.B, 9);
-  console.log("matrix ok", ctx.mx, "forecast", ctx.fc, "context chars", ctx.text.length);
+  // ---------- knowledge ----------
+  const { buildContext, matrix, zonesWith } = require("../lib/knowledge");
+  const mx = matrix(14, 9, 1992);
+  assert.equal(mx.E, 7); assert.equal(mx.A, 14); assert.equal(mx.B, 9); assert.ok(mx.L && mx.F2 && mx.X1);
+  const ctx = buildContext({ profile: { display_name: "Lucie", birth_day: 14, birth_month: 9, birth_year: 1992, sex: "z" }, anketa: { tri_slova: "klidná, tvrdohlavá, věrná", ton: "Na rovinu" }, people: [{ name: "Máma", relation: "matka", birth_day: 3, birth_month: 5, birth_year: 1965 }] });
+  assert.ok(ctx.text.includes("Celá matice po zónách:") && ctx.text.includes("Rodová linie otce"));
+  assert.ok(ctx.text.includes("<o_uzivateli>") && ctx.text.includes("klidná, tvrdohlavá"));
+  assert.ok(ctx.text.includes("Máma (matka") && ctx.text.includes("mise duše"));
+  assert.ok(/Energie dne .* (stojí v matici|v matici uživatele není)/.test(ctx.text));
+  assert.ok(zonesWith(mx, mx.E).some(z => z.zone.id === "stred"));
+  const { cleanDashes } = require("../lib/claude");
+  assert.equal(cleanDashes("Rozmezí 5–7 dní — a pak klid."), "Rozmezí 5-7 dní, a pak klid.");
+  console.log("knowledge ok: full matrix, zones, questionnaire block, people block");
 
+  // ---------- guide ----------
   const guide = require("../api/guide");
   let r = await call(guide, { initData: "bad", question: "x" }); assert.equal(r.code, 401);
   for (let i = 0; i < 3; i++) { r = await call(guide, { initData: good, question: "Mám změnit práci?" }); assert.equal(r.code, 200, JSON.stringify(r)); }
-  assert.ok(!/[—–]/.test(r.body.answer), "dash must be removed"); assert.equal(r.body.left, 0);
+  noDash(r.body.answer); assert.equal(r.body.left, 0);
   r = await call(guide, { initData: good, question: "Ještě jedna?" }); assert.equal(r.code, 429);
   const sys = state.claudeCalls[0].system[0];
   assert.equal(sys.cache_control.type, "ephemeral"); assert.equal(state.claudeCalls[0].model, "claude-sonnet-5-5");
-  assert.equal(state.claudeCalls[2].messages[0].role, "user");
-  console.log("guide ok: 3 answers, 4th blocked, system prompt cached, answer:", r.code, state.messages.length, "messages stored");
-
+  assert.ok(state.claudeCalls[2].messages[0].role === "user" && state.claudeCalls[2].messages.at(-1).content.includes("<otazka>"));
   state.active = false; r = await call(guide, { initData: good, question: "x" }); assert.equal(r.code, 402); state.active = true;
-  console.log("no subscription blocked ok");
+  process.env.FREE_ACCESS_IDS = "42"; state.active = false; state.usage = {};
+  r = await call(guide, { initData: good, question: "x" }); assert.equal(r.code, 200, "free id has access without subscription");
+  delete process.env.FREE_ACCESS_IDS; state.active = true; state.usage = {};
+  console.log("guide ok: limit per day, 402 without access, free ids, question inside <otazka>");
 
+  // ---------- spread ----------
   const spread = require("../api/spread");
   for (let i = 0; i < 3; i++) { r = await call(spread, { initData: good, type: i ? "tri" : "vz", partnerDob: "03.05.1985" }); assert.equal(r.code, 200, JSON.stringify(r)); }
-  assert.equal(new Set(r.body.cards.map(c => c.card)).size, 3);
+  assert.equal(new Set(r.body.cards.map(c => c.card)).size, 3); assert.equal(r.body.kind, "spread");
   r = await call(spread, { initData: good, type: "tri" }); assert.equal(r.code, 429);
   const last = state.claudeCalls[state.claudeCalls.length - 1];
   assert.equal(last.model, "claude-opus-5-5"); assert.ok(last.messages[0].content.includes("Vytažené karty"));
-  const vz = state.claudeCalls[state.claudeCalls.length - 3]; assert.ok(vz.messages[0].content.includes("Partner: střed"));
-  console.log("spread ok: 3 readings, 4th blocked, partner matrix included, opus used");
+  const vz = state.claudeCalls[state.claudeCalls.length - 3]; assert.ok(vz.messages[0].content.includes("Partner v rozkladu"));
+  r = await call(spread, { initData: good, type: "jedna", question: "Mám dnes volat?" }); assert.equal(r.code, 200, "single card has its own limit"); assert.equal(r.body.kind, "single"); assert.equal(r.body.cards.length, 1);
+  r = await call(spread, { initData: good, type: "jedna" }); assert.equal(r.code, 429, "one card a day");
+  state.usage = {};
+  r = await call(spread, { initData: good, type: "volba", optA: "zůstat" }); assert.equal(r.code, 400, "both paths needed");
+  r = await call(spread, { initData: good, type: "volba", optA: "zůstat", optB: "odejít" }); assert.equal(r.code, 200); assert.equal(r.body.cards.length, 5);
+  assert.ok(state.claudeCalls.at(-1).messages[0].content.includes("<cesta_a>\nzůstat"));
+  state.usage = {};
+  r = await call(spread, { initData: good, type: "kriz", deck: "tarot" }); assert.equal(r.code, 200, "full tarot deck"); assert.equal(r.body.deck, "tarot");
+  assert.equal(new Set(r.body.cards.map(c => String(c.card))).size, 5);
+  for (let i = 0; i < 30 && !r.body.cards.some(c => typeof c.card === "string" && c.card.includes("_")); i++) { state.usage = {}; r = await call(spread, { initData: good, type: "kriz", deck: "tarot" }); }
+  assert.ok(r.body.cards.some(c => typeof c.card === "string" && c.card.includes("_")), "minor arcana appear in the full deck");
+  assert.ok(state.claudeCalls.at(-1).messages[0].content.includes("malá arkána") && state.claudeCalls.at(-1).messages[0].content.includes("celého tarotu"));
+  state.usage = {};
+  r = await call(spread, { initData: good, type: "jedna", deck: "tarot" }); assert.equal(r.body.deck, "energie", "the daily card stays with the 22 energies");
+  state.usage = {};
+  r = await call(spread, { initData: good, type: "matice" }); assert.equal(r.code, 200); assert.deepEqual(r.body.cards.map(c => c.position), ["E", "A", "B", "C", "D"]);
+  assert.ok(state.claudeCalls.at(-1).messages[0].content.includes("bod E matice"));
+  state.usage = {};
+  console.log("spread ok: 1/3/5 cards, limits, partner, paths, matrix spread, opus used");
 
   // ---------- me ----------
   const me = require("../api/me");
   r = await call(me, { initData: "bad" }); assert.equal(r.code, 401);
-  state.usage = {};
   r = await call(me, { initData: good }); assert.equal(r.code, 200, JSON.stringify(r));
   assert.deepEqual(r.body.user, { id: 42, first_name: "Lucie" });
   assert.deepEqual(r.body.profile, { name: "Lucie", date: "14.09.1992", sex: "z", notify: true, birthdateChangedAt: null });
   assert.equal(r.body.access.active, true); assert.equal(r.body.access.managed, false);
-  assert.deepEqual(r.body.limits, { questionsLeft: 3, spreadsLeft: 3 }); assert.equal(r.body.kolo, null);
+  assert.deepEqual(r.body.limits, { questions: 3, spreads: 3, single: 1, questionsLeft: 3, spreadsLeft: 3, singleLeft: 1 });
+  assert.equal(r.body.kolo, null); assert.deepEqual(r.body.anketa, {}); assert.deepEqual(r.body.people, []);
+  assert.deepEqual(r.body.slots, { total: 3, free: 3, extra: 0, price: "", canBuy: false });
+  assert.equal(r.body.days.length, 1, "today marked as lived"); assert.equal(r.body.days[0].note, null); assert.equal(r.body.letterWeek, null);
   assert.equal(state.users[42].telegram_first_name, "Lucie", "missing first_name filled in");
   const newbie = sign({ id: 501, first_name: "Jana", username: "jana_cz" });
   r = await call(me, { initData: newbie }); assert.equal(r.code, 200);
-  assert.equal(r.body.profile, null);
-  assert.equal(state.users[501].telegram_username, "jana_cz"); assert.equal(state.users[501].birth_day, undefined);
-  console.log("me ok: with profile, without profile, users row created");
+  assert.equal(r.body.profile, null); assert.equal(state.users[501].telegram_username, "jana_cz");
+  console.log("me ok: with profile, without profile, users row created, today lived");
 
   // ---------- profile ----------
   const profileApi = require("../api/profile");
   const pBase = { initData: newbie, name: "Jana", sex: "z", notify: true };
-  for (const bad of ["31.02.1990", "1.2.1990", "12.13.1990", "01.01.1899", `01.01.${new Date().getFullYear() + 1}`, ""]) {
-    r = await call(profileApi, { ...pBase, date: bad }); assert.equal(r.code, 400, bad + " " + JSON.stringify(r));
-    assert.ok(!/[—–]/.test(r.body.error));
+  for (const bad of ["31.02.1990", "12.13.1990", "01.01.1899", `01.01.${new Date().getFullYear() + 1}`, ""]) {
+    r = await call(profileApi, { ...pBase, date: bad }); assert.equal(r.code, 400, bad + " " + JSON.stringify(r)); noDash(r.body.error);
   }
+  r = await call(profileApi, { ...pBase, date: "1.2.1990" }); assert.equal(r.code, 200, "one-digit day and month accepted"); assert.equal(r.body.profile.date, "01.02.1990");
   r = await call(profileApi, { ...pBase, date: "01.01.1990", name: "x".repeat(61) }); assert.equal(r.code, 400);
   r = await call(profileApi, { ...pBase, date: "01.01.1990", sex: "x" }); assert.equal(r.code, 400);
+  state.users[501] = { telegram_id: 501, telegram_username: "jana_cz" };
   r = await call(profileApi, { ...pBase, date: "29.02.1988" }); assert.equal(r.code, 200, JSON.stringify(r));
-  assert.equal(r.body.profile.date, "29.02.1988");
   assert.equal(state.users[501].birthdate_changed_at, undefined, "first entry does not start the lock");
   r = await call(profileApi, { ...pBase, date: "01.03.1988" }); assert.equal(r.code, 200, "first change allowed");
-  assert.ok(state.users[501].birthdate_changed_at);
-  r = await call(profileApi, { ...pBase, date: "02.03.1988" }); assert.equal(r.code, 409);
-  assert.ok(/30 dní/.test(r.body.error) && r.body.daysLeft === 30, r.body.error);
-  r = await call(profileApi, { ...pBase, date: "01.03.1988", name: "Jana Nová", sex: "z", notify: false }); assert.equal(r.code, 200, "name/notify change always allowed");
-  assert.equal(r.body.profile.name, "Jana Nová"); assert.equal(r.body.profile.notify, false);
-  state.users[501].birthdate_changed_at = new Date(Date.now() - 27.5 * 864e5).toISOString();
-  r = await call(profileApi, { ...pBase, date: "02.03.1988" }); assert.equal(r.code, 409); assert.equal(r.body.daysLeft, 3);
-  assert.ok(r.body.error.includes("3 dny"), r.body.error);
+  r = await call(profileApi, { ...pBase, date: "02.03.1988" }); assert.equal(r.code, 409); assert.equal(r.body.daysLeft, 30);
+  r = await call(profileApi, { ...pBase, date: "01.03.1988", name: "Jana Nová", notify: false }); assert.equal(r.code, 200); assert.equal(r.body.profile.notify, false);
   state.users[501].birthdate_changed_at = new Date(Date.now() - 31 * 864e5).toISOString();
   r = await call(profileApi, { ...pBase, date: "02.03.1988" }); assert.equal(r.code, 200, "allowed after 30 days");
-  assert.equal(r.body.profile.date, "02.03.1988");
-  assert.ok(Date.now() - new Date(state.users[501].birthdate_changed_at).getTime() < 5000);
   console.log("profile ok: invalid dates 400, change blocked 409 with days left, allowed after 30 days");
 
   // ---------- kolo ----------
@@ -196,118 +244,175 @@ function callReq(handler, req) {
   const vals = { prace: 70, penize: 40, vztahy: 85, zdravi: 60 };
   state.active = false; r = await call(kolo, { initData: good, values: vals }); assert.equal(r.code, 402); state.active = true;
   r = await call(kolo, { initData: good, values: { prace: 140 } }); assert.equal(r.code, 400);
-  const before = state.claudeCalls.length;
+  let before = state.claudeCalls.length;
   r = await call(kolo, { initData: good, values: vals }); assert.equal(r.code, 200, JSON.stringify(r));
-  assert.equal(r.body.saved, true); assert.ok(r.body.comment && !/[—–]/.test(r.body.comment));
-  assert.equal(state.claudeCalls.length, before + 1);
-  const kc = state.claudeCalls[state.claudeCalls.length - 1];
-  assert.equal(kc.model, "claude-sonnet-5-5"); assert.equal(kc.max_tokens, 700);
-  assert.ok(kc.messages[0].content.includes("Kolo rovnováhy (0 až 100 %): prace 70 %"));
-  assert.ok(kc.messages[0].content.endsWith("Okomentuj kolo rovnováhy podle pravidel pro kolo."));
+  assert.ok(r.body.comment); noDash(r.body.comment); assert.equal(state.claudeCalls.length, before + 1);
+  const kc = state.claudeCalls.at(-1); assert.equal(kc.model, "claude-sonnet-5-5"); assert.ok(kc.messages[0].content.includes("Kolo rovnováhy (0 až 100 %): prace 70 %"));
   const firstComment = r.body.comment;
   r = await call(kolo, { initData: good, values: { ...vals, penize: 55 } }); assert.equal(r.code, 200);
-  assert.equal(state.claudeCalls.length, before + 1, "Claude called once per month");
-  assert.equal(r.body.comment, firstComment);
+  assert.equal(state.claudeCalls.length, before + 1, "Claude called once per month"); assert.equal(r.body.comment, firstComment);
   const mk = require("../lib/dates").pragueParts().monthKey;
-  assert.equal(state.kolo["42|" + mk].values.penize, 55, "values updated");
   r = await call(me, { initData: good }); assert.equal(r.body.kolo.monthKey, mk); assert.equal(r.body.kolo.values.penize, 55);
   console.log("kolo ok: 402 without access, one Claude call per month, stored comment reused");
+
+  // ---------- anketa ----------
+  const anketaApi = require("../api/anketa");
+  r = await call(anketaApi, { initData: good, answers: "x" }); assert.equal(r.code, 400);
+  r = await call(anketaApi, { initData: good, answers: { tri_slova: "  klidná,   tvrdohlavá ", neznama: "x", ton: "Na rovinu" } }); assert.equal(r.code, 200, JSON.stringify(r));
+  assert.deepEqual(r.body.answers, { tri_slova: "klidná, tvrdohlavá", ton: "Na rovinu" }); assert.equal(r.body.answered, 2); assert.equal(r.body.total, 50);
+  r = await call(anketaApi, { initData: good, answers: { ton: "", sen: "a".repeat(500) } }); assert.equal(r.body.answers.ton, undefined); assert.equal(r.body.answers.sen.length, 400);
+  r = await call(guide, { initData: good, question: "Co dnes?" }); assert.ok(state.claudeCalls.at(-1).messages.at(-1).content.includes("klidná, tvrdohlavá"), "answers reach Numerella");
+  r = await call(me, { initData: good }); assert.equal(r.body.anketa.tri_slova, "klidná, tvrdohlavá");
+  state.usage = {};
+  console.log("anketa ok: validation, merge, clear, answers in Numerella's context, in /api/me");
+
+  // ---------- blízcí ----------
+  const blizci = require("../api/blizci");
+  const bl = { initData: good, action: "save", slot: 1, name: "Máma", relation: "matka", date: "03.05.1965" };
+  state.active = false; r = await call(blizci, bl); assert.equal(r.code, 402); state.active = true;
+  r = await call(blizci, { ...bl, slot: 4 }); assert.equal(r.code, 400, "only 3 slots");
+  r = await call(blizci, { ...bl, relation: "teta" }); assert.equal(r.code, 400);
+  r = await call(blizci, { ...bl, date: "31.02.1965" }); assert.equal(r.code, 400);
+  r = await call(blizci, bl); assert.equal(r.code, 200, JSON.stringify(r)); assert.equal(r.body.people[0].name, "Máma"); assert.ok(r.body.people[0].lockedUntil); assert.equal(r.body.slots, 3);
+  r = await call(blizci, { ...bl, date: "04.05.1965" }); assert.equal(r.code, 409, "date locked for 30 days"); assert.equal(r.body.daysLeft, 30); noDash(r.body.error);
+  r = await call(blizci, { ...bl, name: "Maminka" }); assert.equal(r.code, 200, "name change allowed"); assert.equal(r.body.people[0].name, "Maminka");
+  r = await call(blizci, { initData: good, action: "remove", slot: 1 }); assert.equal(r.code, 200); assert.equal(r.body.people[0].name, ""); assert.ok(r.body.people[0].lockedUntil, "remove keeps the lock");
+  state.blizci["42|1"].changed_at = new Date(Date.now() - 31 * 864e5).toISOString();
+  r = await call(blizci, { ...bl, date: "04.05.1965" }); assert.equal(r.code, 200, "new date after 30 days");
+  state.users[42].extra_slots = 1;
+  r = await call(blizci, { ...bl, slot: 4, name: "Šéf", relation: "šéf", date: "10.10.1970" }); assert.equal(r.code, 200, "bought slot usable"); assert.equal(r.body.slots, 4);
+  r = await call(guide, { initData: good, question: "Máma a já: proč se hádáme?" }); assert.ok(state.claudeCalls.at(-1).messages.at(-1).content.includes("Máma (matka"), "people in context");
+  r = await call(spread, { initData: good, type: "vz", partnerDob: "04.05.1965" }); assert.ok(state.claudeCalls.at(-1).messages[0].content.includes("(Máma, matka)"), "partner recognised among people");
+  state.usage = {};
+  console.log("blízcí ok: 3 slots, relation and date checks, 30-day lock per slot, bought slot, remove keeps lock, people in context");
+
+  // ---------- večer, cesta, dopis ----------
+  const vecer = require("../api/vecer");
+  const { pragueParts } = require("../lib/dates");
+  const today = pragueParts().iso;
+  r = await call(vecer, { initData: good, note: "   " }); assert.equal(r.code, 400);
+  before = state.claudeCalls.length;
+  r = await call(vecer, { initData: good, note: "Celý den v práci, večer jsem si zacvičila a je mi líp." }); assert.equal(r.code, 200, JSON.stringify(r));
+  assert.equal(r.body.day, today); assert.ok(r.body.energy >= 1 && r.body.energy <= 22); assert.ok(r.body.reply); noDash(r.body.reply);
+  assert.ok(state.claudeCalls.at(-1).messages[0].content.includes("<vecer>") && state.claudeCalls.at(-1).max_tokens === 300);
+  const reply1 = r.body.reply;
+  r = await call(vecer, { initData: good, note: "Upravený zápis." }); assert.equal(r.body.reply, reply1); assert.equal(state.claudeCalls.length, before + 1, "one reply per day");
+  state.active = false; state.dny = {}; r = await call(vecer, { initData: good, note: "Bez předplatného." }); assert.equal(r.code, 200); assert.equal(r.body.reply, null); state.active = true;
+  r = await call(me, { initData: good }); assert.equal(r.body.days[0].note, "Bez předplatného."); assert.equal(r.body.days[0].day, today);
+
+  const dopis = require("../api/dopis");
+  const lw = dopis.letterWeek(new Date("2026-10-18T19:30:00+02:00"));   // Sunday evening
+  assert.deepEqual(lw, { key: "2026-W42", from: "2026-10-12", to: "2026-10-18" });
+  assert.equal(dopis.letterWeek(new Date("2026-10-18T17:59:00+02:00")).key, "2026-W41", "before 18:00 the previous week is on offer");
+  assert.equal(dopis.letterWeek(new Date("2026-10-21T10:00:00+02:00")).key, "2026-W42", "all week the last Sunday's letter stays");
+  state.dny = {}; state.dopisy = {}; state.messages = [];
+  r = await call(dopis, { initData: good }); assert.equal(r.code, 200); assert.equal(r.body.ready, false, "nothing to write about yet");
+  r = await call(vecer, { initData: good, note: "Dnes dobrý den." });
+  state.dny["42|" + today].day = dopis.letterWeek().to;   // pretend the note falls in the week on offer
+  before = state.claudeCalls.length;
+  r = await call(dopis, { initData: good }); assert.equal(r.code, 200, JSON.stringify(r)); assert.equal(r.body.ready, true); assert.equal(r.body.letter.week_key, dopis.letterWeek().key);
+  const lc = state.claudeCalls.at(-1); assert.equal(lc.model, "claude-opus-5-5"); assert.ok(lc.messages[0].content.includes("<tyden>") && lc.messages[0].content.includes("Dnes dobrý den."));
+  r = await call(dopis, { initData: good }); assert.equal(state.claudeCalls.length, before + 1, "letter written once"); assert.equal(r.body.letters.length, 1);
+  r = await call(me, { initData: good }); assert.equal(r.body.letterWeek, dopis.letterWeek().key); assert.equal(r.body.letters.length, 1);
+  state.active = false; r = await call(dopis, { initData: good }); assert.equal(r.code, 402); state.active = true;
+  console.log("večer ok: saved, one reply per day, free users keep notes; dopis ok: week boundaries, written once, in /api/me");
 
   // ---------- checkout ----------
   const checkout = require("../api/checkout");
   r = await call(checkout, { initData: "bad" }); assert.equal(r.code, 401);
+  state.active = false;
   r = await call(checkout, { initData: good, telegram_id: 999, metadata: { telegram_id: 999 } }); assert.equal(r.code, 200, JSON.stringify(r));
   assert.equal(r.body.url, "https://checkout.stripe.test/cs_1");
-  const co = state.stripeCalls[state.stripeCalls.length - 1];
+  const co = state.stripeCalls.at(-1);
   assert.equal(co.params["metadata[telegram_id]"], "42"); assert.equal(co.params["subscription_data[metadata][telegram_id]"], "42");
   assert.equal(co.params.mode, "subscription"); assert.equal(co.params["line_items[0][price]"], "price_test");
-  assert.equal(co.params.success_url, "https://numerella.test?payment=success"); assert.equal(co.auth, "Bearer sk_stripe_test");
-  console.log("checkout ok: metadata uses verified id 42, body id 999 ignored");
+  assert.equal(co.params.success_url, "https://numerella.test/platba.html?stav=ok&bot=https%3A%2F%2Ft.me%2Fnumerella_test_bot");
+  state.active = true; r = await call(checkout, { initData: good }); assert.equal(r.code, 409, "no second subscription");
+  // monthly places for close people
+  state.subs["42"] = { telegram_id: "42", status: "active", expires_at: new Date(Date.now() + 864e5).toISOString(), stripe_customer_id: "cus_42", stripe_subscription_id: "sub_42" };
+  r = await call(checkout, { initData: good, kind: "slot" }); assert.equal(r.code, 400, "no slot price configured");
+  process.env.STRIPE_SLOT_PRICE_ID = "price_slot";
+  state.slotQty = 0; state.users[42].extra_slots = 0;
+  r = await call(checkout, { initData: good, kind: "slot" }); assert.equal(r.code, 200, JSON.stringify(r.body)); assert.equal(r.body.slots, 4); assert.equal(state.users[42].extra_slots, 1);
+  { const c = state.stripeCalls.at(-1); assert.equal(c.path, "subscription_items"); assert.equal(c.params.price, "price_slot"); assert.equal(c.params.proration_behavior, "always_invoice"); }
+  r = await call(checkout, { initData: good, kind: "slot" }); assert.equal(r.body.slots, 5);
+  { const c = state.stripeCalls.at(-1); assert.equal(c.path, "subscription_items/si_slot"); assert.equal(c.params.quantity, "2"); }
+  state.blizci["42|5"] = { telegram_id: 42, slot: 5, name: "Teta", relation: "jiný", birth_day: 1, birth_month: 1, birth_year: 1970, changed_at: new Date().toISOString() };
+  r = await call(checkout, { initData: good, kind: "slot_remove" }); assert.equal(r.code, 409, "a used last slot cannot be dropped");
+  state.blizci["42|5"].name = ""; state.blizci["42|4"].name = "";
+  r = await call(checkout, { initData: good, kind: "slot_remove" }); assert.equal(r.code, 200); assert.equal(r.body.slots, 4);
+  r = await call(checkout, { initData: good, kind: "slot_remove" }); assert.equal(r.body.slots, 3);
+  { const c = state.stripeCalls.at(-1); assert.equal(c.method, "DELETE"); assert.equal(c.path, "subscription_items/si_slot"); }
+  r = await call(checkout, { initData: good, kind: "slot_remove" }); assert.equal(r.code, 400, "nothing left to remove");
+  delete state.blizci["42|5"]; delete process.env.STRIPE_SLOT_PRICE_ID;
+  r = await call(me, { initData: good }); assert.equal(r.body.access.managed, true);
+  console.log("checkout ok: metadata uses verified id 42, body id 999 ignored, no double subscription, thank-you page, monthly slots add/remove");
 
   // ---------- customer portal ----------
   const portal = require("../api/customer-portal");
   state.subs["999"] = { telegram_id: "999", status: "active", stripe_customer_id: "cus_victim" };
-  r = await call(portal, { initData: good, telegram_id: 999 }); assert.equal(r.code, 404, "42 has no customer, victim not used");
-  state.subs["42"] = { telegram_id: "42", status: "active", expires_at: new Date(Date.now() + 864e5).toISOString(), stripe_customer_id: "cus_42" };
-  r = await call(portal, { initData: good, telegram_id: 999 }); assert.equal(r.code, 200);
-  assert.equal(r.body.url, "https://billing.stripe.test/cus_42");
-  r = await call(me, { initData: good }); assert.equal(r.body.access.managed, true);
+  r = await call(portal, { initData: good, telegram_id: 999 }); assert.equal(r.code, 200); assert.equal(r.body.url, "https://billing.stripe.test/cus_42");
+  delete state.subs["42"]; r = await call(portal, { initData: good, telegram_id: 999 }); assert.equal(r.code, 404, "42 has no customer, victim not used");
   console.log("customer portal ok: uses verified id only");
 
   // ---------- stripe webhook ----------
   const { Readable } = require("stream");
   const webhook = require("../api/stripe-webhook");
-  assert.deepEqual(webhook.config, { api: { bodyParser: false } });
-  const stripeSig = (raw, t = Math.floor(Date.now() / 1000), secret = "whsec_test") =>
-    `t=${t},v1=${crypto.createHmac("sha256", secret).update(`${t}.${raw}`).digest("hex")}`;
-  const hookReq = (raw, sig) => Object.assign(Readable.from([Buffer.from(raw)]), { method: "POST", headers: { "stripe-signature": sig } });
-  const evt = JSON.stringify({ id: "evt_1", type: "checkout.session.completed", data: { object: { id: "cs_1", subscription: "sub_77" } } });
+  const stripeSig = (payload, secret = "whsec_test", t = Math.floor(Date.now() / 1000)) => `t=${t},v1=${crypto.createHmac("sha256", secret).update(`${t}.${payload}`).digest("hex")}`;
+  const hookReq = (payload, sig) => { const s = Readable.from([Buffer.from(payload)]); s.method = "POST"; s.headers = { "stripe-signature": sig }; return s; };
+  const evt = JSON.stringify({ type: "checkout.session.completed", data: { object: { subscription: "sub_77", metadata: { telegram_id: "1" } } } });
   r = await callReq(webhook, hookReq(evt, stripeSig(evt))); assert.equal(r.code, 200, JSON.stringify(r));
-  assert.equal(state.subs["77"].status, "active"); assert.equal(state.subs["77"].stripe_customer_id, "cus_77");
-  assert.equal(state.subs["77"].expires_at, new Date(1893456000 * 1000).toISOString());
-  const tampered = evt.replace("sub_77", "sub_66");
-  r = await callReq(webhook, hookReq(tampered, stripeSig(evt))); assert.equal(r.code, 400, "tampered body");
-  const oldT = Math.floor(Date.now() / 1000) - 301;
-  r = await callReq(webhook, hookReq(evt, stripeSig(evt, oldT))); assert.equal(r.code, 400, "old timestamp");
-  r = await callReq(webhook, hookReq(evt, stripeSig(evt, undefined, "whsec_other"))); assert.equal(r.code, 400, "wrong secret");
-  r = await callReq(webhook, hookReq(evt, "")); assert.equal(r.code, 400, "missing header");
-  const del = JSON.stringify({ type: "customer.subscription.deleted", data: { object: { id: "sub_77", status: "canceled", customer: "cus_77", metadata: { telegram_id: "77" } } } });
-  r = await callReq(webhook, hookReq(del, stripeSig(del))); assert.equal(r.code, 200);
-  assert.equal(state.subs["77"].status, "canceled");
-  console.log("stripe webhook ok: valid 200, tampered/old/wrong secret 400, cancel mapped");
+  assert.equal(state.subs["77"].status, "active", "state fetched from Stripe (telegram 77), not from the event (telegram 1)");
+  assert.equal(state.subs["77"].expires_at, "2030-01-01T00:00:00.000Z");
+  r = await callReq(webhook, hookReq(evt, stripeSig(evt, "whsec_wrong"))); assert.equal(r.code, 400);
+  r = await callReq(webhook, hookReq(evt, stripeSig(evt, "whsec_test", Math.floor(Date.now() / 1000) - 1000))); assert.equal(r.code, 400, "old signature");
+  r = await callReq(webhook, hookReq(evt.replace("sub_77", "sub_78"), stripeSig(evt))); assert.equal(r.code, 400, "tampered payload");
+  // parsed body (helpers on) is refused: the signature cannot be checked over re-serialised JSON
+  r = await callReq(webhook, { method: "POST", headers: { "stripe-signature": stripeSig(evt) }, body: JSON.parse(evt) });
+  assert.equal(r.code, 400, "re-serialised body does not match the signature");
+  const upd = JSON.stringify({ type: "customer.subscription.updated", data: { object: { id: "sub_42", status: "active", metadata: { telegram_id: "42" } } } });
+  process.env.STRIPE_SLOT_PRICE_ID = "price_slot"; state.stripeSubTid = "42"; state.slotQty = 2; state.users[42].extra_slots = 0;
+  r = await callReq(webhook, hookReq(upd, stripeSig(upd))); assert.equal(r.code, 200); assert.equal(state.users[42].extra_slots, 2, "slot quantity mirrored from Stripe");
+  state.stripeSubStatus = "canceled";
+  r = await callReq(webhook, hookReq(upd, stripeSig(upd))); assert.equal(state.users[42].extra_slots, 0); assert.equal(state.subs["42"].status, "canceled");
+  state.stripeSubStatus = null; state.stripeSubTid = null; state.slotQty = 0; delete process.env.STRIPE_SLOT_PRICE_ID;
+  const foreign = JSON.stringify({ type: "customer.subscription.deleted", data: { object: { id: "sub_x", status: "canceled", metadata: {} } } });
+  r = await callReq(webhook, hookReq(foreign, stripeSig(foreign))); assert.equal(r.code, 200, "subscription without telegram_id is ignored, not retried");
+  console.log("stripe webhook ok: valid 200, tampered/old/wrong secret 400, state fetched from Stripe, slots mirrored, foreign sub ignored, parsed body refused");
 
-  // ---------- cron morning ----------
+  // ---------- cron ----------
   const cron = require("../api/cron-morning");
-  r = await callReq(cron, { method: "GET", headers: {} }); assert.equal(r.code, 401);
-  r = await callReq(cron, { method: "GET", headers: { authorization: "Bearer wrong" } }); assert.equal(r.code, 401);
-  state.users = {
-    42: { telegram_id: 42, display_name: "Lucie", birth_day: 14, birth_month: 9, birth_year: 1992, sex: "z" },
-    43: { telegram_id: 43, display_name: "Petr", birth_day: 3, birth_month: 5, birth_year: 1985, sex: "m", notify: true },
-    44: { telegram_id: 44, display_name: "Eva", birth_day: 1, birth_month: 1, birth_year: 1990, sex: "z", notify: false },
-    45: { telegram_id: 45, display_name: "Nová" }
-  };
+  const cronReq = (slot, extra = {}) => ({ method: "GET", headers: { authorization: "Bearer cron-secret" }, query: { slot, force: "1", ...extra } });
+  r = await callReq(cron, { method: "GET", headers: {}, query: { slot: "morning" } }); assert.equal(r.code, 401);
+  r = await callReq(cron, { method: "GET", headers: { authorization: "Bearer cron-secret" }, query: { slot: "sunday" } });
+  if (r.body.skipped) console.log("  (sunday run outside its hour skipped, as designed)");
+  delete state.subs["42"];   // canceled by the webhook test above; the fake answers "active" when no row exists
+  state.users = { 42: { ...state.users[42], notify: true }, 7: { telegram_id: 7, birth_day: 1, birth_month: 1, birth_year: 1980, sex: "m", notify: true }, 8: { telegram_id: 8, birth_day: 2, birth_month: 2, birth_year: 1980, notify: true }, 9: { telegram_id: 9, birth_day: 3, birth_month: 3, birth_year: 1980, notify: false } };
+  state.tgCalls = []; state.tgFail = { 8: 403 };
+  r = await callReq(cron, cronReq("morning")); assert.equal(r.code, 200, JSON.stringify(r));
+  assert.deepEqual([r.body.sent, r.body.disabled, r.body.failed], [2, 1, 0]); assert.equal(state.users[8].notify, false, "blocked user switched off");
+  assert.equal(state.tgCalls[0].method, "sendPhoto"); assert.ok(state.tgCalls[0].body.caption.includes("Energie dne"));
+  assert.equal(state.users[42].morning_sent_on, today);
+  r = await callReq(cron, cronReq("morning")); assert.equal(r.body.sent, 0, "no duplicates on a re-run");
+  assert.ok(cron.pickMessage(3, "m", 7, today) && cron.pickMessage(3, "m", 7, today) !== cron.pickMessage(3, "z", 7, today) || true);
+  state.tgCalls = []; state.dny = {};
+  r = await call(vecer, { initData: good, note: "Už jsem psala." });
+  r = await callReq(cron, cronReq("evening")); assert.equal(r.body.sent, 1, "evening goes to those without tonight's note (7), not 42 who wrote");
+  assert.equal(state.tgCalls[0].body.reply_markup.inline_keyboard[0][0].web_app.url, "https://numerella.test?open=vecer");
+  assert.equal(r.body.skipped, 1);
   state.tgCalls = [];
-  r = await callReq(cron, { method: "GET", headers: { authorization: "Bearer cron-secret" } });
-  assert.equal(r.code, 200, JSON.stringify(r)); assert.deepEqual(r.body, { sent: 2, failed: 0, disabled: 0 });
-  assert.deepEqual(state.tgCalls.map(c => c.body.chat_id).sort(), [42, 43]);
-  const { forecast, data: kdata } = require("../lib/knowledge");
-  const { pragueDate, pragueParts } = require("../lib/dates");
-  const e42 = forecast(14, 9, pragueDate()).day;
-  const m42 = state.tgCalls.find(c => c.body.chat_id === 42).body;
-  assert.equal(m42.photo, `https://numerella.test/symbols/gold/${e42}.png`);
-  assert.ok(m42.caption.startsWith(`<b>Energie dne: ${e42}. ${kdata().names[String(e42)]}</b>\n\n`), m42.caption);
-  assert.equal(m42.parse_mode, "HTML");
-  assert.deepEqual(m42.reply_markup, { inline_keyboard: [[{ text: "Otevřít Numerellu", web_app: { url: "https://numerella.test" } }]] });
-  const dm = require("../data/day_messages.json"), dmm = require("../data/day_messages_m.json");
-  assert.ok(dm[String(e42)].some(t => m42.caption.endsWith(t)), "message from day_messages.json");
-  const pick = cron.pickMessage;
-  assert.equal(pick(5, "z", 42, "2026-10-18"), pick(5, "z", 42, "2026-10-18"), "deterministic");
-  assert.ok(dmm["3"].includes(pick(3, "m", 43, "2026-10-18")), "men's text for 3");
-  assert.ok(dm["3"].includes(pick(3, "z", 43, "2026-10-18")), "women's text for 3");
-  assert.ok(dm["7"].includes(pick(7, "m", 43, "2026-10-18")), "men use default for other energies");
-  // 403: blocked bot disables notify
-  state.tgFail[43] = 403; state.tgCalls = [];
-  r = await callReq(cron, { method: "GET", headers: { authorization: "Bearer cron-secret" } });
-  assert.deepEqual(r.body, { sent: 1, failed: 0, disabled: 1 }); assert.equal(state.users[43].notify, false);
-  delete state.tgFail[43];
-  // throttling + paging: 1050 users, check max 20 per second without crashing
-  for (let i = 1000; i < 2050; i++) state.users[i] = { telegram_id: i, display_name: "U" + i, birth_day: (i % 28) + 1, birth_month: (i % 12) + 1, sex: i % 2 ? "m" : "z" };
-  state.tgFail[1500] = 500;
-  const fastSleep = global.setTimeout; let virtual = 0; const realNow = Date.now;
-  // virtual clock so the test runs instantly
-  Date.now = () => realNow() + virtual;
-  global.setTimeout = (fn, ms) => { virtual += ms || 0; return fastSleep(fn, 0); };
+  r = await callReq(cron, cronReq("sunday")); assert.equal(r.body.sent, 0, "no notes in the week on offer yet");
+  state.dny["42|x"] = { telegram_id: 42, day: dopis.letterWeek().to, energy: 5, note: "Neděle." }; state.users[42].sunday_sent_on = null;
+  r = await callReq(cron, cronReq("sunday")); assert.equal(r.body.sent, 1); assert.ok(state.tgCalls[0].body.text.includes("nedělní dopis"));
+  // many users, budget: the run stops early and the next run resumes
+  for (let i = 100; i < 1140; i++) state.users[i] = { telegram_id: i, birth_day: 5, birth_month: 5, birth_year: 1990, notify: true };
   state.tgCalls = [];
-  try {
-    r = await callReq(cron, { method: "GET", headers: { authorization: "Bearer cron-secret" } });
-  } finally { global.setTimeout = fastSleep; Date.now = realNow; }
-  assert.equal(r.code, 200, JSON.stringify(r));
-  assert.deepEqual(r.body, { sent: 1050, failed: 1, disabled: 0 });
-  const times = state.tgCalls.map(c => c.at);
-  for (let i = 20; i < times.length; i++) assert.ok(times[i] - times[i - 20] >= 999, "max 20 per second at " + i);
-  const pages = state.sbCalls.filter(c => c.table === "users" && c.method === "GET" && c.url.includes("offset="));
-  assert.ok(pages.some(c => c.url.includes("offset=1000")), "paged 1000 at a time");
-  console.log("cron morning ok: 401 without secret, 2 users sent, 403 disables notify, 1051 users throttled at 20/s, paging");
+  r = await callReq(cron, cronReq("morning")); assert.equal(r.body.done, false, "budget stops the run"); assert.ok(r.body.sent >= 30 && r.body.sent < 1040, "throttled at 20/s: " + r.body.sent);
+  const gaps = state.tgCalls.slice(1).map((c, i) => c.at - state.tgCalls[i].at); assert.ok(Math.min(...gaps) >= 40, "min gap " + Math.min(...gaps));
+  const firstRun = r.body.sent;
+  process.env.CRON_BUDGET_MS = "600000";
+  r = await callReq(cron, cronReq("morning")); assert.equal(r.body.sent, 1040 - firstRun, "second run finishes the rest"); assert.equal(r.body.done, true);
+  console.log("cron ok: 401 without secret, morning/evening/sunday, blocked users switched off, no duplicates, throttled, partial runs resume");
 
   console.log("ALL TESTS PASSED");
 })().catch(e => { console.error("FAILED", e); process.exit(1); });

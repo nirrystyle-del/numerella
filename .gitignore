@@ -1,5 +1,4 @@
 node_modules
-release
 .vercel
 .env*
 __pycache__

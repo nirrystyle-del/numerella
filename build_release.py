@@ -1,4 +1,4 @@
-"""Assemble release/ = what goes to GitHub and Vercel.
+"""Assemble release/ = exactly what Vercel deploys.
 Private things (server code, Nina's knowledge, the Numerella instruction) live under api/_lib and
 api/_data: Vercel never serves the api/ folder as static files, and files starting with _ are not
 turned into endpoints. Everything else at the root is the public Mini App."""
@@ -8,10 +8,13 @@ R = os.path.join(ROOT, "release")
 subprocess.run(["python3", os.path.join(ROOT, "build_content.py")], check=True)
 subprocess.run(["python3", os.path.join(ROOT, "build_backend.py")], check=True)
 shutil.rmtree(R, ignore_errors=True); os.makedirs(R)
-for f in ["index.html", "styles.css", "app.js", "content.js"]:
-    shutil.copy(os.path.join(ROOT, "app", f), R)
-for d in ["symbols", "cards"]:
-    shutil.copytree(os.path.join(ROOT, "app", d), os.path.join(R, d))
+A = os.path.join(ROOT, "app")
+for f in ["index.html", "platba.html", "content.js"]:
+    shutil.copy(os.path.join(A, f), R)
+for d in ["css", "js", "symbols", "cards", "share", "art"]:
+    src = os.path.join(A, d)
+    if os.path.isdir(src):
+        shutil.copytree(src, os.path.join(R, d))
 B = os.path.join(ROOT, "backend")
 shutil.copytree(os.path.join(B, "api"), os.path.join(R, "api"))
 shutil.copytree(os.path.join(B, "lib"), os.path.join(R, "api", "_lib"))
@@ -34,9 +37,18 @@ for f in glob.glob(os.path.join(R, "test", "*.js")):
 
 vercel = json.load(open(os.path.join(B, "vercel.json")))
 vercel["functions"] = {"api/*.js": {"maxDuration": 60, "includeFiles": "api/_data/**"}}
+vercel["headers"] = [
+    {"source": "/(.*)\\.(jpg|png|svg)", "headers": [{"key": "Cache-Control", "value": "public, max-age=604800, immutable"}]},
+    {"source": "/(css|js)/(.*)", "headers": [{"key": "Cache-Control", "value": "public, max-age=3600, must-revalidate"}]},
+    {"source": "/content.js", "headers": [{"key": "Cache-Control", "value": "public, max-age=3600, must-revalidate"}]},
+    {"source": "/(.*)", "headers": [
+        {"key": "X-Content-Type-Options", "value": "nosniff"},
+        {"key": "Referrer-Policy", "value": "strict-origin-when-cross-origin"}
+    ]}
+]
 json.dump(vercel, open(os.path.join(R, "vercel.json"), "w"), indent=2)
 open(os.path.join(R, ".vercelignore"), "w").write("sql\ntest\nREADME.md\n")
 open(os.path.join(R, ".gitignore"), "w").write("node_modules\n.vercel\n.env*\n")
-json.dump({"name": "numerella", "private": True, "engines": {"node": ">=20"}, "scripts": {"test": "node test/run.js"}},
+json.dump({"name": "numerella", "private": True, "engines": {"node": "22.x"}, "scripts": {"test": "node test/run.js"}},
           open(os.path.join(R, "package.json"), "w"), indent=2)
 print("release ready")

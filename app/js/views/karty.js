@@ -1,6 +1,6 @@
 /** Karty: spreads of 1, 3 or 5 of Nina's cards. Cards are drawn on the server. */
 import { S, isActive, limits, limitTotal } from "../state.js";
-import { SPREADS, SPREAD_GROUPS } from "../config.js";
+import { SPREADS, SPREAD_GROUPS, DECKS } from "../config.js";
 import { lockBox } from "../components.js";
 import { peopleChips } from "./blizci.js";
 
@@ -22,6 +22,7 @@ export function viewKarty(t) {
 
   return `<div class="seg" role="group" aria-label="Počet karet">${SPREAD_GROUPS.map(([n, label]) => `<button data-spn="${n}" class="${n === sp.n ? "on" : ""}" aria-pressed="${n === sp.n}">${label}</button>`).join("")}</div>` +
     (group[2].length > 1 ? `<div class="subseg" role="group" aria-label="Druh rozkladu">${group[2].map(k => `<button data-sp="${k}" class="${k === S.spread ? "on" : ""}" aria-pressed="${k === S.spread}">${SPREADS[k].title}</button>`).join("")}</div>` : "") +
+    (sp.decks ? `<div class="subseg deck" role="group" aria-label="Balíček"><span class="lbl">Karty</span>${DECKS.map(([k, label]) => `<button data-deck="${k}" class="${k === S.deck ? "on" : ""}" aria-pressed="${k === S.deck}">${label}</button>`).join("")}</div>` : "") +
     `<p class="sp-intro">${sp.intro}</p>
    <textarea id="spQ" maxlength="600" placeholder="Vaše otázka${single ? "" : " (nepovinné)"}"></textarea>
    ${S.spread === "vz" ? peopleChips("pickPerson") + `<input type="text" id="pdob" inputmode="numeric" placeholder="Datum narození partnera (nepovinné), DD.MM.RRRR">` : ""}

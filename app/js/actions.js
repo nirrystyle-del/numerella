@@ -3,7 +3,7 @@ import { S, store, limits, limitTotal, profile } from "./state.js";
 import { SPREADS, DEEP_READING_URL, BOT_LINK, DEMO } from "./config.js";
 import { $, esc, paras, busy } from "./util.js";
 import { api } from "./api.js";
-import { tarotText, dayLines, today } from "./texts.js";
+import { tarotText, minorText, isMinor, cardName, cardSrc, dayLines, today } from "./texts.js";
 import { accordion } from "./components.js";
 import { parseDate, formatDate } from "./numerology.js";
 import { haptic, showBack, openLink, alert, shareToStory, downloadFile } from "./telegram.js";
@@ -224,21 +224,22 @@ export const actions = {
     table.classList.add("shuffle");
     try {
       const r = S.mode === "tg"
-        ? await api("/api/spread", { type: S.spread, question: val("spQ"), partnerDob: val("pdob"), optA: val("optA"), optB: val("optB") })
+        ? await api("/api/spread", { type: S.spread, deck: SPREADS[S.spread].decks ? S.deck : "energie", question: val("spQ"), partnerDob: val("pdob"), optA: val("optA"), optB: val("optB") })
         : demoSpread();
       if (r.kind === "single") S.me.limits = { ...limits(), singleLeft: r.left };
       else S.me.limits = { ...limits(), spreadsLeft: r.left };
       if (stale(gen)) return;
       table.classList.remove("shuffle");
       r.cards.forEach((c, i) => {
-        const el = $("tc" + i), n = Number(c.card);
-        el.querySelector(".f").innerHTML = `<img src="cards/${n}.jpg" alt="Karta ${n}">`;
+        const el = $("tc" + i);
+        el.querySelector(".f").innerHTML = `<img src="${cardSrc(c.card)}" alt="${esc(cardName(c.card))}">`;
         setTimeout(() => { el.classList.add("flip"); haptic("light"); }, 350 * i);
       });
       setTimeout(() => {
         if (stale(gen)) return;
         $("spRes").innerHTML = `<div class="card"><h2 class="sec-title">Výklad Numerelly</h2><div class="reading">${paras(r.reading)}</div></div>` +
           accordion(r.cards.map(c => {
+            if (isMinor(c.card)) { const m = minorText(c.card); return [`${esc(c.positionLabel)}: ${esc(m.name || c.card)}`, paras(`${m.suit || ""}, ${m.element || ""}. ${m.obecne || ""}`)]; }
             const n = Number(c.card), tt = tarotText(n);
             return [`${esc(c.positionLabel)}: ${n}. ${esc(tt.name || energyName(n))}`, paras((tt.pozice || {})[String(c.position)] || tt.obecne || "")];
           }));
@@ -332,8 +333,9 @@ const focusAnswer = () => { const box = $("anAnswer"); if (box && S.mode !== "tg
 
 /** Cards drawn in the browser for the demo (in Telegram the server draws them). */
 function demoSpread() {
-  const deck = Array.from({ length: 22 }, (_, i) => i + 1).sort(() => Math.random() - .5);
-  const single = SPREADS[S.spread].n === 1;
+  const sp = SPREADS[S.spread], single = sp.n === 1;
+  const minors = sp.decks && S.deck === "tarot" ? ["hole", "pohary", "mece", "pentakly"].flatMap(s => Array.from({ length: 14 }, (_, i) => `${s}_${String(i + 1).padStart(2, "0")}`)) : [];
+  const deck = [...Array.from({ length: 22 }, (_, i) => i + 1), ...minors].sort(() => Math.random() - .5);
   return {
     cards: SPREADS[S.spread].pos.map(([position, positionLabel], i) => ({ card: deck[i], position, positionLabel })),
     reading: DEMO.reading, left: single ? 0 : 2, kind: single ? "single" : "spread"

@@ -1,0 +1,343 @@
+/** What the buttons do (data-act="name" calls actions.name(button)). */
+import { S, store, limits, limitTotal, profile } from "./state.js";
+import { SPREADS, DEEP_READING_URL, BOT_LINK, DEMO } from "./config.js";
+import { $, esc, paras, busy } from "./util.js";
+import { api } from "./api.js";
+import { tarotText, minorText, isMinor, cardName, cardSrc, dayLines, today } from "./texts.js";
+import { accordion } from "./components.js";
+import { parseDate, formatDate } from "./numerology.js";
+import { haptic, showBack, openLink, alert, shareToStory, downloadFile } from "./telegram.js";
+import { chatLog, saveChat } from "./views/dnes.js";
+import { koloValues } from "./views/kolo.js";
+import { QUESTIONS, answers as anketaAnswers, nextUnanswered } from "./views/anketa.js";
+import { energyName } from "./texts.js";
+import { spreadsLeftText } from "./views/karty.js";
+import { render } from "./render.js";
+
+const val = id => ($(id) || {}).value || "";
+/** True when the screen was re-rendered since `gen` was taken: the old elements are gone. */
+const stale = gen => gen !== S.gen;
+const toTop = () => { window.scrollTo({ top: 0 }); const h = document.querySelector("#screen h1"); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } };
+
+export const syncBack = () => showBack(Boolean(S.sub || S.pay || S.anketa));
+
+/** Open a sub-page of the current tab. */
+export function openPart(key) {
+  haptic("light");
+  S.sub = key; S.blizciEdit = null; S.slotAsk = null; render(); toTop(); syncBack();
+}
+
+/** Switch the bottom tab. */
+export function openTab(tab) {
+  S.tab = tab; S.sub = null; S.pay = false; S.anketa = false; S.slotAsk = null; syncBack();
+  store.set("tab", tab); render(); toTop();
+  haptic("sel");
+}
+
+/** Message shown inside the page when Telegram's own alert is not available. */
+export function showError(text) {
+  alert(text, msg => $("screen").insertAdjacentHTML("afterbegin", `<p class="err">${esc(msg)}</p>`));
+}
+
+export const actions = {
+  back() {
+    if (S.pay) { S.pay = false; render(); syncBack(); return; }
+    if (S.blizciEdit) { S.blizciEdit = null; render(); toTop(); return; }
+    if (S.anketa) { if (S.anketaAt != null) S.anketaAt = null; else S.anketa = false; render(); toTop(); syncBack(); return; }
+    S.sub = null; render(); toTop(); syncBack();
+  },
+
+  startOnboarding() { S.onboarding = "form"; render(); },
+  finishReveal() { S.reveal = false; S.tab = "dnes"; render(); toTop(); },
+  paywall() { S.pay = true; render(); toTop(); syncBack(); },
+  openProfile() { S.sub = "profil"; render(); toTop(); syncBack(); },
+  deepReading() { openLink(DEEP_READING_URL); },
+
+  /* ----- večer, cesta, dopis ----- */
+  openVecer() { S.tab = "dnes"; openPart("vecer"); },
+  openCesta() { openPart("cesta"); },
+  openDopis() { S.dopis = null; openPart("dopis"); actions.dopisCheck(); },
+  vecerEdit() { S.vecerEditing = true; render(); setTimeout(() => $("veNote")?.focus(), 50); },
+  async vecerSave(btn) {
+    const box = $("veNote"), note = box.value.trim(), t = today(), gen = S.gen;
+    if (!note) { box.focus(); return; }
+    busy(btn, true, "Ukládám…");
+    try {
+      const r = S.mode === "tg" ? await api("/api/vecer", { note })
+        : { day: t.key, energy: t.dE, note, reply: DEMO.vecer };
+      const list = (S.me.days || []).filter(d => d.day !== r.day);
+      S.me.days = [{ day: r.day, energy: r.energy, note: r.note, reply: r.reply }, ...list];
+      if (S.mode !== "tg") store.set("demo-days", S.me.days.slice(0, 60));
+      S.vecerEditing = false;
+      haptic("ok");
+      if (stale(gen)) return;
+      render(); toTop();
+    } catch (e) {
+      if (stale(gen)) return;
+      busy(btn, false);
+      $("veRes").innerHTML = `<p class="err">${esc(e.message)}</p>`;
+    }
+  },
+  async dopisCheck() {
+    if (S.mode !== "tg") {
+      const key = S.me.letterWeek || "2026-W44";
+      if (!(S.me.letters || []).some(l => l.week_key === key)) S.me.letters = [{ week_key: key, text: DEMO.dopis, created_at: new Date().toISOString() }, ...(S.me.letters || [])];
+      S.dopis = S.me.letters[0]; render(); return;
+    }
+    const gen = S.gen;
+    S.dopis = { loading: true }; render();
+    try {
+      const r = await api("/api/dopis");
+      S.me.letters = r.letters || S.me.letters;
+      S.dopis = r.ready ? r.letter : null;
+    } catch (e) { S.dopis = null; if (!stale(gen)) showError(e.message); }
+    if (S.sub === "dopis") render();
+  },
+  dopisOpen(btn) { S.dopis = (S.me.letters || []).find(l => l.week_key === btn.dataset.week) || null; render(); toTop(); },
+  mosaicShow(btn) {
+    const n = Number(btn.dataset.n), lived = (S.me.days || []).filter(d => Number(d.energy) === n);
+    const cap = $("moCap");
+    if (!cap) return;
+    cap.innerHTML = `<b>${n}. ${esc(energyName(n))}</b>` + (lived.length ? `<span class="zo">${lived.length === 1 ? "Prožito jednou" : `Prožito ${lived.length}×`}${lived.find(d => d.note) ? `: „${esc(lived.find(d => d.note).note)}“` : ""}</span>` : `<span class="zo">Tahle energie na Vás ještě čeká.</span>`);
+  },
+
+  /* ----- blízcí ----- */
+  blizciEdit(btn) { S.blizciEdit = Number(btn.dataset.slot); render(); toTop(); },
+  async blizciSave(btn) {
+    const slot = Number(btn.dataset.slot), name = $("bn").value.trim(), date = $("bd").value.trim();
+    const relation = (document.querySelector("[data-rel].on") || {}).dataset?.rel || "";
+    const msg = $("bmsg");
+    if (!name) { msg.textContent = "Napište prosím jméno."; return; }
+    if (!relation) { msg.textContent = "Vyberte prosím, kdo to pro Vás je."; return; }
+    const parsed = parseDate(date);
+    if (!parsed) { msg.textContent = "Zadejte datum ve tvaru DD.MM.RRRR, například 03.05.1965."; return; }
+    busy(btn, true);
+    try {
+      if (S.mode === "tg") { const r = await api("/api/blizci", { action: "save", slot, name, relation, date: formatDate(parsed) }); S.me.people = r.people; S.me.slots = { ...S.me.slots, total: r.slots }; }
+      else {
+        const list = (S.me.people || []).filter(p => p.slot !== slot);
+        S.me.people = [...list, { slot, name, relation, date: formatDate(parsed), lockedUntil: new Date(Date.now() + 30 * 86400000).toISOString() }].sort((a, b) => a.slot - b.slot);
+        store.set("demo-people", S.me.people);
+      }
+      S.blizciEdit = null; haptic("ok"); render(); toTop();
+    } catch (e) { busy(btn, false); msg.textContent = e.message; }
+  },
+  async blizciRemove(btn) {
+    const slot = Number(btn.dataset.slot);
+    busy(btn, true);
+    try {
+      if (S.mode === "tg") { const r = await api("/api/blizci", { action: "remove", slot }); S.me.people = r.people; }
+      else { S.me.people = (S.me.people || []).map(p => (p.slot === slot ? { ...p, name: "", relation: "jiný", date: "" } : p)); store.set("demo-people", S.me.people); }
+      S.blizciEdit = null; render(); toTop();
+    } catch (e) { busy(btn, false); $("bmsg").textContent = e.message; }
+  },
+  slotAsk(btn) { S.slotAsk = btn.dataset.kind; render(); },
+  slotCancel() { S.slotAsk = null; render(); },
+  async slotConfirm(btn) {
+    const kind = btn.dataset.kind;
+    if (S.mode !== "tg") {
+      const extra = Math.max(0, (S.me.slots.extra || 0) + (kind === "slot" ? 1 : -1));
+      S.me.slots = { ...S.me.slots, extra, total: S.me.slots.free + extra }; S.slotAsk = null; render(); return;
+    }
+    busy(btn, true);
+    try {
+      const r = await api("/api/checkout", { kind });
+      S.me.slots = { ...S.me.slots, total: r.slots, extra: r.extra }; S.slotAsk = null; haptic("ok"); render();
+    } catch (e) { busy(btn, false); const m = $("bmsg"); if (m) m.textContent = e.message; else showError(e.message); }
+  },
+  pickPerson(btn) { const f = $("pdob"); if (f) { f.value = btn.dataset.date; haptic("sel"); } },
+
+  /* ----- questionnaire "O mně" ----- */
+  anketaOpen() { S.anketa = true; S.anketaAt = null; render(); toTop(); syncBack(); },
+  anketaStart() { S.anketaAt = nextUnanswered(); render(); toTop(); focusAnswer(); },
+  anketaList() { S.anketaAt = "list"; render(); toTop(); },
+  anketaGo(btn) { S.anketaAt = Number(btn.dataset.i); render(); toTop(); focusAnswer(); },
+  anketaPrev() { if (typeof S.anketaAt === "number" && S.anketaAt > 0) { S.anketaAt--; render(); toTop(); focusAnswer(); } },
+  anketaSkip() { stepAnketa(); },
+  async anketaNext() {
+    const box = $("anAnswer"), q = QUESTIONS[S.anketaAt];
+    const value = box ? box.value.trim() : "";
+    await saveAnswer(q.id, value);
+    stepAnketa();
+  },
+  async anketaChoose(btn) {
+    const q = QUESTIONS[S.anketaAt];
+    haptic("sel");
+    await saveAnswer(q.id, btn.dataset.v);
+    stepAnketa();
+  },
+
+  /* ----- chat ----- */
+  async ask(btn) {
+    const box = $("q"), question = box.value.trim();
+    if (!question) { box.focus(); return; }
+    const t = today(), gen = S.gen;
+    box.value = "";
+    document.querySelector(".ideas")?.remove();
+    $("ans").insertAdjacentHTML("beforebegin", `<div class="msg-u">${esc(question)}</div>`);
+    $("ans").innerHTML = `<div class="msg-n typing"><i></i><i></i><i></i></div>`;
+    busy(btn, true, "…");
+    try {
+      const r = S.mode === "tg" ? await api("/api/guide", { question })
+        : { answer: DEMO.answer, left: Math.max(0, (limits().questionsLeft ?? limitTotal("questions")) - 1) };
+      saveChat(t, [...chatLog(t), { q: question, a: r.answer }]);
+      S.me.limits = { ...limits(), questionsLeft: r.left };
+      if (stale(gen)) return;   // the person left the chat; the answer waits in the log
+      $("ans").outerHTML = `<div class="msg-n">${paras(r.answer)}</div><div id="ans"></div>`;
+      haptic("ok");
+      $("qLeft").textContent = `${r.left} ze ${limitTotal("questions")} dnes`;
+      busy(btn, false);
+      if (r.left <= 0) { btn.disabled = true; box.disabled = true; box.placeholder = "Další otázky zítra"; }
+    } catch (e) {
+      if (stale(gen)) return;
+      busy(btn, false);
+      $("ans").innerHTML = `<p class="err">${esc(e.message)}</p>`;
+      if (e.status === 429) btn.disabled = true;
+    }
+  },
+
+  /* ----- sharing the energy of the day ----- */
+  shareOpen(btn) {
+    const sheet = $("shareSheet");
+    sheet.hidden = !sheet.hidden;
+    if (!sheet.hidden) setTimeout(() => sheet.scrollIntoView({ block: "nearest", behavior: "smooth" }), 50);
+    btn.setAttribute("aria-expanded", String(!sheet.hidden));
+    haptic("light");
+  },
+  shareStory() {
+    const t = today(), lines = dayLines(t.dE, t.key);
+    const text = `${t.dE}. ${energyName(t.dE)}: ${lines ? lines.tema : ""}`.slice(0, 200);
+    if (shareToStory(storyImage(t.dE), text, BOT_LINK)) haptic("ok"); else actions.shareSave();
+  },
+  shareSave() {
+    const n = today().dE;
+    downloadFile(storyImage(n), `energie-dne-${n}.jpg`);
+  },
+
+  /* ----- spreads ----- */
+  async draw(btn) {
+    haptic("medium");
+    busy(btn, true, "Míchám karty…");
+    const table = $("spread"), gen = S.gen;
+    $("spRes").innerHTML = "";
+    table.querySelectorAll(".tcard").forEach(el => { el.classList.remove("flip"); el.querySelector(".f").innerHTML = ""; });
+    table.classList.add("shuffle");
+    try {
+      const r = S.mode === "tg"
+        ? await api("/api/spread", { type: S.spread, deck: SPREADS[S.spread].decks ? S.deck : "energie", question: val("spQ"), partnerDob: val("pdob"), optA: val("optA"), optB: val("optB") })
+        : demoSpread();
+      if (r.kind === "single") S.me.limits = { ...limits(), singleLeft: r.left };
+      else S.me.limits = { ...limits(), spreadsLeft: r.left };
+      if (stale(gen)) return;
+      table.classList.remove("shuffle");
+      r.cards.forEach((c, i) => {
+        const el = $("tc" + i);
+        el.querySelector(".f").innerHTML = `<img src="${cardSrc(c.card)}" alt="${esc(cardName(c.card))}">`;
+        setTimeout(() => { el.classList.add("flip"); haptic("light"); }, 350 * i);
+      });
+      setTimeout(() => {
+        if (stale(gen)) return;
+        $("spRes").innerHTML = `<div class="card"><h2 class="sec-title">Výklad Numerelly</h2><div class="reading">${paras(r.reading)}</div></div>` +
+          accordion(r.cards.map(c => {
+            if (isMinor(c.card)) { const m = minorText(c.card); return [`${esc(c.positionLabel)}: ${esc(m.name || c.card)}`, paras(`${m.suit || ""}, ${m.element || ""}. ${m.obecne || ""}`)]; }
+            const n = Number(c.card), tt = tarotText(n);
+            return [`${esc(c.positionLabel)}: ${n}. ${esc(tt.name || energyName(n))}`, paras((tt.pozice || {})[String(c.position)] || tt.obecne || "")];
+          }));
+        $("spLeft").textContent = r.kind === "single" ? "Další karta zítra" : spreadsLeftText(r.left);
+        if (r.left > 0) { busy(btn, false); btn.textContent = r.kind === "single" ? "Vytáhnout kartu" : "Další rozklad"; }
+        else btn.textContent = "Rozklad je hotový";
+      }, 1300);
+    } catch (e) {
+      if (stale(gen)) return;
+      table.classList.remove("shuffle");
+      busy(btn, false);
+      $("spRes").innerHTML = `<p class="err">${esc(e.message)}</p>`;
+      if (e.status === 429) btn.disabled = true;
+    }
+  },
+
+  /* ----- wheel of balance ----- */
+  async kolo(btn) {
+    const values = koloValues(), gen = S.gen;
+    busy(btn, true, "Numerella čte Vaše kolo…");
+    try {
+      const r = S.mode === "tg" ? await api("/api/kolo", { values }) : { comment: DEMO.kolo };
+      S.me.kolo = { monthKey: today().key.slice(0, 7), values, comment: r.comment };
+      store.remove("kolo-draft");
+      if (stale(gen)) return;
+      $("koloRes").innerHTML = r.comment ? `<div class="answer reading">${paras(r.comment)}</div>` : "";
+      busy(btn, false);
+      btn.textContent = "Uloženo";
+    } catch (e) {
+      if (stale(gen)) return;
+      busy(btn, false);
+      $("koloRes").innerHTML = `<p class="err">${esc(e.message)}</p>`;
+    }
+  },
+
+  /* ----- profile and subscription ----- */
+  async saveProfile(btn) {
+    const name = $("pn").value.trim(), date = $("pd").value.trim();
+    const sex = (document.querySelector("[data-sex].on") || {}).dataset?.sex || "z";
+    const notify = $("pnotify") ? $("pnotify").checked : true;
+    const parsed = parseDate(date);
+    if (!parsed) { $("pmsg").textContent = "Zadejte datum ve tvaru DD.MM.RRRR, například 14.09.1992."; return; }
+    const dateText = formatDate(parsed);
+    const firstRun = !profile();
+    busy(btn, true);
+    try {
+      if (S.mode === "tg") S.me.profile = (await api("/api/profile", { name, date: dateText, sex, notify })).profile;
+      else { S.me.profile = { name, date: dateText, sex, notify }; store.set("demo-profile", S.me.profile); }
+      if (firstRun) { S.onboarding = null; S.reveal = true; }
+      render(); toTop();
+      const msg = $("pmsg"); if (msg) msg.textContent = "Uloženo.";
+    } catch (e) {
+      busy(btn, false);
+      $("pmsg").textContent = e.message;
+    }
+  },
+  async checkout(btn) {
+    if (S.mode !== "tg") { showError("Předplatné se aktivuje v aplikaci v Telegramu."); return; }
+    busy(btn, true);
+    try { openLink((await api("/api/checkout")).url); } catch (e) { showError(e.message); }
+    busy(btn, false);
+  },
+  async portal(btn) {
+    busy(btn, true);
+    try { openLink((await api("/api/customer-portal")).url); } catch (e) { showError(e.message); }
+    busy(btn, false);
+  }
+};
+
+const storyImage = n => new URL(`share/${n}.jpg`, location.href).href;
+
+/** Store one answer: on the server in Telegram, on the device in the demo. Silent on failure, the answer stays on screen. */
+async function saveAnswer(id, value) {
+  const current = anketaAnswers();
+  if ((current[id] || "") === value) return;
+  if (S.mode === "tg") {
+    try { S.me.anketa = (await api("/api/anketa", { answers: { [id]: value } })).answers; }
+    catch (e) { showError(e.message); }
+  } else {
+    const next = { ...current }; if (value) next[id] = value; else delete next[id];
+    store.set("demo-anketa", next);
+  }
+}
+function stepAnketa() {
+  const i = S.anketaAt;
+  S.anketaAt = i >= QUESTIONS.length - 1 ? null : i + 1;
+  render(); toTop();
+  if (S.anketaAt === null) haptic("ok"); else focusAnswer();
+}
+const focusAnswer = () => { const box = $("anAnswer"); if (box && S.mode !== "tg") box.focus({ preventScroll: true }); };
+
+/** Cards drawn in the browser for the demo (in Telegram the server draws them). */
+function demoSpread() {
+  const sp = SPREADS[S.spread], single = sp.n === 1;
+  const minors = sp.decks && S.deck === "tarot" ? ["hole", "pohary", "mece", "pentakly"].flatMap(s => Array.from({ length: 14 }, (_, i) => `${s}_${String(i + 1).padStart(2, "0")}`)) : [];
+  const deck = [...Array.from({ length: 22 }, (_, i) => i + 1), ...minors].sort(() => Math.random() - .5);
+  return {
+    cards: SPREADS[S.spread].pos.map(([position, positionLabel], i) => ({ card: deck[i], position, positionLabel })),
+    reading: DEMO.reading, left: single ? 0 : 2, kind: single ? "single" : "spread"
+  };
+}

@@ -629,3 +629,5 @@ body.kb .screen { padding-bottom: 16px; }
 .bl-ask .row { flex-direction: column; gap: 4px; }
 .bl-ask .linkish { margin-top: 6px; }
 .bl-drop { opacity: .7; }
+.subseg.deck { margin-top: 10px; align-items: center; }
+.subseg.deck .lbl { margin-right: 6px; }

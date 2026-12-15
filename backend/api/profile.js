@@ -1,7 +1,7 @@
 // POST /api/profile  { initData, name, date: "DD.MM.RRRR", sex: "z" | "m", notify }
 // Saves the profile for the verified Telegram user. The birth date may change at most once
 // every 30 days (the very first entry does not start the 30 days).
-const { verifyInitData } = require("../lib/telegram");
+const { authed } = require("../lib/telegram");
 const db = require("../lib/supabase");
 const { parseBirthDate, dny } = require("../lib/dates");
 const { profileOut } = require("./me");
@@ -10,11 +10,10 @@ const LOCK_DAYS = 30;
 const DAY_MS = 86400000;
 
 module.exports = async function handler(req, res) {
-  if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
   try {
-    const { initData, name, date, sex, notify } = req.body || {};
-    const user = verifyInitData(initData, process.env.TELEGRAM_BOT_TOKEN);
-    if (!user) return res.status(401).json({ error: "Otevřete prosím aplikaci znovu přes Telegram." });
+    const a = await authed(req, res); if (!a) return;
+    const { user, tid } = a;
+    const { name, date, sex, notify } = a.body;
 
     const nm = String(name == null ? "" : name).trim();
     if (nm.length > 60) return res.status(400).json({ error: "Jméno může mít nejvýše 60 znaků." });
@@ -24,7 +23,6 @@ module.exports = async function handler(req, res) {
     if (b.error === "year") return res.status(400).json({ error: `Rok narození musí být mezi 1900 a ${b.maxYear}.` });
     if (b.error) return res.status(400).json({ error: "Takové datum v kalendáři neexistuje. Zkontrolujte ho prosím." });
 
-    const tid = String(user.id);
     const row = await db.getProfile(tid);
     const hadDate = !!(row && row.birth_day && row.birth_month && row.birth_year);
     const dateChanges = hadDate && (Number(row.birth_day) !== b.d || Number(row.birth_month) !== b.m || Number(row.birth_year) !== b.y);
