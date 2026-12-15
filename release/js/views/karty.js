@@ -1,6 +1,6 @@
 /** Karty: spreads of 1, 3 or 5 of Nina's cards. Cards are drawn on the server. */
 import { S, isActive, limits, limitTotal } from "../state.js";
-import { SPREADS, SPREAD_GROUPS, DECKS } from "../config.js";
+import { SPREADS, SPREAD_ORDER } from "../config.js";
 import { lockBox } from "../components.js";
 import { peopleChips } from "./blizci.js";
 
@@ -15,15 +15,14 @@ export function viewKarty(t) {
     lockBox("Rozklady z karet Matice osudu jsou v předplatném: každý den jedna karta a každý týden 3 větší rozklady.");
 
   const L = limits(), left = single ? (L.singleLeft ?? limitTotal("single")) : (L.spreadsLeft ?? limitTotal("spreads"));
-  const group = SPREAD_GROUPS.find(g => g[0] === sp.n);
   const mx = sp.matrix ? t.mx : null;
   const posLabel = ([key, label]) => (mx ? `${label}<b>${mx[key]}</b>` : label);
   const counter = single ? (left > 0 ? "" : "Další karta zítra") : spreadsLeftText(left);
 
-  return `<div class="seg" role="group" aria-label="Počet karet">${SPREAD_GROUPS.map(([n, label]) => `<button data-spn="${n}" class="${n === sp.n ? "on" : ""}" aria-pressed="${n === sp.n}">${label}</button>`).join("")}</div>` +
-    (group[2].length > 1 ? `<div class="subseg" role="group" aria-label="Druh rozkladu">${group[2].map(k => `<button data-sp="${k}" class="${k === S.spread ? "on" : ""}" aria-pressed="${k === S.spread}">${SPREADS[k].title}</button>`).join("")}</div>` : "") +
-    (sp.decks ? `<div class="subseg deck" role="group" aria-label="Balíček"><span class="lbl">Karty</span>${DECKS.map(([k, label]) => `<button data-deck="${k}" class="${k === S.deck ? "on" : ""}" aria-pressed="${k === S.deck}">${label}</button>`).join("")}</div>` : "") +
-    `<p class="sp-intro">${sp.intro}</p>
+  const deckNote = sp.deck === "tarot" ? "celý tarot, 78 karet" : "karty Matice osudu";
+  return `<div class="sp-pick" role="group" aria-label="Rozklad">${SPREAD_ORDER.map(k => `<button class="idea sp-chip ${k === S.spread ? "on" : ""}" data-sp="${k}" aria-pressed="${k === S.spread}">${SPREADS[k].title}</button>`).join("")}</div>
+   <div class="lbl sp-meta">${sp.n === 1 ? "1 karta" : `${sp.n} karty`} · ${deckNote}</div>
+   <p class="sp-intro">${sp.intro}</p>
    <textarea id="spQ" maxlength="600" placeholder="Vaše otázka${single ? "" : " (nepovinné)"}"></textarea>
    ${S.spread === "vz" ? peopleChips("pickPerson") + `<input type="text" id="pdob" inputmode="numeric" placeholder="Datum narození partnera (nepovinné), DD.MM.RRRR">` : ""}
    ${S.spread === "volba" ? `<input type="text" id="optA" maxlength="120" placeholder="Cesta A, např. zůstat v práci"><input type="text" id="optB" maxlength="120" placeholder="Cesta B, např. začít podnikat">` : ""}

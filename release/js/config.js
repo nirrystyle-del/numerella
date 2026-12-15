@@ -30,38 +30,39 @@ export const DAY_PART_TITLES = { penize: "Peníze", laska: "Láska a vztahy", st
     Until a picture exists the golden symbol is shown; pictures and symbol rotate by date. */
 export const DAY_ART = {};
 
-/** Decks for the 3- and 5-card spreads: Nina's 22 energies, or the whole tarot of 78 cards. */
-export const DECKS = [["energie", "Energie"], ["tarot", "Celý tarot"]];
-
+/** Spreads in the order they are offered. deck "energie" = Nina's 22 energies on the matrix, "tarot" = the whole deck of 78. */
 export const SPREADS = {
   jedna: {
-    n: 1, title: "Odpověď", intro: "Jedna otázka, jedna karta. Rychlá odpověď na to, co Vás dnes zaměstnává.",
+    n: 1, deck: "energie", title: "Karta dne", intro: "Jedna karta, jedna energie na dnešek. Rychlá odpověď na to, co Vás dnes zaměstnává.",
     pos: [["odpoved", "Odpověď"]]
   },
+  matice: {
+    n: 5, deck: "energie", title: "Moje matice", matrix: true,
+    intro: "Každá karta padne na jeden bod Vaší matice a ukáže, co se ve Vaší otázce děje s Vaší misí, vyšším já, talentem, penězi a karmou.",
+    pos: [["E", "Mise duše"], ["A", "Vyšší já"], ["B", "Talent"], ["C", "Finanční karma"], ["D", "Hlavní karma"]]
+  },
   tri: {
-    n: 3, title: "Situace", decks: true, intro: "Karty ukážou, co se děje, co Vám brání a kam jít dál.",
+    n: 3, deck: "tarot", title: "Situace", intro: "Tři karty tarotu: co se děje, co Vám brání a kam jít dál.",
     pos: [["situace", "Situace"], ["prekazka", "Co brání"], ["rada", "Rada"]]
   },
   vz: {
-    n: 3, title: "Vztahy", decks: true, intro: "Karty ukážou Vás, partnera a to, co je mezi Vámi.",
+    n: 3, deck: "tarot", title: "Vztahy", intro: "Tři karty: Vy, ten druhý a to, co je mezi Vámi.",
     pos: [["ja", "Já"], ["partner", "Partner"], ["mezi_nami", "Mezi námi"]]
   },
-  kriz: {
-    n: 5, title: "Kříž", decks: true, intro: "Hlubší pohled na jednu věc: co se děje, co brání, co zatím nevidíte, rada a kam to vede.",
-    pos: [["situace", "Situace"], ["prekazka", "Co brání"], ["skryte", "Co je skryté"], ["rada", "Rada"], ["vysledek", "Kam to vede"]]
+  penize: {
+    n: 3, deck: "tarot", title: "Peníze", intro: "Tři karty o penězích: kde teď stojí, co je brzdí a jaký krok je na řadě.",
+    pos: [["stav", "Kde stojí"], ["brzda", "Co je brzdí"], ["krok", "Krok"]]
   },
   volba: {
-    n: 5, title: "Rozhodnutí", decks: true, intro: "Stojíte mezi dvěma možnostmi. Pojmenujte je a karty ukážou obě cesty.",
+    n: 5, deck: "tarot", title: "Rozhodnutí", intro: "Stojíte mezi dvěma možnostmi. Pojmenujte je a karty ukážou obě cesty.",
     pos: [["kde_stojim", "Kde stojím"], ["cesta_a", "Cesta A"], ["kam_a", "Kam vede A"], ["cesta_b", "Cesta B"], ["kam_b", "Kam vede B"]]
   },
-  matice: {
-    n: 5, title: "Moje matice", matrix: true,
-    intro: "Každá karta padne na jeden bod Vaší matice a ukáže, co se ve Vaší otázce děje s Vaší misí, vyšším já, talentem, penězi a karmou.",
-    pos: [["E", "Mise duše"], ["A", "Vyšší já"], ["B", "Talent"], ["C", "Finanční karma"], ["D", "Hlavní karma"]]
+  kriz: {
+    n: 5, deck: "tarot", title: "Tarot", intro: "Velký rozklad z celého tarotu: co se děje, co brání, co zatím nevidíte, rada a kam to vede.",
+    pos: [["situace", "Situace"], ["prekazka", "Co brání"], ["skryte", "Co je skryté"], ["rada", "Rada"], ["vysledek", "Kam to vede"]]
   }
 };
-/** Spread picker: number of cards, label, spread types. */
-export const SPREAD_GROUPS = [[1, "1 karta", ["jedna"]], [3, "3 karty", ["tri", "vz"]], [5, "5 karet", ["kriz", "volba", "matice"]]];
+export const SPREAD_ORDER = ["jedna", "matice", "tri", "vz", "penize", "volba", "kriz"];
 
 export const LIMITS = { questions: 3, spreads: 3, single: 1 };
 

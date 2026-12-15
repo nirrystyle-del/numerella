@@ -224,7 +224,7 @@ export const actions = {
     table.classList.add("shuffle");
     try {
       const r = S.mode === "tg"
-        ? await api("/api/spread", { type: S.spread, deck: SPREADS[S.spread].decks ? S.deck : "energie", question: val("spQ"), partnerDob: val("pdob"), optA: val("optA"), optB: val("optB") })
+        ? await api("/api/spread", { type: S.spread, question: val("spQ"), partnerDob: val("pdob"), optA: val("optA"), optB: val("optB") })
         : demoSpread();
       if (r.kind === "single") S.me.limits = { ...limits(), singleLeft: r.left };
       else S.me.limits = { ...limits(), spreadsLeft: r.left };
@@ -334,7 +334,7 @@ const focusAnswer = () => { const box = $("anAnswer"); if (box && S.mode !== "tg
 /** Cards drawn in the browser for the demo (in Telegram the server draws them). */
 function demoSpread() {
   const sp = SPREADS[S.spread], single = sp.n === 1;
-  const minors = sp.decks && S.deck === "tarot" ? ["hole", "pohary", "mece", "pentakly"].flatMap(s => Array.from({ length: 14 }, (_, i) => `${s}_${String(i + 1).padStart(2, "0")}`)) : [];
+  const minors = sp.deck === "tarot" ? ["hole", "pohary", "mece", "pentakly"].flatMap(s => Array.from({ length: 14 }, (_, i) => `${s}_${String(i + 1).padStart(2, "0")}`)) : [];
   const deck = [...Array.from({ length: 22 }, (_, i) => i + 1), ...minors].sort(() => Math.random() - .5);
   return {
     cards: SPREADS[S.spread].pos.map(([position, positionLabel], i) => ({ card: deck[i], position, positionLabel })),

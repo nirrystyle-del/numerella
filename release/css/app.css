@@ -629,8 +629,9 @@ body.kb .screen { padding-bottom: 16px; }
 .bl-ask .row { flex-direction: column; gap: 4px; }
 .bl-ask .linkish { margin-top: 6px; }
 .bl-drop { opacity: .7; }
-.subseg.deck { margin-top: 10px; align-items: center; }
-.subseg.deck .lbl { margin-right: 6px; }
+.sp-pick { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 2px 0 10px; }
+.sp-chip.on { color: var(--cream); border-color: var(--gold); background: rgba(226, 191, 134, .08); }
+.sp-meta { text-align: center; margin-bottom: 6px; }
 
 /* ---------- 17. Numerella herself ---------- */
 .nm-fig { display: block; width: auto; height: auto; max-height: 46vh; max-width: 80%; margin: 0 auto; object-fit: contain; filter: drop-shadow(0 0 24px rgba(226, 191, 134, .18)); animation: nmbreath 6s ease-in-out infinite; }

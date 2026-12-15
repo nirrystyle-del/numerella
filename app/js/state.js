@@ -33,7 +33,6 @@ export const S = {
   sub: null,
   per: "m",
   spread: store.get("spread", "tri"),
-  deck: store.get("deck", "energie"),   // "energie" (22) or "tarot" (78) for the spreads that allow it
   onboarding: null,
   reveal: false,
   pay: false,

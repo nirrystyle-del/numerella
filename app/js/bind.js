@@ -1,6 +1,6 @@
 /** Event wiring for the controls of the screen that was just drawn. */
 import { S, store } from "./state.js";
-import { SPREAD_GROUPS, MONTHS_GEN } from "./config.js";
+import { MONTHS_GEN } from "./config.js";
 import { $, esc, localDateKey } from "./util.js";
 import { ZONE_OF_POINT, energyName, keywords, dayText, pick, today } from "./texts.js";
 import { symbol, wheel } from "./components.js";
@@ -18,8 +18,6 @@ export function bind() {
   all("[data-opart]").forEach(b => { b.onclick = () => openPart(b.dataset.opart); });
   all("[data-per]").forEach(b => { b.onclick = () => { S.per = b.dataset.per; S.sub = null; render(); }; });
   all("[data-sp]").forEach(b => { b.onclick = () => chooseSpread(b.dataset.sp); });
-  all("[data-deck]").forEach(b => { b.onclick = () => { S.deck = b.dataset.deck; store.set("deck", S.deck); render(); }; });
-  all("[data-spn]").forEach(b => { b.onclick = () => chooseSpread(SPREAD_GROUPS.find(g => g[0] === Number(b.dataset.spn))[2][0]); });
   all("[data-rel]").forEach(b => { b.onclick = () => all("[data-rel]").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", String(x === b)); }); });
   all("[data-sex]").forEach(b => { b.onclick = () => all("[data-sex]").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", String(x === b)); }); });
   all(".idea[data-q]").forEach(b => { b.onclick = () => { $("q").value = b.dataset.q; actions.ask(document.querySelector(".send")); }; });

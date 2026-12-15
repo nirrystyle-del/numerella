@@ -38,7 +38,7 @@ module.exports = async function handler(req, res) {
     const optA = def.options ? clean(body.optA, 120) : "", optB = def.options ? clean(body.optB, 120) : "";
     if (def.options && (!optA || !optB)) return res.status(400).json({ error: "Pojmenujte prosím obě cesty." });
 
-    const full = Boolean(def.decks) && body.deck === "tarot";
+    const full = def.deck === "tarot";
     const drawn = draw(def.n, full);
     const cards = def.pos.map(([position, positionLabel], i) => ({ card: drawn[i], position: def.matrix ? "obecne" : position, positionLabel, ...(def.matrix ? { point: position } : {}) }));
     const [anketa, people] = await Promise.all([db.getAnketa(tid), db.getPeople(tid)]);

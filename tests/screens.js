@@ -16,7 +16,7 @@ const FLOWS = {
   dnes: ["", []], penize: ["", ['[data-part="penize"]']], laska: ["", ['[data-part="laska"]']], stav: ["", ['[data-part="stav"]']],
   chat: ["", ['[data-part="ask"]']], share: ["", ['[data-act="shareOpen"]']],
   mesic: ["", ["#t-obdobi"]], rok: ["", ["#t-obdobi", '[data-per="y"]']],
-  karty: ["", ["#t-rozklad"]], k1: ["", ["#t-rozklad", '[data-spn="1"]']], k5: ["", ["#t-rozklad", '[data-spn="5"]']],
+  karty: ["", ["#t-rozklad"]], k1: ["", ["#t-rozklad", '[data-sp="jedna"]']], k5: ["", ["#t-rozklad", '[data-sp="kriz"]']], kpenize: ["", ["#t-rozklad", '[data-sp="penize"]']],
   matice: ["", ["#t-matice"]], profil: ["", ["#t-matice", '[data-act="openProfile"]']], kolo: ["", ["#t-kolo"]],
   pay: ["?free=1", ["#t-kolo", '[data-act="paywall"]']], fdnes: ["?free=1", []],
   fmesic: ["?free=1", ["#t-obdobi"]], fkarty: ["?free=1", ["#t-rozklad"]], fkolo: ["?free=1", ["#t-kolo"]],

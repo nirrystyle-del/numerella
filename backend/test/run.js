@@ -190,13 +190,15 @@ const noDash = s => assert.ok(!/[—–]/.test(s), "dash must be removed: " + s)
   r = await call(spread, { initData: good, type: "volba", optA: "zůstat", optB: "odejít" }); assert.equal(r.code, 200); assert.equal(r.body.cards.length, 5);
   assert.ok(state.claudeCalls.at(-1).messages[0].content.includes("<cesta_a>\nzůstat"));
   state.usage = {};
-  r = await call(spread, { initData: good, type: "kriz", deck: "tarot" }); assert.equal(r.code, 200, "full tarot deck"); assert.equal(r.body.deck, "tarot");
+  r = await call(spread, { initData: good, type: "kriz" }); assert.equal(r.code, 200, "full tarot deck"); assert.equal(r.body.deck, "tarot");
   assert.equal(new Set(r.body.cards.map(c => String(c.card))).size, 5);
-  for (let i = 0; i < 30 && !r.body.cards.some(c => typeof c.card === "string" && c.card.includes("_")); i++) { state.usage = {}; r = await call(spread, { initData: good, type: "kriz", deck: "tarot" }); }
+  for (let i = 0; i < 30 && !r.body.cards.some(c => typeof c.card === "string" && c.card.includes("_")); i++) { state.usage = {}; r = await call(spread, { initData: good, type: "kriz" }); }
   assert.ok(r.body.cards.some(c => typeof c.card === "string" && c.card.includes("_")), "minor arcana appear in the full deck");
   assert.ok(state.claudeCalls.at(-1).messages[0].content.includes("malá arkána") && state.claudeCalls.at(-1).messages[0].content.includes("celého tarotu"));
   state.usage = {};
-  r = await call(spread, { initData: good, type: "jedna", deck: "tarot" }); assert.equal(r.body.deck, "energie", "the daily card stays with the 22 energies");
+  r = await call(spread, { initData: good, type: "jedna" }); assert.equal(r.body.deck, "energie", "the daily card stays with the 22 energies");
+  state.usage = {};
+  r = await call(spread, { initData: good, type: "penize", question: "Kdy se mi uleví?" }); assert.equal(r.code, 200); assert.equal(r.body.cards.length, 3); assert.ok(state.claudeCalls.at(-1).messages[0].content.includes("rozklad Peníze"));
   state.usage = {};
   r = await call(spread, { initData: good, type: "matice" }); assert.equal(r.code, 200); assert.deepEqual(r.body.cards.map(c => c.position), ["E", "A", "B", "C", "D"]);
   assert.ok(state.claudeCalls.at(-1).messages[0].content.includes("bod E matice"));

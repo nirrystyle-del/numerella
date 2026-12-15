@@ -37,7 +37,8 @@ function subscriptionCard() {
 }
 
 function viewProfile() {
-  return `<h2 class="sec-title">Předplatné</h2>${subscriptionCard()}<h2 class="sec-title">Profil</h2>${profileForm(profile(), false)}`;
+  const demoReset = S.mode === "tg" ? "" : `<a class="linkish" href="?new=1">Ukázka od začátku ›</a>`;
+  return `<h2 class="sec-title">Předplatné</h2>${subscriptionCard()}<h2 class="sec-title">Profil</h2>${profileForm(profile(), false)}${demoReset}`;
 }
 
 /** Name, birth date and sex. first = onboarding variant. */
