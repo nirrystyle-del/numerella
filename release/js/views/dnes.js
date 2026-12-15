@@ -2,7 +2,7 @@
 import { S, isActive, limits, limitTotal, profile, store } from "../state.js";
 import { DAY_PARTS, DAY_PART_TITLES, CHAT_IDEAS } from "../config.js";
 import { dayText, dayLines, pick, energyName, zonesWith, hostText } from "../texts.js";
-import { OCTA, ICONS, lockBox, backButton, matrixChart } from "../components.js";
+import { AVATAR, ICONS, lockBox, backButton, matrixChart } from "../components.js";
 import { esc, paras, airy } from "../util.js";
 import { anketaTeaser } from "./anketa.js";
 import { dnesTeasers } from "./cesta.js";
@@ -33,7 +33,7 @@ export function todayZones(t) {
 function viewDayPart(k, t, d, text) {
   const back = S.mode === "tg" ? "" : backButton("Zpět na Dnes");
   const head = k === "ask"
-    ? `<div class="part-head chat-head">${OCTA}<h1 class="hello">Numerella</h1></div>`
+    ? `<div class="part-head chat-head">${AVATAR}<h1 class="hello">Numerella</h1></div>`
     : `<div class="part-head"><span class="pico">${ICONS[k] || ""}</span><h1 class="hello">${DAY_PART_TITLES[k]}</h1></div>`;
   if (!isActive() && k !== "ask") return back + `<div class="part-page">${head}${lockBox("Tato část dne je v předplatném.")}</div>`;
 

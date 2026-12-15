@@ -631,3 +631,16 @@ body.kb .screen { padding-bottom: 16px; }
 .bl-drop { opacity: .7; }
 .subseg.deck { margin-top: 10px; align-items: center; }
 .subseg.deck .lbl { margin-right: 6px; }
+
+/* ---------- 17. Numerella herself ---------- */
+.nm-fig { display: block; width: auto; height: auto; max-height: 46vh; max-width: 80%; margin: 0 auto; object-fit: contain; filter: drop-shadow(0 0 24px rgba(226, 191, 134, .18)); animation: nmbreath 6s ease-in-out infinite; }
+.w-fig { max-height: 42vh; margin-bottom: -6px; }
+.rv-fig { max-height: 30vh; margin-bottom: 4px; }
+.pay-fig { max-height: 22vh; }
+.ld-fig { max-height: 32vh; animation: nmbreath 4s ease-in-out infinite; }
+.nm-loading { min-height: 260px; }
+.nm-ava { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1px var(--gold-lo), 0 0 18px rgba(226, 191, 134, .25); }
+.chat-head .nm-ava { margin-bottom: 4px; }
+@keyframes nmbreath { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.015); } }
+@media (max-height: 700px) { .w-fig { max-height: 34vh; } .rv-fig { max-height: 24vh; } }
+@media (prefers-reduced-motion: reduce) { .nm-fig { animation: none; } }

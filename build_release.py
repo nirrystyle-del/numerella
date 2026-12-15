@@ -11,7 +11,7 @@ shutil.rmtree(R, ignore_errors=True); os.makedirs(R)
 A = os.path.join(ROOT, "app")
 for f in ["index.html", "platba.html", "content.js"]:
     shutil.copy(os.path.join(A, f), R)
-for d in ["css", "js", "symbols", "cards", "share", "art"]:
+for d in ["css", "js", "symbols", "cards", "share", "art", "numerella"]:
     src = os.path.join(A, d)
     if os.path.isdir(src):
         shutil.copytree(src, os.path.join(R, d))

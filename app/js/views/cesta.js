@@ -1,7 +1,7 @@
 /** Večer (the evening line), Moje cesta (the person's days), Nedělní dopis (the Sunday letter) and the energy mosaic. */
 import { S, isActive } from "../state.js";
 import { energyName } from "../texts.js";
-import { symbol, OCTA, lockBox, backButton } from "../components.js";
+import { symbol, AVATAR, numerella, lockBox, backButton } from "../components.js";
 import { esc, paras } from "../util.js";
 
 export const days = () => S.me.days || [];
@@ -53,10 +53,10 @@ export function viewCesta() {
 /* ---------- Nedělní dopis ---------- */
 export function viewDopis() {
   const back = S.mode === "tg" ? "" : backButton();
-  const head = `<div class="part-head chat-head">${OCTA}<h1 class="hello">Nedělní dopis</h1></div>`;
+  const head = `<div class="part-head chat-head">${AVATAR}<h1 class="hello">Nedělní dopis</h1></div>`;
   if (!isActive()) return back + head + lockBox("Nedělní dopis od Numerelly je v předplatném: každou neděli večer pár osobních řádků o Vašem týdnu.");
   const current = S.dopis;
-  if (current && current.loading) return back + head + `<div class="loading" style="min-height:200px">${OCTA}<span>Numerella píše…</span></div>`;
+  if (current && current.loading) return back + head + `<div class="loading nm-loading">${numerella("zamysleni", "ld-fig")}<span>Numerella píše…</span></div>`;
   const all = letters();
   const open = current && current.text ? current : all[0];
   if (!open) return back + head + `<p class="w-sub" style="text-align:center">První dopis přijde v neděli večer. Do té doby si večer pište, ať má Numerella z čeho vycházet.</p><button class="btn solid" data-act="dopisCheck">Zkusit teď</button>`;

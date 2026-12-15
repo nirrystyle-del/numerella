@@ -7,6 +7,10 @@ import { esc } from "./util.js";
 /** Nina's golden symbol of energy n. */
 export const symbol = (n, cls = "") => `<img class="sym ${cls}" src="symbols/svg/${n}.svg" alt="" aria-hidden="true">`;
 
+/** Numerella herself: a pose ("pozdrav", "zamysleni", "radost", "podpora", "tajemstvi", "predpoved", "hlavni") or her avatar. */
+export const numerella = (pose = "hlavni", cls = "") => `<img class="nm-fig ${cls}" src="numerella/${pose}.png" alt="Numerella" width="640" height="960">`;
+export const AVATAR = `<img class="nm-ava" src="numerella/avatar.jpg" alt="Numerella" width="512" height="512">`;
+
 /** The octagram mark of Numerella. */
 export const OCTA = `<svg class="octa" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1"><rect x="45" y="45" width="110" height="110"/><rect x="45" y="45" width="110" height="110" transform="rotate(45 100 100)"/><circle cx="100" cy="100" r="34" stroke-dasharray="2 5"/><line x1="22" y1="100" x2="178" y2="100"/><line x1="100" y1="22" x2="100" y2="178"/></g><g fill="currentColor"><circle cx="100" cy="100" r="5"/><circle cx="22" cy="100" r="3"/><circle cx="178" cy="100" r="3"/><circle cx="100" cy="22" r="3"/><circle cx="100" cy="178" r="3"/></g></svg>`;
 
