@@ -26,9 +26,18 @@ export const MAIN_POINTS = [
 export const DAY_PARTS = [["penize", "Peníze"], ["laska", "Láska"], ["stav", "Stav"], ["matice", "Matice"]];
 export const DAY_PART_TITLES = { penize: "Peníze", laska: "Láska a vztahy", stav: "Váš stav", matice: "Matice" };
 
-/** Nina's day pictures per energy, e.g. {7: ["art/7.jpg"], 9: ["art/9.jpg", "art/9_2.jpg"]}.
-    Until a picture exists the golden symbol is shown; pictures and symbol rotate by date. */
-export const DAY_ART = {};
+/** Nina's day pictures: five per energy in each world. "cel" (bordeaux and gold) is the energy itself, whole;
+    the suits colour it by situation: "pentakly" (malachite, money and body), "mece" (ice blue, caution and clear head),
+    later "hole" (fire, desire) and "pohary" (turquoise, feelings). Files art/<world>/<n>.jpg, <n>_2.jpg … <n>_5.jpg. */
+export const ART_WORLDS = ["cel", "pentakly", "mece"];
+const artSet = world => Object.fromEntries(Array.from({ length: 22 }, (_, i) => {
+  const n = i + 1;
+  return [n, [`art/${world}/${n}.jpg`, ...[2, 3, 4, 5].map(k => `art/${world}/${n}_${k}.jpg`)]];
+}));
+/** Pictures shown behind the Dnes screen today: the whole-energy world; pictures and the golden symbol rotate by date. */
+export const DAY_ART = artSet("cel");
+/** All worlds by name, for the suit layer once Nina's suit texts exist. */
+export const DAY_ART_WORLDS = Object.fromEntries(ART_WORLDS.map(w => [w, artSet(w)]));
 
 /** Spreads in the order they are offered. deck "energie" = Nina's 22 energies on the matrix, "tarot" = the whole deck of 78. */
 export const SPREADS = {
