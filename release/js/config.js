@@ -1,6 +1,6 @@
 /** Fixed settings and copy of the app. Spread definitions mirror backend/lib/spreads.js. */
 
-export const PRICE = "290 Kč / 12 €";
+export const PRICE = "349 Kč / 14 €";
 export const DEEP_READING_URL = "https://www.maticeosudu.cz/rozbor";
 
 /** Bot link for the story widget (shown to Telegram Premium users). Fill in at launch, e.g. "https://t.me/numerella_bot". */
