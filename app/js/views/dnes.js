@@ -8,6 +8,8 @@ import { esc, paras, airy } from "../util.js";
 import { QUESTIONS, answeredCount } from "./anketa.js";
 import { dnesTeasers } from "./cesta.js";
 import { people } from "./blizci.js";
+import { days } from "./cesta.js";
+import { journeyCard, introCard } from "../intro.js";
 
 export function viewDnes(t) {
   const d = t.dE, text = dayText(d);
@@ -20,7 +22,7 @@ export function viewDnes(t) {
   const ask = isActive() ? `<button class="ask-quiet" data-part="ask">Zeptat se Numerelly</button>` : "";
   const share = `<button class="share-q" data-act="shareOpen" aria-expanded="false" aria-controls="shareSheet">Sdílet energii dne</button><div class="share-sheet" id="shareSheet" hidden>
       <button class="idea" data-act="shareStory">Do příběhu v Telegramu</button><button class="idea" data-act="shareSave">Uložit obrázek pro Instagram</button></div>`;
-  return `<div class="dayb"><div class="num">${d}</div><div class="nm">${esc(text.name)}</div><p class="t">${esc(message)}</p>${fan(t)}${dots}${anketaCard("dnes")}${dnesTeasers(t)}${ask}${share}</div>` +
+  return `<div class="dayb"><div class="num">${d}</div><div class="nm">${esc(text.name)}</div><p class="t">${esc(message)}</p>${fan(t)}${dots}${introCard("dnes")}${journeyCard(days().length)}${anketaCard("dnes")}${dnesTeasers(t)}${ask}${share}</div>` +
     (isActive() ? "" : `<div style="margin-top:34px">${lockBox("Části dne podle Vaší matice a rozhovor s Numerellou jsou v předplatném.")}</div>`);
 }
 

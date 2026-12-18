@@ -1,0 +1,80 @@
+{
+  "_pozn": "Numerella se představí při prvním vstupu na obrazovkách, které se nevysvětlují samy (screens): Dnes, Měsíc, Karty, Matice, Já, Večer, Moje cesta. Blízcí, Anketa pro blízké, Dopis, Kolo a O mně mají vlastní úvod přímo na stránce. První den stačí představení Dnes, od druhého dne ukáže každý den jednu další část aplikace (journey, pole day = kolikátý prožitý den). Klíče ru a _… do aplikace nejdou. Texty jsou návrh, Nina je přepíše svými slovy.",
+  "screens": {
+    "dnes": {
+      "text": "Tohle je Váš den. Nahoře číslo a jméno energie, která dnes vede, pod ním krátké poselství. Tři karty ukazují, v čem dnešek stojí: Váš rok, Váš měsíc a den vpředu. Klepněte na část dne, která Vás zajímá, nebo se mě rovnou zeptejte."
+    },
+    "obdobi": {
+      "text": "Měsíc a rok se mění s Vaším datem narození, každý člověk má jiný. Tady čtete, co od tohoto měsíce čekat a na co si dát pozor, a vedle toho celý Váš rok. Přepínáte nahoře."
+    },
+    "rozklad": {
+      "text": "Karty u mě fungují jako otázky položené jinak. Každý den jedna karta zdarma k energii dne a třikrát týdně větší rozklad na téma, které Vás pálí: peníze, vztah, rozhodnutí. Vyberte si, s čím dnes jdete."
+    },
+    "matice": {
+      "text": "Vaše matice osudu celá, tak jak ji počítám já. Klepněte na kterékoli číslo a uvidíte, co ta zóna znamená a jak se v ní dnes projevuje energie dne. Dole je pět hlavních bodů Vaší cesty."
+    },
+    "ja": {
+      "text": "Všechno, co je jen Vaše, na jednom místě: dotazník O mně, Vaši blízcí, večerní zápisy, nedělní dopisy, kolo rovnováhy, vzkazy od blízkých a nastavení. Karty, které jsou zamčené, otevírá předplatné."
+    },
+    "vecer": {
+      "text": "Každý večer jedna věta o tom, jak Vám dnes bylo. Nic velkého, stačí pár slov. Já k ní přidám krátkou odpověď podle Vaší matice a z těchto vět časem vyroste Vaše cesta."
+    },
+    "cesta": {
+      "text": "Vaše cesta den po dni. Barvy jsou energie dnů, které jste prožili, a u každého dne Vaše slova a moje odpověď. Čím déle spolu jdeme, tím víc je tady vidět."
+    }
+  },
+  "journey": [
+    {
+      "key": "matice",
+      "title": "Vaše matice",
+      "text": "Dnes se podívejte na svou matici celou. Klepněte na čísla, která Vás přitahují, a čtěte, co znamenají. Nikam nespěchejte.",
+      "act": "openTab",
+      "arg": "matice",
+      "day": 2
+    },
+    {
+      "key": "rozklad",
+      "title": "První karta",
+      "text": "Vytáhněte si dnes jednu kartu k energii dne. Je to jiný pohled na totéž, co už víte, a často překvapí.",
+      "act": "openTab",
+      "arg": "rozklad",
+      "day": 3
+    },
+    {
+      "key": "vecer",
+      "title": "Večerní řádek",
+      "text": "Dnes večer mi napište jednu větu o tom, jak Vám bylo. Z těchto vět roste Vaše cesta a v neděli z nich bude dopis.",
+      "act": "openVecer",
+      "day": 4
+    },
+    {
+      "key": "obdobi",
+      "title": "Měsíc a rok",
+      "text": "Podívejte se, v jakém měsíci a roce zrovna stojíte. Den je počasí, měsíc a rok jsou krajina, kterou procházíte.",
+      "act": "openTab",
+      "arg": "obdobi",
+      "day": 5
+    },
+    {
+      "key": "blizci",
+      "title": "Lidé kolem Vás",
+      "text": "Přidejte si jednoho blízkého člověka. Uvidíte jeho den a budeme moct mluvit i o tom, co je mezi Vámi.",
+      "act": "openBlizci",
+      "day": 6
+    },
+    {
+      "key": "kolo",
+      "title": "Kolo rovnováhy",
+      "text": "Na konec prvního týdne ohodnoťte osm oblastí svého života. Uvidíte, kde to drhne, a já Vám k tomu něco napíšu.",
+      "act": "openKolo",
+      "day": 7
+    },
+    {
+      "key": "vzkazy",
+      "title": "Pohled zvenčí",
+      "text": "Pošlete jednomu blízkému člověku odkaz na pár otázek o Vás. To, co napíše, uvidíte jen Vy a často to překvapí víc než jakákoli karta.",
+      "act": "openVzkazy",
+      "day": 8
+    }
+  ]
+}

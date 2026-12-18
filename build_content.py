@@ -14,7 +14,7 @@ def load(sub):
 def one(name): return strip(json.load(open(os.path.join(C, name))))
 data = {"day": load("day"), "month": load("month"), "year": load("year"), "tarot": load("tarot"),
         "dayM": {str(n): strip(json.load(open(os.path.join(C, "day", f"{n:02d}_m.json")))) for n in (3, 4)},
-        "kolo": one("kolo.json"), "positions": one("positions.json"), "anketa": one("anketa.json"), "dayShort": one("day_short.json"), "minor": one("minor.json"), "vzkaz": one("vzkaz.json")}
+        "kolo": one("kolo.json"), "positions": one("positions.json"), "anketa": one("anketa.json"), "dayShort": one("day_short.json"), "minor": one("minor.json"), "vzkaz": one("vzkaz.json"), "intro": one("intro.json")}
 out = os.path.join(ROOT, "app", "content.js")
 open(out, "w").write("window.NM_CONTENT=" + json.dumps(data, ensure_ascii=False) + ";\n")
 print("content.js", os.path.getsize(out) // 1024, "KB")

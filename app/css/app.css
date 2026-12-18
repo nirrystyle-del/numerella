@@ -740,3 +740,18 @@ body.public { background: var(--bg); }
 .login-legal { margin: 18px auto 0; max-width: 34ch; font-size: .72rem; line-height: 1.5; color: var(--text-55); text-align: center; }
 .login-legal a { color: var(--text-80); text-decoration: underline; text-underline-offset: 3px; }
 .btn.ghost.danger { border-color: rgba(233, 177, 164, .45); color: #e9b1a4; }
+
+/* ============ 22. Numerella introduces a screen (first visit) and the first week ============ */
+.intro { display: flex; gap: 14px; align-items: flex-start; margin: 0 0 22px; padding: 16px 16px 10px; border: 1px solid var(--line); border-radius: 18px; background: rgba(11, 4, 7, .55); text-align: left; }
+.dayb .intro { margin: 26px auto 0; max-width: 420px; }
+.intro .nm-ava { flex: 0 0 44px; width: 44px; height: 44px; border-radius: 50%; object-fit: cover; margin: 2px 0 0; }
+.intro-b { flex: 1; min-width: 0; }
+.intro-b p { margin: 0; font-size: .95rem; line-height: 1.55; color: var(--text-80); }
+.intro-b .linkish { margin: 6px 0 0; text-align: left; min-height: 36px; }
+.journey { margin: 26px auto 0; max-width: 420px; padding: 20px 18px 14px; border: 1px solid rgba(214, 179, 127, .4); border-radius: 18px; background: rgba(11, 4, 7, .55); text-align: left; }
+.journey .lbl { margin-bottom: 6px; }
+.journey h2 { font-size: 1.35rem; color: var(--cream); margin: 0 0 8px; }
+.journey p { margin: 0 0 6px; font-size: .95rem; line-height: 1.55; color: var(--text-80); }
+.journey .row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.journey .row .btn { margin: 8px 0 0; }
+.journey .row .linkish { margin: 8px 0 0; }

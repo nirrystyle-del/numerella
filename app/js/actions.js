@@ -13,6 +13,7 @@ import { QUESTIONS, answers as anketaAnswers, nextUnanswered } from "./views/ank
 import { energyName } from "./texts.js";
 import { spreadsLeftText } from "./views/karty.js";
 import { render } from "./render.js";
+import { markSeen, resetSeen } from "./intro.js";
 
 const val = id => ($(id) || {}).value || "";
 /** On the live address the sign-in talks to the server; in the demo any six digits open the app. */
@@ -379,6 +380,15 @@ export const actions = {
     try { openLink((await api("/api/customer-portal")).url); } catch (e) { showError(e.message); }
     busy(btn, false);
   },
+  /* ----- Numerella's introductions and the first week ----- */
+  introOk(btn) { markSeen(btn.dataset.key); haptic("light"); render(); },
+  journeySkip(btn) { markSeen("j:" + btn.dataset.key); render(); },
+  journeyGo(btn) {
+    markSeen("j:" + btn.dataset.key);
+    const go = btn.dataset.go;
+    if (go === "openTab") openTab(btn.dataset.arg); else if (typeof actions[go] === "function") actions[go](btn); else render();
+  },
+  introReset() { resetSeen(); haptic("ok"); openTab("dnes"); },
   /* ----- e-mail account (outside Telegram) ----- */
   async loginStart(btn) {
     const L = S.login || (S.login = { step: "email", email: "" });

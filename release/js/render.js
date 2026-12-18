@@ -18,6 +18,7 @@ import { viewAnketa } from "./views/anketa.js";
 import { viewBlizci } from "./views/blizci.js";
 import { viewVecer, viewCesta, viewDopis } from "./views/cesta.js";
 import { bind } from "./bind.js";
+import { introKey, introCard } from "./intro.js";
 
 const VIEWS = { dnes: viewDnes, obdobi: viewObdobi, rozklad: viewKarty, matice: viewMatice, ja: viewJa };
 
@@ -35,14 +36,16 @@ export function render() {
 
   tabs.hidden = false;
   if (S.pay) { screen.innerHTML = (S.mode === "tg" ? "" : backButton()) + viewPay(); return bind(); }
-  if (S.anketa) { screen.innerHTML = viewAnketa(); return bind(); }
+  // Numerella's introduction of a screen on its first visit (intro.js)
+  const intro = introCard(introKey());
+  if (S.anketa) { screen.innerHTML = intro + viewAnketa(); return bind(); }
   // pages reachable from several tabs
   const PAGES = { vecer: viewVecer, cesta: viewCesta, dopis: viewDopis, blizci: viewBlizci, vzkazy: viewVzkazy };
-  if (PAGES[S.sub]) { screen.innerHTML = PAGES[S.sub](t); return bind(); }
+  if (PAGES[S.sub]) { screen.innerHTML = intro + PAGES[S.sub](t); return bind(); }
 
   if (!VIEWS[S.tab]) S.tab = "dnes";
   document.querySelectorAll(".tab").forEach(b => { const on = b.dataset.t === S.tab; b.classList.toggle("on", on); if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
-  screen.innerHTML = VIEWS[S.tab](t);
+  screen.innerHTML = intro + VIEWS[S.tab](t);
   if (S.tab === "dnes" && !S.sub) { drawDayHero(t.dE); loadSpojeni(t); }
   bind();
 }
