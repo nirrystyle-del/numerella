@@ -96,5 +96,6 @@ export const DEMO = {
   reading: "V ukázce Numerella výklad nepíše. Otevřete aplikaci v Telegramu.",
   kolo: "V ukázce Numerella kolo nekomentuje.",
   vecer: "Tady Vám k dnešnímu zápisu napíšu dvě věty. V této ukázce ještě mlčím.",
+  spojeni: "Ve spojení s Vaším rokem a měsícem Vám tady každé ráno řeknu, co dnešní den dělá uvnitř Vašeho období. V ukázce tuto větu ještě nepíšu.",
   dopis: "Milá Lucie,\n\ntady bude každou neděli večer Váš osobní dopis: co jsem ve Vašem týdnu zahlédla, co stojí za pozornost a které dny příštího týdne budou Vaše. V této ukázce ho ještě nepíšu.\n\nNumerella"
 };

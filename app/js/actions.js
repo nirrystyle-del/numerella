@@ -1,5 +1,5 @@
 /** What the buttons do (data-act="name" calls actions.name(button)). */
-import { S, store, limits, limitTotal, profile } from "./state.js";
+import { S, store, limits, limitTotal, profile, isActive } from "./state.js";
 import { SPREADS, DEEP_READING_URL, BOT_LINK, DEMO } from "./config.js";
 import { $, esc, paras, busy } from "./util.js";
 import { api } from "./api.js";
@@ -39,6 +39,23 @@ export function showError(text) {
   alert(text, msg => $("screen").insertAdjacentHTML("afterbegin", `<p class="err">${esc(msg)}</p>`));
 }
 
+/** The line under the fan on Dnes: loaded once per day for subscribers, written into #spoj when it arrives. */
+export async function loadSpojeni(t) {
+  const el = $("spoj");
+  if (!el || !isActive()) return;
+  const cached = S.spoj;
+  if (cached && cached.key === t.key) { el.textContent = cached.text; el.classList.remove("wait"); return; }
+  const gen = S.gen;
+  try {
+    const r = S.mode === "tg" ? await api("/api/spojeni") : await new Promise(res => setTimeout(() => res({ text: DEMO.spojeni }), 500));
+    S.spoj = { key: t.key, text: r.text };
+    if (stale(gen)) return;
+    const now = $("spoj"); if (now) { now.textContent = r.text; now.classList.remove("wait"); }
+  } catch {
+    const now = $("spoj"); if (now && !stale(gen)) now.remove();   // the fan stays, the line simply does not show today
+  }
+}
+
 export const actions = {
   back() {
     if (S.pay) { S.pay = false; render(); syncBack(); return; }
@@ -51,10 +68,14 @@ export const actions = {
   finishReveal() { S.reveal = false; S.tab = "dnes"; render(); toTop(); },
   paywall() { S.pay = true; render(); toTop(); syncBack(); },
   openProfile() { S.sub = "profil"; render(); toTop(); syncBack(); },
+  /** A card of the fan on Dnes: year or month opens the Měsíc tab on that period. */
+  openPeriod(btn) { S.per = btn.dataset.period === "y" ? "y" : "m"; openTab("obdobi"); },
   deepReading() { openLink(DEEP_READING_URL); },
 
   /* ----- večer, cesta, dopis ----- */
   openVecer() { S.tab = "dnes"; openPart("vecer"); },
+  openBlizci() { openPart("blizci"); },
+  openKolo() { S.tab = "ja"; openPart("kolo"); },
   openCesta() { openPart("cesta"); },
   openDopis() { S.dopis = null; openPart("dopis"); actions.dopisCheck(); },
   vecerEdit() { S.vecerEditing = true; render(); setTimeout(() => $("veNote")?.focus(), 50); },

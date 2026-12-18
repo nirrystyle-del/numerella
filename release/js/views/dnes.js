@@ -2,9 +2,10 @@
 import { S, isActive, limits, limitTotal, profile, store } from "../state.js";
 import { DAY_PARTS, DAY_PART_TITLES, CHAT_IDEAS } from "../config.js";
 import { dayText, dayLines, pick, energyName, zonesWith, hostText } from "../texts.js";
-import { AVATAR, ICONS, lockBox, backButton, matrixChart } from "../components.js";
+import { AVATAR, ICONS, lockBox, backButton, matrixChart, symbol } from "../components.js";
+import { dayLook } from "../art.js";
 import { esc, paras, airy } from "../util.js";
-import { anketaTeaser } from "./anketa.js";
+import { QUESTIONS, answeredCount } from "./anketa.js";
 import { dnesTeasers } from "./cesta.js";
 import { people } from "./blizci.js";
 
@@ -19,8 +20,25 @@ export function viewDnes(t) {
   const ask = isActive() ? `<button class="ask-quiet" data-part="ask">Zeptat se Numerelly</button>` : "";
   const share = `<button class="share-q" data-act="shareOpen" aria-expanded="false" aria-controls="shareSheet">Sdílet energii dne</button><div class="share-sheet" id="shareSheet" hidden>
       <button class="idea" data-act="shareStory">Do příběhu v Telegramu</button><button class="idea" data-act="shareSave">Uložit obrázek pro Instagram</button></div>`;
-  return `<div class="dayb"><div class="num">${d}</div><div class="nm">${esc(text.name)}</div><p class="t">${esc(message)}</p>${dots}${dnesTeasers(t)}${ask}${share}</div>` +
+  return `<div class="dayb"><div class="num">${d}</div><div class="nm">${esc(text.name)}</div><p class="t">${esc(message)}</p>${fan(t)}${dots}${anketaCard("dnes")}${dnesTeasers(t)}${ask}${share}</div>` +
     (isActive() ? "" : `<div style="margin-top:34px">${lockBox("Části dne podle Vaší matice a rozhovor s Numerellou jsou v předplatném.")}</div>`);
+}
+
+/** Until the questionnaire is done, Dnes carries a visible invitation; in the chat it stays small. */
+function anketaCard(where) {
+  const done = answeredCount(), total = QUESTIONS.length;
+  if (done >= total || (where === "chat" && done >= 10)) return "";
+  if (where === "chat") return `<button class="linkish an-teaser" data-act="anketaOpen">${done === 0 ? "Řekněte mi o sobě víc, budu mluvit přesněji" : `O mně: ${done} z ${total}`} ›</button>`;
+  return `<button class="ja-card dnes-an" data-act="anketaOpen"><span class="ja-t">${done === 0 ? "Numerella Vás chce poznat" : "Dokončete, prosím, O mně"}</span><span class="ja-s">${done === 0 ? `${total} otázek, asi 10 minut. Budu pak mluvit přesněji.` : `${done} z ${total} otázek, zbytek kdykoli.`}</span></button>`;
+}
+
+/** Three cards: the person's year and month (golden symbols) behind, the day in front. Year and month open the Měsíc tab. */
+function fan(t) {
+  const look = dayLook(t.dE);
+  const day = look.img ? `<img class="fpic" src="${look.img}" alt="">` : symbol(t.dE, "fsym");
+  const card = (per, n, label) => `<button class="fcard ${per}" data-act="openPeriod" data-period="${per}" aria-label="${label} ${n}">${symbol(n, "fsym")}<span class="flbl">${label}</span><b>${n}</b></button>`;
+  const line = isActive() ? `<p class="spoj wait" id="spoj" aria-live="polite">Ve spojení s Vaším rokem ${t.yE} a měsícem ${t.mE}…</p>` : "";
+  return `<div class="fan" aria-label="Rok, měsíc a den">${card("y", t.yE, "Rok")}${card("m", t.mE, "Měsíc")}<div class="fcard d" aria-hidden="true">${day}<span class="flbl">Dnes</span><b>${t.dE}</b></div></div>${line}`;
 }
 
 /** Where today's energy stands in the user's matrix, zone by zone. */
@@ -69,7 +87,7 @@ function viewChat(t) {
     ${log.map(m => `<div class="msg-u">${esc(m.q)}</div><div class="msg-n">${paras(m.a)}</div>`).join("")}
     <div id="ans" aria-live="polite"></div></div>
     ${log.length ? "" : `<div class="ideas">${[...CHAT_IDEAS, ...people().slice(0, 2).map(p => `${p.name} a já: co se mezi námi děje?`)].map(q => `<button class="idea" data-q="${esc(q)}">${esc(q)}</button>`).join("")}</div>`}
-    ${anketaTeaser("chat")}
+    ${anketaCard("chat")}
     <div class="composer"><textarea id="q" maxlength="1500" rows="1" placeholder="${left > 0 ? "Napište Numerelle…" : "Další otázky zítra"}" ${off}></textarea><button class="send" data-act="ask" aria-label="Odeslat" ${off}>↑</button></div>
     <div class="counter" id="qLeft" style="text-align:center">${left} ze ${limitTotal("questions")} dnes</div>`;
 }

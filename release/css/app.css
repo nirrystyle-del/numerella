@@ -312,6 +312,29 @@ ul.plain { margin: 0; padding-left: 1.1em; }
 .dayb .nm { margin-top: 8px; padding-left: .44em; font-size: .78rem; letter-spacing: .44em; text-transform: uppercase; color: var(--champagne); }
 .dayb .t { max-width: 30ch; margin: 26px 0 0; font-size: 1.32rem; font-weight: 300; line-height: 1.45; text-wrap: balance; }
 
+/* the fan: year and month behind (golden symbols on wine), the day in front; year and month open the Měsíc tab */
+.fan { position: relative; display: flex; justify-content: center; align-items: flex-end; margin-top: 30px; height: 118px; }
+.fcard {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px;
+  width: 64px; height: 92px; padding: 0 0 7px; border: 1px solid var(--line); border-radius: 9px;
+  background: linear-gradient(180deg, #3a1322 0%, var(--wine) 100%); color: var(--champagne); font: inherit; cursor: pointer;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .55); transform-origin: 50% 100%; transition: transform .25s ease;
+}
+.fcard .fsym { width: 30px; height: 30px; margin-bottom: auto; margin-top: 10px; filter: drop-shadow(0 0 8px rgba(233, 207, 159, .35)); }
+.fcard .flbl { font-size: .58rem; letter-spacing: .22em; text-transform: uppercase; color: var(--text-55); }
+.fcard b { font-family: var(--display); font-weight: 400; font-size: 1.1rem; line-height: 1; color: var(--cream); }
+.fcard.y { transform: rotate(-12deg) translate(14px, 2px); z-index: 1; }
+.fcard.m { transform: rotate(-5deg) translate(4px, -6px); z-index: 2; }
+.fcard.d { width: 72px; height: 104px; margin-left: -8px; overflow: hidden; transform: rotate(5deg) translateY(-10px); z-index: 3; border-color: var(--gold); cursor: default; }
+.fcard.d .fpic { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 20%; }
+.fcard.d .flbl, .fcard.d b { position: relative; text-shadow: 0 1px 8px rgba(0, 0, 0, .9); }
+.fcard.d::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11, 4, 7, 0) 45%, rgba(11, 4, 7, .78) 100%); }
+.fcard.d .flbl, .fcard.d b { z-index: 1; }
+.fcard.y:active, .fcard.m:active { transform: translateY(-4px); }
+.spoj { max-width: 34ch; margin: 18px 0 0; font-size: 1rem; font-weight: 300; line-height: 1.5; color: var(--text-80); text-wrap: balance; }
+.spoj.wait { color: var(--text-45); animation: spojwait 1.6s ease-in-out infinite; }
+@keyframes spojwait { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+
 .dots { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px 30px; margin-top: 38px; }
 .dot {
   appearance: none;
@@ -645,3 +668,20 @@ body.kb .screen { padding-bottom: 16px; }
 @keyframes nmbreath { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.015); } }
 @media (max-height: 700px) { .w-fig { max-height: 34vh; } .rv-fig { max-height: 24vh; } }
 @media (prefers-reduced-motion: reduce) { .nm-fig { animation: none; } }
+
+/* ---------- 18. Já: everything personal as cards ---------- */
+.ja-sub { text-align: center; margin: -6px 0 22px; }
+.ja-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.ja-card {
+  position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-height: 108px; padding: 16px 14px 14px;
+  border: 1px solid var(--line); border-radius: 14px; background: linear-gradient(180deg, var(--panel2) 0%, var(--panel) 100%);
+  color: var(--ink); font: inherit; text-align: left; cursor: pointer; transition: transform .2s ease, border-color .2s ease;
+}
+.ja-card:active { transform: scale(.98); }
+.ja-card .ja-t { font-family: var(--display); font-size: 1.15rem; line-height: 1.15; color: var(--cream); }
+.ja-card .ja-s { font-size: .82rem; line-height: 1.35; color: var(--text-55); }
+.ja-card.locked .ja-s { color: var(--text-45); }
+.ja-card .lk { position: absolute; top: 12px; right: 12px; font-size: .8rem; opacity: .7; }
+.ja-card.dnes-an { width: min(100%, 340px); margin: 30px auto 0; align-items: center; text-align: center; border-color: var(--gold-lo); }
+.ja-card.dnes-an .ja-s { color: var(--text-70); }
+@media (max-width: 360px) { .ja-grid { gap: 10px; } .ja-card { min-height: 98px; padding: 14px 12px 12px; } }

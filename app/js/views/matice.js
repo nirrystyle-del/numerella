@@ -36,7 +36,7 @@ function subscriptionCard() {
   return `<div class="card"><span class="price">${PRICE} <span style="font-size:1rem;color:var(--muted)">/ měsíc</span></span><ul class="plain"><li>Rozhovor s Numerellou podle Vaší matice, 3 otázky denně</li><li>Každý den jedna karta a 3 větší rozklady týdně</li><li>Osobní výklad každého dne, měsíce a roku</li><li>Kolo rovnováhy s rozborem Numerelly</li></ul><button class="btn" data-act="checkout">Aktivovat přístup</button></div>`;
 }
 
-function viewProfile() {
+export function viewProfile() {
   const demoReset = S.mode === "tg" ? "" : `<a class="linkish" href="?new=1">Ukázka od začátku ›</a>`;
   return `<h2 class="sec-title">Předplatné</h2>${subscriptionCard()}<h2 class="sec-title">Profil</h2>${profileForm(profile(), false)}${demoReset}`;
 }

@@ -25,7 +25,7 @@ function sign(user, token = process.env.TELEGRAM_BOT_TOKEN, authDate = Math.floo
 const state = {
   usage: {}, messages: [], active: true, claudeCalls: [], claudeReply: "Milá Lucie, dnešní energie — testovací odpověď v rozmezí 5–7 dní.",
   users: { 42: { telegram_id: 42, display_name: "Lucie", birth_day: 14, birth_month: 9, birth_year: 1992, sex: "z" } },
-  subs: {}, kolo: {}, anketa: {}, blizci: {}, dny: {}, dopisy: {}, stripeCalls: [], tgCalls: [], tgFail: {}, sbCalls: [],
+  subs: {}, kolo: {}, anketa: {}, blizci: {}, dny: {}, dopisy: {}, spojeni: {}, stripeCalls: [], tgCalls: [], tgFail: {}, sbCalls: [],
   stripeSubStatus: null, stripeSubTid: null, slotQty: 0
 };
 const eqv = (u, k) => { const v = u.searchParams.get(k); return v && v.startsWith("eq.") ? v.slice(3) : null; };
@@ -125,6 +125,11 @@ global.fetch = async (url, opt = {}) => {
     const wk = eqv(u, "week_key");
     if (method === "POST") { state.dopisy[body.telegram_id + "|" + body.week_key] = body; return ok(null, 201); }
     return ok(Object.values(state.dopisy).filter(r => String(r.telegram_id) === tid && (!wk || r.week_key === wk)).sort((a, b) => b.week_key.localeCompare(a.week_key)));
+  }
+  if (table === "spojeni") {
+    const key = eqv(u, "key");
+    if (method === "POST") { state.spojeni[body.key] = body; return ok(null, 201); }
+    return ok(key && state.spojeni[key] ? [{ text: state.spojeni[key].text }] : []);
   }
   throw new Error("unexpected fetch " + url);
 };
@@ -301,6 +306,19 @@ const noDash = s => assert.ok(!/[—–]/.test(s), "dash must be removed: " + s)
   r = await call(vecer, { initData: good, note: "Upravený zápis." }); assert.equal(r.body.reply, reply1); assert.equal(state.claudeCalls.length, before + 1, "one reply per day");
   state.active = false; state.dny = {}; r = await call(vecer, { initData: good, note: "Bez předplatného." }); assert.equal(r.code, 200); assert.equal(r.body.reply, null); state.active = true;
   r = await call(me, { initData: good }); assert.equal(r.body.days[0].note, "Bez předplatného."); assert.equal(r.body.days[0].day, today);
+
+  // the day's line "ve spojení s rokem a měsícem": paid, written once per triple and shared
+  const spojeni = require("../api/spojeni");
+  state.active = false; r = await call(spojeni, { initData: good }); assert.equal(r.code, 402); state.active = true;
+  before = state.claudeCalls.length;
+  r = await call(spojeni, { initData: good }); assert.equal(r.code, 200, JSON.stringify(r));
+  assert.ok(r.body.text && r.body.year >= 1 && r.body.month >= 1 && r.body.day >= 1); noDash(r.body.text);
+  assert.ok(r.body.key.startsWith(today + "|") && r.body.key.endsWith(`|${r.body.year}|${r.body.month}|${r.body.day}`));
+  const sp = state.claudeCalls.at(-1); assert.equal(sp.model, "claude-sonnet-5-5"); assert.equal(sp.max_tokens, 220);
+  assert.ok(sp.messages[0].content.includes(`Ve spojení s Vaším rokem ${r.body.year} a měsícem ${r.body.month}`) && !sp.messages[0].content.includes("Lucie"), "shared text carries no personal data");
+  const spText = r.body.text;
+  r = await call(spojeni, { initData: good }); assert.equal(r.body.text, spText); assert.equal(state.claudeCalls.length, before + 1, "one line per day and triple");
+  console.log("spojeni ok: paid only, cached per day and triple, no personal data");
 
   const dopis = require("../api/dopis");
   const lw = dopis.letterWeek(new Date("2026-10-18T19:30:00+02:00"));   // Sunday evening

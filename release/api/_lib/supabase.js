@@ -128,9 +128,17 @@ async function getLetter(telegramId, weekKey) {
 }
 const saveLetter = (telegramId, weekKey, text) => upsert("dopisy", "telegram_id,week_key", { telegram_id: Number(telegramId), week_key: weekKey, text, created_at: new Date().toISOString() });
 
+/* ---------- the day's line "ve spojení s rokem a měsícem", shared per triple of energies ---------- */
+async function getSpojeni(key) {
+  const rows = await sb(`spojeni?key=eq.${q(key)}&select=text`);
+  return rows && rows[0] ? rows[0].text : null;
+}
+const saveSpojeni = (key, text) => upsert("spojeni", "key", { key, text, created_at: new Date().toISOString() });
+
 module.exports = {
   sb, q, upsert, getProfile, patchUser, getSubscription, isActive, isFree, hasActiveAccess,
   getUsage, bumpUsage, recentMessages, messagesSince, saveMessage, purgeOldMessages,
   getAnketa, saveAnketa, getPeople, savePerson, patchPerson,
-  getDays, getDay, getDaysBetween, touchDay, saveDay, getLetters, getLetter, saveLetter
+  getDays, getDay, getDaysBetween, touchDay, saveDay, getLetters, getLetter, saveLetter,
+  getSpojeni, saveSpojeni
 };

@@ -8,7 +8,8 @@ const MODELS = {
   spread: process.env.SPREAD_MODEL || "claude-opus-5-5",
   kolo: process.env.KOLO_MODEL || "claude-sonnet-5-5",
   vecer: process.env.VECER_MODEL || "claude-sonnet-5-5",
-  letter: process.env.LETTER_MODEL || "claude-opus-5-5"
+  letter: process.env.LETTER_MODEL || "claude-opus-5-5",
+  spojeni: process.env.SPOJENI_MODEL || "claude-sonnet-5-5"
 };
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));

@@ -17,6 +17,7 @@ Telegram id is never trusted from the body. The browser never talks to Supabase 
 | `/api/blizci` | `{action: "save", slot, name, relation, date}` / `{action: "remove", slot}` | `{people, slots}`; 3 places, each keeps its birth date 30 days |
 | `/api/vecer` | `{note}` | `{day, energy, note, reply}`; subscribers get one reply per day |
 | `/api/dopis` | | `{ready, letter?, letters}`; the Sunday letter of the week on offer (from Sunday 18:00 Prague), written once |
+| `/api/spojeni` | | `{key, year, month, day, text}`; two sentences on how today's energy sits in the person's year and month; subscribers; written once per Prague day and triple of energies and shared (no personal data in it) |
 | `/api/checkout` | `{kind?}` | `{url}` Stripe Checkout for the subscription (409 when active); `kind: "slot"` / `"slot_remove"` changes the monthly add-on for one more close person and returns `{slots, extra}` |
 | `/api/customer-portal` | | `{url}` Stripe billing portal of the verified user |
 | `/api/stripe-webhook` | Stripe event (raw body) | signature checked, subscription re-fetched from Stripe, access and `users.extra_slots` mirrored |
@@ -38,7 +39,7 @@ Optional:
   subscription as an item whose quantity is the number of extra slots. Without it the button is hidden.
   `SLOT_PRICE_TEXT` (`90 Kč měsíčně`): the price as shown in the app.
 - `QUESTION_LIMIT` (3), `SPREAD_LIMIT` (3), `SINGLE_LIMIT` (1), `FREE_PEOPLE_SLOTS` (3).
-- `GUIDE_MODEL`, `KOLO_MODEL`, `VECER_MODEL` (claude-sonnet-5-5), `SPREAD_MODEL`, `LETTER_MODEL` (claude-opus-5-5),
+- `GUIDE_MODEL`, `KOLO_MODEL`, `VECER_MODEL`, `SPOJENI_MODEL` (claude-sonnet-5-5), `SPREAD_MODEL`, `LETTER_MODEL` (claude-opus-5-5),
   `CLAUDE_TIMEOUT_MS` (40000), `CRON_BUDGET_MS` (50000).
 
 ## Database (Supabase SQL editor, in this order)
@@ -46,7 +47,7 @@ Optional:
 `sql/001_numerella.sql` (usage, messages, kolo), `002_profile.sql` (notify, comment, unique keys),
 `003_lockdown.sql` (row level security everywhere, anon locked out, atomic `bump_usage`, checks),
 `004_anketa.sql`, `005_blizci.sql` (close people, `users.extra_slots`), `006_dny.sql` (lived days,
-letters, evening/sunday bookkeeping). All are safe to re-run. The `users` and `subscriptions` tables
+letters, evening/sunday bookkeeping), `007_spojeni.sql` (the shared day line). All are safe to re-run. The `users` and `subscriptions` tables
 come from the site and keep their data.
 
 ## Cron
