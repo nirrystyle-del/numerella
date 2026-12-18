@@ -28,7 +28,7 @@
   "functions": {
     "api/*.js": {
       "maxDuration": 60,
-      "includeFiles": "api/_data/**"
+      "includeFiles": "api/{_data,_lib/gen}/**"
     }
   },
   "headers": [

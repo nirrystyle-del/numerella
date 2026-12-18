@@ -36,7 +36,7 @@ for f in glob.glob(os.path.join(R, "test", "*.js")):
     rewrite(f, [(r'require\("\.\./lib/', 'require("../api/_lib/'), (r'"\.\./data/', '"../api/_data/')])
 
 vercel = json.load(open(os.path.join(B, "vercel.json")))
-vercel["functions"] = {"api/*.js": {"maxDuration": 60, "includeFiles": "api/_data/**"}}
+vercel["functions"] = {"api/*.js": {"maxDuration": 60, "includeFiles": "api/{_data,_lib/gen}/**"}}
 vercel["headers"] = [
     {"source": "/(.*)\\.(jpg|png|svg)", "headers": [{"key": "Cache-Control", "value": "public, max-age=604800, immutable"}]},
     {"source": "/(css|js)/(.*)", "headers": [{"key": "Cache-Control", "value": "public, max-age=3600, must-revalidate"}]},

@@ -42,6 +42,18 @@ Optional:
 - `GUIDE_MODEL`, `KOLO_MODEL`, `VECER_MODEL`, `SPOJENI_MODEL` (claude-sonnet-5-5), `SPREAD_MODEL`, `LETTER_MODEL` (claude-opus-5-5),
   `CLAUDE_TIMEOUT_MS` (40000), `CRON_BUDGET_MS` (50000).
 
+## Nina's library (lib/library.js, lib/gen/)
+
+`lib/gen/` holds unchanged copies of the data and calculation modules of Nina's reading generators
+(matrix-pdf-generator, rodovy-kalkulator, vztahovy-kalkulator). `lib/library.js` reads a person's
+reading through them (karmic tail, life scenario, qualities, talents, purpose, money and relationship
+channels, ideal partner, sexuality program, life guide, health, the rod, children, programs) and, for
+one question, picks the shelves of the matching topic (money, relationships, rod, purpose, health,
+self), up to two programs by word overlap, and the pair shelves when a close person is named, within
+a character budget (guide 9000, letter 4000, spread 3500, evening 2500). Nothing of it reaches the
+browser; the system prompt tells Numerella to take one thought and one step from it, never the whole
+reading. Refresh the copies by copying the generators' `data/*.js` and `calculations/*.js` again.
+
 ## Database (Supabase SQL editor, in this order)
 
 `sql/001_numerella.sql` (usage, messages, kolo), `002_profile.sql` (notify, comment, unique keys),

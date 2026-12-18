@@ -1,0 +1,16 @@
+module.exports = {
+  breakupTrigger: require("./breakupTrigger"),
+  publicExpression: require("./publicExpression"),
+  relationshipProblems: require("./relationshipProblems"),
+  attraction: require("./attraction"),
+  missing: require("./missing"),
+  relationshipRules: require("./relationshipRules"),
+  negativeRelationshipFinance: require("./negativeRelationshipFinance"),
+  partnerForecast: require("./partnerForecast"),
+  karmicEnergies: require("./karmicEnergies"),
+  meetingReason: require("./meetingReason"),
+  comfortZone: require("./comfortZone"),
+  harmonicAdvice: require("./harmonicAdvice"),
+  adaptation: require("./adaptation"),
+  resource: require("./resource"),
+};

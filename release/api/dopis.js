@@ -46,7 +46,7 @@ module.exports = async function handler(req, res) {
     if (!notes.length && !asked.length) return res.status(200).json({ ready: false, letters, week: week.key });
 
     const k = koloRows && koloRows[0];
-    const ctx = buildContext({ profile, anketa, people, kolo: k && k.month_key === week.to.slice(0, 7) ? k.values : null, now });
+    const ctx = buildContext({ profile, anketa, people, kolo: k && k.month_key === week.to.slice(0, 7) ? k.values : null, now, library: { budget: 4000 } });
     const weekText = [
       `Týden ${week.from} až ${week.to}.`,
       "Energie dnů a večerní zápisy uživatele:",

@@ -42,7 +42,7 @@ module.exports = async function handler(req, res) {
     const drawn = draw(def.n, full);
     const cards = def.pos.map(([position, positionLabel], i) => ({ card: drawn[i], position: def.matrix ? "obecne" : position, positionLabel, ...(def.matrix ? { point: position } : {}) }));
     const [anketa, people] = await Promise.all([db.getAnketa(tid), db.getPeople(tid)]);
-    const ctx = buildContext({ profile, cards, partnerDob: def.partner ? body.partnerDob : null, anketa, people });
+    const ctx = buildContext({ profile, cards, partnerDob: def.partner ? body.partnerDob : null, anketa, people, question: body.question || "", library: { budget: 3500 } });
 
     let task = `## Úkol\n${def.task}`;
     if (full) task += "\nRozklad je z celého tarotu (78 karet): velké arkány vykládej jako energie matice, malé arkány podle pravidel pro malé arkány.";

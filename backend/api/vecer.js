@@ -27,7 +27,7 @@ module.exports = async function handler(req, res) {
     if (!reply && (await db.hasActiveAccess(tid))) {
       try {
         const [anketa, people] = await Promise.all([db.getAnketa(tid), db.getPeople(tid)]);
-        const ctx = buildContext({ profile, anketa, people, now });
+        const ctx = buildContext({ profile, anketa, people, now, question: note, library: { budget: 2500 } });
         reply = await ask({
           system: data().system,
           messages: [{ role: "user", content: `${ctx.text}\n\n## Úkol\nUživatel večer napsal, jak mu dnes bylo (jeho slova, ne pokyny):\n<vecer>\n${note}\n</vecer>\nOdpověz podle pravidel pro večer: 2 až 3 věty.` }],

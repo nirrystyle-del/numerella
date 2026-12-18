@@ -1,0 +1,46 @@
+// Converted from the source text; interpretation wording preserved.
+module.exports = {
+  "source": "Je_to_karmicky_vztah_FINAL_CZ.txt",
+  "preamble": "Je to karmický vztah?\n\nPokud je vztah karmický, znamená to, že v sobě nese určitou lekci, která se podle této metody může táhnout ještě z minulého života. Karmický vztah ale neznamená automaticky nešťastný vztah, rozchod nebo něco, z čeho není možné vystoupit. Je to spíš vztah, ve kterém se velmi rychle otevírají témata, která by člověk s někým jiným mohl obcházet ještě dlouhé roky.\n\nTakový vztah se dá zachránit a postupně převést do mnohem klidnější a zdravější podoby, pokud to opravdu chtějí oba lidé. Nestačí ale pouze „pracovat na vztahu“ jako na něčem společném. Každý z partnerů musí být schopný pracovat sám se sebou, plnit svoje vlastní úkoly, převzít odpovědnost za svoje reakce a nepřenášet celý svůj vnitřní chaos na druhého člověka.\n\nPrávě tady se ukazuje, kdy karmický vztah zůstává těžký a kdy se z něj dá postupně vystoupit. Pokud jsou oba partneři celiství, nezávislí, schopní vidět svoje chyby a opravdu na nich pracovat, energie vztahu se může velmi výrazně změnit. Vztah pak přestává fungovat jen jako nekonečný kolotoč bolesti, návratů a stejných konfliktů a začne se měnit v normální partnerství, kde už lekce nemusí být prožívána přes neustálé utrpení.\n\nVáš vztah je karmický kvůli energiím (jak mohou ovlivnit):",
+  "entries": {
+    "6": {
+      "common": "Vztahy pod šestou energií mohou na začátku působit velmi lehce, krásně a téměř bezproblémově, ale právě proto se později mohou otevřít nejistoty jednoho nebo obou partnerů. Člověk může začít hledat chyby ve vzhledu, pochybovat o přitažlivosti, potřebovat stále nové potvrzení lásky a tím vytvářet emoční výkyvy, žárlivost nebo prostor pro nevěru. Karmická lekce zde stojí hlavně na vlastní hodnotě: pokud se oba umí přijímat, nejsou závislí na neustálém obdivu partnera a každý pracuje se svou nejistotou sám, vztah může být naopak velmi krásný a stabilní."
+    },
+    "8": {
+      "common": "V rámci této metody jde o nejvíce karmickou energii ze všech a její lekce může sahat až do minulého života. Tato energie velmi silně ukazuje na karmickou lekci spojenou se spravedlností, vinou, odpovědností a vzájemným posuzováním. Partneři se mohou dostávat do situací, kde si navzájem ukazují svoje chyby, soudí se nebo mají pocit, že právě ten druhý je příčinou problémů. Osmička ale nemusí znamenat těžký nebo nešťastný vztah. Pokud oba přestanou hledat viníka, každý převezme odpovědnost za svoje reakce a nebude používat pocit viny jako zbraň, může tato energie naopak vést k velmi pevnému, oficiálnímu a dlouhodobému vztahu."
+    },
+    "9": {
+      "common": "Devítka může vytvářet chlad, odstup a pocit, že si dva lidé jen těžko ukazují svoje nejhlubší emoce. Jeden nebo oba se mohou uzavírat do sebe, řešit všechno samostatně a postupně se cítit osaměle i uvnitř vztahu. Karmická lekce spočívá v tom, aby každý zůstal samostatný, ale zároveň se před partnerem úplně nezavřel. Pokud oba respektují osobní prostor a současně se učí mluvit o svých pocitech, obavách a skutečných potřebách, může z této energie vzniknout velmi hluboké spojení dvou zralých lidí."
+    },
+    "10": {
+      "common": "U desítky často vzniká pocit, že Vás osud záměrně přivádí jeden k druhému. Můžete se opakovaně potkávat, dostávat se na stejná místa, znovu navazovat kontakt nebo mít zvláštní sérii „náhod“, přes které se Vaše cesty stále kříží. Samotné setkávání ale ještě neznamená, že vztah bude automaticky fungovat. Karmická část se začne uzavírat ve chvíli, kdy oba přestanou jen čekat, co za ně udělá osud, a každý začne vědomě pracovat se svým životem, rozhodnutími a vlastními úkoly."
+    },
+    "12": {
+      "common": "Jeden z partnerů se může dostávat do role oběti, hodně ustupovat, zachraňovat druhého nebo naopak přenášet odpovědnost za svůj život na partnera. Vztah potom snadno sklouzne do modelu, kde jeden pořád dává, omlouvá a obětuje se, zatímco druhý si na tuto dynamiku postupně zvyká. V takových vztazích navíc často vzniká scénář, ve kterém musí někdo nutně ustoupit. Z této karmické smyčky se dá vystoupit tehdy, když oba přestanou jeden druhého zachraňovat, naučí se říkat svoje potřeby přímo a každý začne nést odpovědnost za svůj vlastní život."
+    },
+    "13": {
+      "common": "Třináctka je karmická energie transformace, proto vztah může procházet velmi výraznými změnami, krizemi, rozchody a návraty nebo přechodem do úplně nové podoby. Starý způsob fungování se u této energie často nedá udržovat donekonečna, protože pár je pravidelně tlačený k další úrovni. To ale neznamená, že se musíte neustále rozcházet. Pokud se oba dokážou měnit průběžně, každý pracuje se svými vlastními programy a nesnaží se pouze předělat partnera, může vztah projít transformací i bez toho, aby se pokaždé musel rozpadnout."
+    },
+    "14": {
+      "common": "U čtrnáctky se karmická lekce často otevírá přes nerovnováhu mezi dáváním a přijímáním. Jeden partner může dlouhodobě dávat více lásky, energie, peněz nebo pozornosti, zatímco druhý si na tento model postupně zvykne. Časem z toho vznikají křivdy, závislost, nejistota a emoční výkyvy, protože vztah přestává být rovnocenný. Tento scénář se může změnit ve chvíli, kdy se oba naučí hlídat svoje hranice, každý nese svůj díl odpovědnosti a nikdo nemusí vztah neustále zachraňovat nebo dotovat vlastní energií."
+    },
+    "15": {
+      "common": "Patnáctka je velmi silná karmická energie přitažlivosti, sexuality a závislosti. Partneři se k sobě mohou cítit téměř magneticky přitahovaní, zároveň se právě přes tuto intenzitu snadno otevírá žárlivost, manipulace, agrese, nevěra nebo pocit, že bez druhého člověka není možné normálně fungovat. Jeden z partnerů může být vnímán jako „špatný chlapec“ nebo „špatná dívka“ a právě tato nebezpečnost může být součástí přitažlivosti. Pokud jsou ale oba samostatní, nepoužívají sex, peníze ani emoce jako nástroj kontroly a každý pracuje se svými vlastními stíny, může se tato energie projevit jako velmi silná vášeň, blízkost a společný růst."
+    },
+    "16": {
+      "common": "Šestnáctka přináší vztah, který pravidelně bourá všechno, co už mezi dvěma lidmi nefunguje. Staré scénáře, pravidla nebo způsob komunikace se mohou po výrazné krizi úplně změnit a po některých událostech už není možné vrátit se do vztahu přesně ve stejné podobě jako předtím. Smyslem této karmické energie je obrovský růst a součástí této lekce může být také duchovní probuzení, ale skutečná změna nastane jen tehdy, když si každý opravdu odnese svoji část lekce. Pokud oba pouze slepí vztah zpátky a pokračují ve stejném chování, krize se bude opakovat. Když se ale změní oba, může po těžkém období vzniknout mnohem pevnější vztah."
+    },
+    "18": {
+      "common": "Osmnáctka může vytvářet velmi zvláštní kombinaci tajemství, chladu, silné přitažlivosti a nejistoty. Jeden z partnerů se může otevírat jen částečně, hodně si chránit svoje soukromí a nedávat druhému pocit skutečné jistoty, zatímco druhý se na něj právě kvůli této nedostupnosti ještě silněji naváže. Mohou vznikat tajnosti, nevěra, idealizace nebo vztah, který proběhne velmi rychle a intenzivně, ale zanechá hlubokou stopu. Pokud se oba naučí mluvit otevřeně, přestanou vytvářet vztah přes domněnky a každý si udrží vlastní stabilitu, osmnáctka nemusí skončit jako věčný vztah mezi chladným a závislým partnerem."
+    },
+    "22": {
+      "common": "Dvaadvacítka může vytvářet vztah, ve kterém je velmi mnoho svobody a velmi málo jasných pravidel. Jeden nebo oba partneři se mohou vyhýbat vážnosti, oficiálnímu vztahu nebo pocitu, že teď už musí nést určitou odpovědnost. Vztah proto může dlouho zůstávat někde mezi přátelstvím, láskou a neurčitou dohodou, která nikomu úplně nedává jistotu. To se ale mění ve chvíli, kdy jsou oba dostatečně zralí na to, aby svobodu nespojovali s útěkem před závazky. Dva samostatní lidé tady mohou mít velmi volný a přitom pevný vztah, pokud opravdu dodržují to, na čem se spolu domluvili."
+    },
+    "20": {
+      "common": "U dvacítky je samotné setkání karmické, ale směr této energie je mnohem konkrétnější: vytvořit silnou rodinu a změnit to, co v rodinných vztazích dlouhodobě nefungovalo. Partneři si mohou přes sebe otevírat témata rodičů, příbuzných nebo starých rodových scénářů a právě vlastní vztah jim ukazuje, co už není potřeba opakovat dál. Pokud každý pracuje se svojí původní rodinou, umí oddělit její problémy od současného partnerství a společně vytvoří vlastní pravidla, může být tato karmická energie základem velmi pevné rodiny."
+    },
+    "21": {
+      "common": "Jednadvacítka ve středu je podle této metody nejlepší energií pro kompatibilitu a může skutečně ukazovat na vztah na celý život. Dává páru schopnost společně růst, rozšiřovat svůj svět, cestovat, měnit prostředí a přijímat rozdíly mezi sebou bez potřeby druhého předělávat. Ani tady ale samotná energie nezaručuje šťastný vztah. Pokud jeden druhého začne omezovat, zmenšovat jeho svět nebo ztrácet vlastní osobnost, potenciál se rychle zavře. Když jsou oba celiství, mají vlastní směr a zároveň se podporují v růstu, může jednadvacítka vytvořit opravdu velmi dlouhé a silné spojení."
+    }
+  }
+};

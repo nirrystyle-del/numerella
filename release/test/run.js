@@ -307,6 +307,25 @@ const noDash = s => assert.ok(!/[—–]/.test(s), "dash must be removed: " + s)
   state.active = false; state.dny = {}; r = await call(vecer, { initData: good, note: "Bez předplatného." }); assert.equal(r.code, 200); assert.equal(r.body.reply, null); state.active = true;
   r = await call(me, { initData: good }); assert.equal(r.body.days[0].note, "Bez předplatného."); assert.equal(r.body.days[0].day, today);
 
+  // Nina's library: shelves by topic, programs by overlap, the pair when a close person is named, always within budget
+  const L = require("../api/_lib/library");
+  const lucie = { birth_day: 14, birth_month: 9, birth_year: 1992, sex: "z" };
+  const shelves = L.personalShelves(lucie);
+  assert.ok(shelves.shelves.length > 30 && shelves.programs.length > 5, "shelves and programs found");
+  assert.equal(new Set(shelves.programs.map(p => p.key)).size, shelves.programs.length, "programs deduplicated");
+  let sel = L.select({ profile: lucie, question: "Proč mi nejdou peníze a pořád měním práci?", budget: 9000 });
+  assert.ok(sel.topics.includes("penize") && sel.shelves[0] === "penize" && sel.text.length <= 9000, "money question → money shelves within budget");
+  assert.ok(sel.text.includes("Programy v matici") && sel.text.includes("Karmický ocas"), "the index is always there");
+  sel = L.select({ profile: lucie, question: "Mám křivdu na mámu.", budget: 9000 });
+  assert.ok(sel.topics.includes("rod") && sel.shelves.includes("rod_krivda"), "rod question → rod shelves");
+  sel = L.select({ profile: lucie, question: "Máma a já: proč se hádáme?", person: { birth_day: 4, birth_month: 5, birth_year: 1965, sex: "z" }, budget: 9000 });
+  assert.ok(sel.shelves[0].startsWith("par_") && sel.text.includes("Proč jste se potkali"), "a named close person brings the pair shelves");
+  sel = L.select({ profile: lucie, question: "", budget: 3000 });
+  assert.ok(sel.text.length <= 3000 && sel.shelves.includes("scenar"), "no topic → default shelves, small budget respected");
+  r = await call(guide, { initData: good, question: "Proč mi nejdou peníze?" });
+  assert.ok(state.claudeCalls.at(-1).messages.at(-1).content.includes("Co Nina v rozboru této osoby vidí") && state.claudeCalls.at(-1).messages.at(-1).content.includes("Finanční karma"), "the guide carries the library");
+  console.log("library ok: shelves by topic, programs deduplicated, pair shelves, budgets, guide carries it");
+
   // the day's line "ve spojení s rokem a měsícem": paid, written once per triple and shared
   const spojeni = require("../api/spojeni");
   state.active = false; r = await call(spojeni, { initData: good }); assert.equal(r.code, 402); state.active = true;
