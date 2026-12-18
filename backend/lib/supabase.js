@@ -142,10 +142,33 @@ async function countOffers(telegramId, sinceIso) {
 }
 const saveOffer = (telegramId, row) => sb("nabidky", { method: "POST", body: JSON.stringify({ telegram_id: Number(telegramId), ...row, created_at: new Date().toISOString() }) });
 
+/* ---------- Anketa pro blízké (vzkazy) ---------- */
+const VZKAZ_COLS = "id,token,label,created_at,answered_at,answers,birth_day,birth_month,birth_year,hidden";
+async function getVzkazy(telegramId) {
+  const rows = await sb(`vzkazy?telegram_id=eq.${q(telegramId)}&select=${VZKAZ_COLS}&order=created_at.desc&limit=60`);
+  return rows || [];
+}
+async function getVzkazByToken(token) {
+  const rows = await sb(`vzkazy?token=eq.${q(token)}&select=telegram_id,${VZKAZ_COLS}`);
+  return rows && rows[0] ? rows[0] : null;
+}
+async function createVzkaz(telegramId, token, label) {
+  const rows = await sb("vzkazy", { method: "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify({ telegram_id: Number(telegramId), token, label }) });
+  return rows && rows[0] ? rows[0] : { token, label };
+}
+const patchVzkaz = (id, telegramId, patch) => sb(`vzkazy?id=eq.${q(id)}&telegram_id=eq.${q(telegramId)}`, { method: "PATCH", body: JSON.stringify(patch) });
+/** Answers arrive once: the row must still be unanswered. */
+async function answerVzkaz(token, patch) {
+  const rows = await sb(`vzkazy?token=eq.${q(token)}&answered_at=is.null`, { method: "PATCH", headers: { Prefer: "return=representation" }, body: JSON.stringify(patch) });
+  return Boolean(rows && rows.length);
+}
+const deleteVzkaz = (id, telegramId) => sb(`vzkazy?id=eq.${q(id)}&telegram_id=eq.${q(telegramId)}&answered_at=is.null`, { method: "DELETE" });
+
 module.exports = {
   sb, q, upsert, getProfile, patchUser, getSubscription, isActive, isFree, hasActiveAccess,
   getUsage, bumpUsage, recentMessages, messagesSince, saveMessage, purgeOldMessages,
   getAnketa, saveAnketa, getPeople, savePerson, patchPerson,
   getDays, getDay, getDaysBetween, touchDay, saveDay, getLetters, getLetter, saveLetter,
-  getSpojeni, saveSpojeni, countOffers, saveOffer
+  getSpojeni, saveSpojeni, countOffers, saveOffer,
+  getVzkazy, getVzkazByToken, createVzkaz, patchVzkaz, answerVzkaz, deleteVzkaz
 };

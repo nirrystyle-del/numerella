@@ -44,7 +44,9 @@ export const S = {
   vecerEditing: false,
   spoj: null,
   plan: store.get("plan", "m3"),   // chosen subscription length on the paywall
-  stay: null,       // the offer before cancelling: null | {loading} | {eligible, percent, periods} | {accepted, percent}       // {key, text}: today's line "ve spojení s rokem a měsícem", loaded once
+  stay: null,
+  vzkazHard: null,  // id of the message whose harder answers are open
+  vzkazLabel: "",       // the offer before cancelling: null | {loading} | {eligible, percent, periods} | {accepted, percent}       // {key, text}: today's line "ve spojení s rokem a měsícem", loaded once
   gen: 0          // bumped on every render; async actions use it to notice that their screen is gone
 };
 

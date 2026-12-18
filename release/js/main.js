@@ -60,6 +60,8 @@ function startDemo() {
     profile: q.has("new") ? null : store.get("demo-profile", DEMO_PROFILE),
     access: { active: !q.has("free"), managed: !q.has("free") },
     plans: ["m1", "m3", "m6", "m12"],
+    vzkazy: q.has("new") ? [] : store.get("demo-vzkazy", [{ id: 1, label: "moje máma", created_at: "2026-12-10T10:00:00Z", answered_at: "2026-12-12T18:30:00Z", hidden: false, url: null, date: "04.05.1965",
+      answers: { slova: "Laskavá, tvrdohlavá, věrná.", vyjimecnost: "Umíš utěšit člověka jednou větou a vůbec o tom nevíš. Lidé ti volají, když je jim zle, a ty to bereš jako samozřejmost.", casteji: "Psát. A říkat nahlas, co chceš, dřív než to v sobě dva týdny nosíš.", slabe: "Nikdy si neřekneš o pomoc. Radši to táhneš sama, dokud nepadneš.", vzpominka: "Jak jsi v šesti letech rozdala svoje bonbony celé třídě a pak brečela, že ti žádný nezbyl. A druhý den to udělala znovu.", prani: "Aby ses letos jednou rozhodla pro sebe dřív než pro ostatní." } }]),
     limits: { questionsLeft: LIMITS.questions, spreadsLeft: LIMITS.spreads, singleLeft: LIMITS.single },
     kolo: null,
     people: q.has("new") ? [] : store.get("demo-people", []),
@@ -68,7 +70,7 @@ function startDemo() {
     letters: [],
     letterWeek: new Date().getDay() === 0 && new Date().getHours() >= 18 ? "2026-W44" : null
   };
-  if (q.has("new")) { store.remove("demo-people"); store.remove("demo-days"); }
+  if (q.has("new")) { store.remove("demo-people"); store.remove("demo-days"); store.remove("demo-vzkazy"); }
 }
 
 async function boot() {

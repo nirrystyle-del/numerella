@@ -25,7 +25,7 @@ function sign(user, token = process.env.TELEGRAM_BOT_TOKEN, authDate = Math.floo
 const state = {
   usage: {}, messages: [], active: true, claudeCalls: [], claudeReply: "Milá Lucie, dnešní energie — testovací odpověď v rozmezí 5–7 dní.",
   users: { 42: { telegram_id: 42, display_name: "Lucie", birth_day: 14, birth_month: 9, birth_year: 1992, sex: "z" } },
-  subs: {}, kolo: {}, anketa: {}, blizci: {}, dny: {}, dopisy: {}, spojeni: {}, nabidky: [], stripeCalls: [], tgCalls: [], tgFail: {}, sbCalls: [],
+  subs: {}, kolo: {}, anketa: {}, blizci: {}, dny: {}, dopisy: {}, spojeni: {}, nabidky: [], vzkazy: [], vzkazId: 0, stripeCalls: [], tgCalls: [], tgFail: {}, sbCalls: [],
   stripeSubStatus: null, stripeSubTid: null, slotQty: 0
 };
 const eqv = (u, k) => { const v = u.searchParams.get(k); return v && v.startsWith("eq.") ? v.slice(3) : null; };
@@ -130,6 +130,17 @@ global.fetch = async (url, opt = {}) => {
     const wk = eqv(u, "week_key");
     if (method === "POST") { state.dopisy[body.telegram_id + "|" + body.week_key] = body; return ok(null, 201); }
     return ok(Object.values(state.dopisy).filter(r => String(r.telegram_id) === tid && (!wk || r.week_key === wk)).sort((a, b) => b.week_key.localeCompare(a.week_key)));
+  }
+  if (table === "vzkazy") {
+    const token = eqv(u, "token"); const id = eqv(u, "id");
+    if (method === "POST") { const row = { id: ++state.vzkazId, hidden: false, created_at: new Date().toISOString(), ...body }; state.vzkazy.push(row); return ok([row], 201); }
+    if (method === "PATCH") {
+      const unanswered = (u.searchParams.get("answered_at") || "") === "is.null";
+      const rows = state.vzkazy.filter(r => (!token || r.token === token) && (!id || String(r.id) === id) && (!tid || String(r.telegram_id) === tid) && (!unanswered || !r.answered_at));
+      rows.forEach(r => Object.assign(r, body)); return ok(rows);
+    }
+    if (method === "DELETE") { state.vzkazy = state.vzkazy.filter(r => !(String(r.id) === id && String(r.telegram_id) === tid && !r.answered_at)); return ok(null, 204); }
+    return ok(state.vzkazy.filter(r => (!token || r.token === token) && (!tid || String(r.telegram_id) === tid)).sort((a, b) => b.created_at.localeCompare(a.created_at)));
   }
   if (table === "nabidky") {
     if (method === "POST") { state.nabidky.push(body); return ok(null, 201); }
@@ -335,6 +346,30 @@ const noDash = s => assert.ok(!/[—–]/.test(s), "dash must be removed: " + s)
   r = await call(guide, { initData: good, question: "Proč mi nejdou peníze?" });
   assert.ok(state.claudeCalls.at(-1).messages.at(-1).content.includes("Co Nina v rozboru této osoby vidí") && state.claudeCalls.at(-1).messages.at(-1).content.includes("Finanční karma"), "the guide carries the library");
   console.log("library ok: shelves by topic, programs deduplicated, pair shelves, budgets, guide carries it");
+
+  // Anketa pro blízké: a link per close person, answers once through the public page, hidden ones stay out of Numerella's context
+  const vzkaz = require("../api/vzkaz"), vzkazPublic = require("../api/vzkaz-public");
+  state.vzkazy = [];
+  r = await call(vzkaz, { initData: good, action: "create", label: "" }); assert.equal(r.code, 400);
+  r = await call(vzkaz, { initData: good, action: "create", label: "moje máma" }); assert.equal(r.code, 200, JSON.stringify(r));
+  const link = r.body.created; assert.ok(link.url.startsWith("https://numerella.test/vzkaz.html?t=") && link.answers === null);
+  const tok = new URL(link.url).searchParams.get("t");
+  r = await call(vzkazPublic, { token: "short" }); assert.equal(r.code, 404);
+  r = await call(vzkazPublic, { token: tok, action: "info" }); assert.equal(r.code, 200, JSON.stringify(r));
+  assert.equal(r.body.name, "Lucie"); assert.equal(r.body.answered, false); assert.equal(r.body.questions.length, 8); assert.ok(r.body.questions[1].q.includes("Lucie") && r.body.questions[0].q.includes("na ni") && r.body.title === "Lucie: pár slov od Vás", JSON.stringify(r.body.questions));
+  r = await call(vzkazPublic, { token: tok, action: "send", answers: { slova: "jen jedna" } }); assert.equal(r.code, 400, "two answers at least");
+  r = await call(vzkazPublic, { token: tok, action: "send", answers: { slova: "laskavá, tvrdohlavá, věrná", vyjimecnost: "Umí utěšit.", slabe: "Nikdy si neřekne o pomoc.", bogus: "x" }, date: "4.5.1965" }); assert.equal(r.code, 200, JSON.stringify(r)); assert.ok(r.body.thanks.includes("Lucie"));
+  r = await call(vzkazPublic, { token: tok, action: "send", answers: { slova: "znovu", vyjimecnost: "znovu" } }); assert.equal(r.code, 409, "answers arrive once");
+  r = await call(vzkaz, { initData: good, action: "list" }); assert.equal(r.body.rows[0].answers.slova, "laskavá, tvrdohlavá, věrná"); assert.equal(r.body.rows[0].answers.bogus, undefined); assert.equal(r.body.rows[0].date, "04.05.1965"); assert.equal(r.body.rows[0].url, null);
+  r = await call(guide, { initData: good, question: "Jak si mám věřit?" }); assert.ok(state.claudeCalls.at(-1).messages.at(-1).content.includes("<od_blizkych>") && state.claudeCalls.at(-1).messages.at(-1).content.includes("moje máma"), "Numerella reads what close people wrote");
+  r = await call(vzkaz, { initData: good, action: "hide", id: link.id }); assert.equal(r.body.rows[0].hidden, true); assert.equal(r.body.rows[0].answers, null);
+  r = await call(guide, { initData: good, question: "Jak si mám věřit?" }); assert.ok(!state.claudeCalls.at(-1).messages.at(-1).content.includes("<od_blizkych>"), "hidden answers stay out");
+  r = await call(vzkaz, { initData: good, action: "delete", id: link.id }); assert.equal(r.code, 409, "answered links cannot be deleted, only hidden");
+  r = await call(vzkaz, { initData: good, action: "create", label: "táta" }); const open = r.body.created;
+  r = await call(vzkaz, { initData: good, action: "delete", id: open.id }); assert.equal(r.code, 200); assert.equal(r.body.rows.length, 1);
+  state.active = false; r = await call(vzkaz, { initData: good, action: "create", label: "x" }); assert.equal(r.code, 402); state.active = true;
+  r = await call(me, { initData: good }); assert.equal(r.body.vzkazy.length, 1);
+  console.log("vzkaz ok: link per close person, public info and one-time answers, hidden ones out of context, me carries them");
 
   // the day's line "ve spojení s rokem a měsícem": paid, written once per triple and shared
   const spojeni = require("../api/spojeni");

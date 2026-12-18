@@ -20,6 +20,8 @@ Telegram id is never trusted from the body. The browser never talks to Supabase 
 | `/api/spojeni` | | `{key, year, month, day, text}`; two sentences on how today's energy sits in the person's year and month; subscribers; written once per Prague day and triple of energies and shared (no personal data in it) |
 | `/api/checkout` | `{kind?, plan?}` | `{url}` Stripe Checkout for the subscription (409 when active); `plan` m1 / m3 / m6 / m12 picks the price (lib/plans.js), monthly when the plan has no price id; `kind: "slot"` / `"slot_remove"` changes the monthly add-on for one more close person and returns `{slots, extra}` |
 | `/api/customer-portal` | | `{url}` Stripe billing portal of the verified user |
+| `/api/vzkaz` | `{action: "create" \| "list" \| "hide" \| "show" \| "delete", label?, id?}` | Anketa pro blízké, the app side: a link per close person (subscribers, 10 open at once), the answers that came back, hide or delete |
+| `/api/vzkaz-public` | `{token, action: "info" \| "send", answers?, date?}` | the public page for the close person: no Telegram, token only; `info` → first name, label, questions with the person's word forms; `send` stores the answers once (2 at least, 600 chars each) and the optional birth date |
 | `/api/zustat` | `{action: "offer" \| "accept"}` | the offer before cancelling: `offer` → `{eligible, percent, periods, left}` (50 % on a monthly plan, 30 % on longer, at most `OFFER_LIMIT` per 365 days, never on a subscription that already has a discount or is set to cancel); `accept` creates a repeating Stripe coupon for `OFFER_MONTHS` periods, puts it on the subscription and records it in `nabidky` |
 | `/api/stripe-webhook` | Stripe event (raw body) | signature checked, subscription re-fetched from Stripe, access and `users.extra_slots` mirrored |
 | `/api/cron-morning?slot=morning\|evening\|sunday` | GET, `Authorization: Bearer CRON_SECRET` | Telegram messages: 8:00 energy of the day, 21:00 "Jak Vám dnes bylo?", Sunday 19:00 "dopis je připravený"; runs outside their Prague hour do nothing |
@@ -61,7 +63,7 @@ reading. Refresh the copies by copying the generators' `data/*.js` and `calculat
 `sql/001_numerella.sql` (usage, messages, kolo), `002_profile.sql` (notify, comment, unique keys),
 `003_lockdown.sql` (row level security everywhere, anon locked out, atomic `bump_usage`, checks),
 `004_anketa.sql`, `005_blizci.sql` (close people, `users.extra_slots`), `006_dny.sql` (lived days,
-letters, evening/sunday bookkeeping), `007_spojeni.sql` (the shared day line), `008_nabidky.sql` (offers before cancelling). All are safe to re-run. The `users` and `subscriptions` tables
+letters, evening/sunday bookkeeping), `007_spojeni.sql` (the shared day line), `008_nabidky.sql` (offers before cancelling), `009_vzkazy.sql` (Anketa pro blízké). All are safe to re-run. The `users` and `subscriptions` tables
 come from the site and keep their data.
 
 ## Cron

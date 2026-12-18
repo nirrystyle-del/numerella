@@ -5,6 +5,7 @@
 const { authed } = require("../lib/telegram");
 const db = require("../lib/supabase");
 const plans = require("../lib/plans");
+const V = require("../lib/vzkaz");
 const { formatDate, pragueParts, pragueDate } = require("../lib/dates");
 const { LIMITS, KIND, left } = require("../lib/limits");
 const { FREE_SLOTS, slotCount, peopleOut } = require("../lib/blizci");
@@ -45,11 +46,11 @@ module.exports = async function handler(req, res) {
     const { user, tid } = a;
     const now = new Date();
 
-    const [row, sub, qUsed, sUsed, oneUsed, koloRows, anketa, peopleRows, days, letters] = await Promise.all([
+    const [row, sub, qUsed, sUsed, oneUsed, koloRows, anketa, peopleRows, days, letters, vzkazy] = await Promise.all([
       db.getProfile(tid), db.getSubscription(tid),
       db.getUsage(tid, KIND.questions, now), db.getUsage(tid, KIND.spreads, now), db.getUsage(tid, KIND.single, now),
       db.sb(`kolo?telegram_id=eq.${db.q(tid)}&select=month_key,values,comment&order=month_key.desc&limit=1`),
-      db.getAnketa(tid), db.getPeople(tid), db.getDays(tid), db.getLetters(tid)
+      db.getAnketa(tid), db.getPeople(tid), db.getDays(tid), db.getLetters(tid), db.getVzkazy(tid).catch(() => [])
     ]);
     await ensureUser(user, row);
 
@@ -90,7 +91,8 @@ module.exports = async function handler(req, res) {
       days: dayList.map(x => ({ day: x.day, energy: x.energy, note: x.note || null, reply: x.reply || null })),
       letters: letters.map(l => ({ week_key: l.week_key, text: l.text, created_at: l.created_at })),
       letterWeek: week,
-      plans: plans.available()
+      plans: plans.available(),
+      vzkazy: V.rowsOut(vzkazy, (process.env.APP_URL || "").replace(/\/$/, ""))
     });
   } catch (e) {
     console.error("me error", e);

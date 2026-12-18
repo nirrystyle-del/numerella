@@ -6,7 +6,7 @@ import { api } from "./api.js";
 import { tarotText, minorText, isMinor, cardName, cardSrc, dayLines, today } from "./texts.js";
 import { accordion } from "./components.js";
 import { parseDate, formatDate } from "./numerology.js";
-import { haptic, showBack, openLink, alert, shareToStory, downloadFile } from "./telegram.js";
+import { haptic, showBack, openLink, alert, shareToStory, downloadFile, shareLink } from "./telegram.js";
 import { chatLog, saveChat } from "./views/dnes.js";
 import { koloValues } from "./views/kolo.js";
 import { QUESTIONS, answers as anketaAnswers, nextUnanswered } from "./views/anketa.js";
@@ -76,6 +76,36 @@ export const actions = {
   openVecer() { S.tab = "dnes"; openPart("vecer"); },
   openBlizci() { openPart("blizci"); },
   openKolo() { S.tab = "ja"; openPart("kolo"); },
+  openVzkazy() { openPart("vzkazy"); },
+  /* ----- Anketa pro blízké ----- */
+  async vzkazCreate(btn) {
+    const label = val("vzLabel").trim(); S.vzkazLabel = label;
+    if (!label) { $("vzMsg").textContent = "Napište, pro koho odkaz je."; return; }
+    busy(btn, true);
+    try {
+      let rows;
+      if (S.mode === "tg") rows = (await api("/api/vzkaz", { action: "create", label })).rows;
+      else { const id = Date.now(); rows = [{ id, label, created_at: new Date().toISOString(), answered_at: null, hidden: false, url: `${location.origin}${location.pathname.replace(/[^/]*$/, "")}vzkaz.html?demo=1&t=ukazka${id}`, answers: null, date: null }, ...(S.me.vzkazy || [])]; store.set("demo-vzkazy", rows); }
+      S.me.vzkazy = rows; S.vzkazLabel = ""; haptic("ok"); render(); toTop();
+    } catch (e) { busy(btn, false); $("vzMsg").textContent = e.message; }
+  },
+  async vzkazCopy(btn) {
+    try { await navigator.clipboard.writeText(btn.dataset.url); btn.textContent = "Zkopírováno"; haptic("ok"); } catch { showError(btn.dataset.url); }
+  },
+  vzkazShare(btn) {
+    const name = (profile() || {}).name || "";
+    const text = `Ahoj, pracuju na sobě s aplikací Numerella a chtěl(a) bych od tebe pár slov o sobě. Zabere to pět minut, odpovědi uvidím jen já${name ? ` (${name})` : ""}.`;
+    if (!shareLink(btn.dataset.url, text)) actions.vzkazCopy(btn);
+  },
+  async vzkazMod(action, id) {
+    if (S.mode === "tg") S.me.vzkazy = (await api("/api/vzkaz", { action, id })).rows;
+    else { S.me.vzkazy = action === "delete" ? (S.me.vzkazy || []).filter(v => v.id !== id) : (S.me.vzkazy || []).map(v => v.id === id ? { ...v, hidden: action === "hide" } : v); store.set("demo-vzkazy", S.me.vzkazy); }
+    render();
+  },
+  vzkazHide(btn) { actions.vzkazMod("hide", Number(btn.dataset.id)).catch(e => showError(e.message)); },
+  vzkazShow(btn) { actions.vzkazMod("show", Number(btn.dataset.id)).catch(e => showError(e.message)); },
+  vzkazDelete(btn) { actions.vzkazMod("delete", Number(btn.dataset.id)).catch(e => showError(e.message)); },
+  vzkazHard(btn) { S.vzkazHard = Number(btn.dataset.id); render(); },
   openCesta() { openPart("cesta"); },
   openDopis() { S.dopis = null; openPart("dopis"); actions.dopisCheck(); },
   vecerEdit() { S.vecerEditing = true; render(); setTimeout(() => $("veNote")?.focus(), 50); },

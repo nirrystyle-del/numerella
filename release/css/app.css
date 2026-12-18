@@ -698,3 +698,33 @@ body.kb .screen { padding-bottom: 16px; }
 .pay .plans { text-align: left; }
 .card.stay { margin-top: 14px; border-color: var(--gold-lo); }
 .card.stay .btn + .linkish, .card.stay .btn + .btn { margin-top: 10px; }
+
+/* ---------- 20. Anketa pro blízké ---------- */
+.vz-new { display: flex; flex-direction: column; gap: 10px; }
+.vz-new input { width: 100%; }
+.vz-link { display: flex; flex-direction: column; gap: 6px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.vz-link-b { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+.vz-link-b .linkish { padding: 6px 0; }
+.vz-card { margin-top: 12px; }
+.vz-card.hidden { opacity: .7; }
+.vz-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 6px; }
+.vz-head b { font-family: var(--display); font-weight: 400; font-size: 1.15rem; color: var(--cream); }
+.vz-a { margin-top: 12px; }
+.vz-a .lbl { margin-bottom: 4px; }
+.vz-a p { margin: 0; color: var(--text-85); line-height: 1.5; }
+.vz-hardbox { margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--line); }
+.vz-hide { opacity: .7; margin-top: 10px; }
+
+/* the public page for the close person */
+body.public { background: var(--bg); }
+.vz-wrap { max-width: 520px; margin: 0 auto; padding: 24px 18px 60px; text-align: center; }
+.vz-fig { width: min(46vw, 190px); height: auto; margin: 0 auto 8px; display: block; }
+.vz-form { text-align: left; margin-top: 26px; }
+.vz-q { margin-top: 22px; }
+.vz-q label { display: block; margin-bottom: 8px; font-size: 1.02rem; line-height: 1.45; color: var(--ink); }
+.vz-q label .lbl { display: block; margin-bottom: 4px; }
+.vz-q input, .vz-q textarea { width: 100%; }
+.vz-hard { margin-top: 30px; padding-top: 10px; border-top: 1px solid var(--line); }
+.vz-form .btn { margin-top: 28px; width: 100%; }
+.vz-foot { margin-top: 40px; font-size: .85rem; color: var(--text-55); }
+.vz-foot a { color: var(--champagne); }

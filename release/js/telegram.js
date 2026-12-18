@@ -43,6 +43,14 @@ export function alert(text, fallback) {
   fallback(text);
 }
 
+/** Open Telegram's "send to…" screen with a link and a text; falls back to the system share sheet or to copying. */
+export function shareLink(url, text) {
+  const tgUrl = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`;
+  if (tg && tg.openTelegramLink) { try { tg.openTelegramLink(tgUrl); return true; } catch { /* fall through */ } }
+  if (navigator.share) { navigator.share({ url, text }).catch(() => {}); return true; }
+  return false;
+}
+
 /** Share a picture to Telegram stories; false when this client cannot. */
 export function shareToStory(url, text, botLink) {
   if (!tg || !tg.shareToStory || !atLeast("7.8")) return false;

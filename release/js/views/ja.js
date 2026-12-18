@@ -5,6 +5,7 @@ import { esc } from "../util.js";
 import { QUESTIONS, answeredCount } from "./anketa.js";
 import { people, slots } from "./blizci.js";
 import { days, letters, todayEntry } from "./cesta.js";
+import { received, vzkazy } from "./vzkazy.js";
 import { viewKolo } from "./kolo.js";
 import { viewProfile } from "./matice.js";
 
@@ -31,6 +32,7 @@ export function viewJa(t) {
     ${card("openCesta", "Moje cesta", entry && entry.note ? "Dnešní zápis je uložený" : lived ? `${lived} ${lived === 1 ? "zápis" : lived < 5 ? "zápisy" : "zápisů"}` : "Večer: Jak Vám dnes bylo?", { locked: !paid })}
     ${card("openDopis", "Nedělní dopisy", mail ? `${mail} ${mail === 1 ? "dopis" : mail < 5 ? "dopisy" : "dopisů"}` : "První přijde v neděli večer", { locked: !paid })}
     ${card("openKolo", "Kolo rovnováhy", koloState, { locked: !paid })}
+    ${card("openVzkazy", "Anketa pro blízké", received().length ? `${received().length} ${received().length === 1 ? "vzkaz" : received().length < 5 ? "vzkazy" : "vzkazů"} o Vás` : vzkazy().length ? "Odkaz čeká na odpověď" : "Co o Vás vidí blízcí", { locked: !paid })}
     ${card("openProfile", "Profil a předplatné", paid ? "Předplatné je aktivní" : `${PRICE} měsíčně`)}
   </div>`;
 }

@@ -35,18 +35,19 @@ module.exports = async function handler(req, res) {
     const have = letters.find(l => l.week_key === week.key);
     if (have) return res.status(200).json({ ready: true, letter: have, letters });
 
-    const [days, questions, anketa, people, koloRows] = await Promise.all([
+    const [days, questions, anketa, people, koloRows, vzkazy] = await Promise.all([
       db.getDaysBetween(tid, week.from, week.to),
       db.messagesSince(tid, `${week.from}T00:00:00Z`),
       db.getAnketa(tid), db.getPeople(tid),
-      db.sb(`kolo?telegram_id=eq.${db.q(tid)}&select=month_key,values,comment&order=month_key.desc&limit=1`)
+      db.sb(`kolo?telegram_id=eq.${db.q(tid)}&select=month_key,values,comment&order=month_key.desc&limit=1`),
+      db.getVzkazy(tid).catch(() => [])
     ]);
     const notes = days.filter(d => d.note);
     const asked = questions.filter(m => m.role === "user" && m.created_at <= `${week.to}T23:59:59Z`).map(m => m.content);
     if (!notes.length && !asked.length) return res.status(200).json({ ready: false, letters, week: week.key });
 
     const k = koloRows && koloRows[0];
-    const ctx = buildContext({ profile, anketa, people, kolo: k && k.month_key === week.to.slice(0, 7) ? k.values : null, now, library: { budget: 4000 } });
+    const ctx = buildContext({ profile, anketa, people, vzkazy, kolo: k && k.month_key === week.to.slice(0, 7) ? k.values : null, now, library: { budget: 4000 } });
     const weekText = [
       `Týden ${week.from} až ${week.to}.`,
       "Energie dnů a večerní zápisy uživatele:",

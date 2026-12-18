@@ -11,6 +11,7 @@ import { viewObdobi } from "./views/obdobi.js";
 import { viewKarty } from "./views/karty.js";
 import { viewMatice } from "./views/matice.js";
 import { viewJa } from "./views/ja.js";
+import { viewVzkazy } from "./views/vzkazy.js";
 import { viewWelcome, viewReveal, viewPay } from "./views/start.js";
 import { viewAnketa } from "./views/anketa.js";
 import { viewBlizci } from "./views/blizci.js";
@@ -33,7 +34,7 @@ export function render() {
   if (S.pay) { screen.innerHTML = (S.mode === "tg" ? "" : backButton()) + viewPay(); return bind(); }
   if (S.anketa) { screen.innerHTML = viewAnketa(); return bind(); }
   // pages reachable from several tabs
-  const PAGES = { vecer: viewVecer, cesta: viewCesta, dopis: viewDopis, blizci: viewBlizci };
+  const PAGES = { vecer: viewVecer, cesta: viewCesta, dopis: viewDopis, blizci: viewBlizci, vzkazy: viewVzkazy };
   if (PAGES[S.sub]) { screen.innerHTML = PAGES[S.sub](t); return bind(); }
 
   if (!VIEWS[S.tab]) S.tab = "dnes";

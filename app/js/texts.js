@@ -49,3 +49,13 @@ export function today() {
   const now = new Date(), birth = parseDate(profile().date), f = forecast(birth, now);
   return { now, birth, mx: matrix(birth), yE: f.year, mE: f.month, dE: f.day, key: localDateKey(now) };
 }
+
+/** Word forms for the questionnaire for close people: the person's first name and their sex decide the placeholders. */
+const VZKAZ_FORMS = {
+  z: { na: "na ni", "3p": "jí", "7p": "ní", sam: "sama", mel: "měla", mohl: "mohla", byl: "byla", cela: "celá ona", pozadal: "Požádala" },
+  m: { na: "na něj", "3p": "mu", "7p": "ním", sam: "sám", mel: "měl", mohl: "mohl", byl: "byl", cela: "celý on", pozadal: "Požádal" }
+};
+export function vzkazFill(t, name, sex) {
+  const f = VZKAZ_FORMS[sex === "m" ? "m" : "z"];
+  return String(t || "").replace(/\{(\w+)\}/g, (m, k) => k === "jmeno" ? (name || "tento člověk") : (f[k] != null ? f[k] : m));
+}
