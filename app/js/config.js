@@ -28,8 +28,8 @@ export const DAY_PART_TITLES = { penize: "Peníze", laska: "Láska a vztahy", st
 
 /** Nina's day pictures: five per energy in each world. "cel" (bordeaux and gold) is the energy itself, whole;
     the suits colour it by situation: "pentakly" (malachite, money and body), "mece" (ice blue, caution and clear head),
-    later "hole" (fire, desire) and "pohary" (turquoise, feelings). Files art/<world>/<n>.jpg, <n>_2.jpg … <n>_5.jpg. */
-export const ART_WORLDS = ["cel", "pentakly", "mece"];
+    "hole" (fire, desire) and "pohary" (turquoise, feelings). Files art/<world>/<n>.jpg, <n>_2.jpg … <n>_5.jpg. */
+export const ART_WORLDS = ["cel", "pentakly", "mece", "hole", "pohary"];
 const artSet = world => Object.fromEntries(Array.from({ length: 22 }, (_, i) => {
   const n = i + 1;
   return [n, [`art/${world}/${n}.jpg`, ...[2, 3, 4, 5].map(k => `art/${world}/${n}_${k}.jpg`)]];
