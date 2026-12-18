@@ -3,6 +3,7 @@
 //   { action: "verify", email, code }   -> { session, email }   the token the app sends instead of initData
 //   { action: "delete", initData|session }  deletes the whole account and every row of the person (GDPR, App Store rule)
 // Codes live 15 minutes and allow 5 attempts; only their hash is stored.
+// REVIEW_EMAIL + REVIEW_CODE: a fixed sign-in for store reviewers (no mail, no rate limit on that address).
 const crypto = require("crypto");
 const db = require("../lib/supabase");
 const session = require("../lib/session");
@@ -23,10 +24,14 @@ const cleanEmail = v => String(v || "").trim().toLowerCase().slice(0, 254);
 const validEmail = e => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
 const newCode = () => String(crypto.randomInt(0, 1000000)).padStart(6, "0");
 
+/** App Store / Google Play reviewers sign in with REVIEW_EMAIL and the fixed REVIEW_CODE; no mail is sent for that address. */
+const isReviewer = email => Boolean(process.env.REVIEW_EMAIL && process.env.REVIEW_CODE && email === cleanEmail(process.env.REVIEW_EMAIL));
+
 async function start(res, body) {
-  if (!mail.enabled()) return res.status(503).json({ error: NOT_ENABLED });
   const email = cleanEmail(body.email);
   if (!validEmail(email)) return res.status(400).json({ error: BAD_EMAIL });
+  if (isReviewer(email)) return res.status(200).json({ ok: true, minutes: CODE_MINUTES });
+  if (!mail.enabled()) return res.status(503).json({ error: NOT_ENABLED });
   const now = new Date();
   const row = await db.getCode(email);
   const withinHour = row && now - new Date(row.first_sent_at) < 3600e3;
@@ -47,6 +52,10 @@ async function verify(res, body) {
   const email = cleanEmail(body.email);
   const code = String(body.code || "").replace(/\D/g, "");
   if (!validEmail(email) || code.length !== 6) return res.status(400).json({ error: WRONG });
+  if (isReviewer(email)) {
+    if (code !== String(process.env.REVIEW_CODE).replace(/\D/g, "")) return res.status(401).json({ error: WRONG });
+    return signIn(res, email);
+  }
   const row = await db.getCode(email);
   if (!row || row.code_hash === "used" || new Date(row.expires_at) <= new Date()) return res.status(410).json({ error: EXPIRED });
   if (row.attempts >= ATTEMPTS) return res.status(429).json({ error: LOCKED });
@@ -57,6 +66,11 @@ async function verify(res, body) {
   }
   // used up, the hourly counter stays
   await db.patchCode(email, { code_hash: "used", expires_at: new Date().toISOString() });
+  return signIn(res, email);
+}
+
+/** Finds or creates the account and the users row, answers with the session token. */
+async function signIn(res, email) {
   let acc = await db.getAccountByEmail(email);
   if (!acc) acc = await db.createAccount(email);
   if (!acc) throw new Error("account not created");
@@ -65,6 +79,10 @@ async function verify(res, body) {
     db.touchAccount(acc.id),
     db.sb("users?on_conflict=telegram_id", { method: "POST", headers: { Prefer: "resolution=ignore-duplicates" }, body: JSON.stringify({ telegram_id: uid, email }) })
   ]);
+  // the store reviewer sees every paid part: a subscription row of its own, no Stripe behind it
+  if (isReviewer(email) && !db.isActive(await db.getSubscription(uid))) {
+    await db.upsert("subscriptions", "telegram_id", { telegram_id: uid, status: "active", payment_provider: "review", expires_at: "2099-01-01T00:00:00Z", updated_at: new Date().toISOString() });
+  }
   return res.status(200).json({ session: session.sign(uid), email });
 }
 

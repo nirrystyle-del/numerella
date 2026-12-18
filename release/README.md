@@ -52,6 +52,7 @@ Optional:
 - `RESEND_API_KEY`, `MAIL_FROM` (`Numerella <numerella@maticeosudu.cz>`, a domain verified in Resend): the sign-in
   e-mails. Without the key `/api/ucet start` answers 503 and the app says sign-in by e-mail is not switched on yet.
   `SESSION_SECRET` (any long random string; until set, a key derived from the bot token is used), `SESSION_DAYS` (180).
+  `REVIEW_EMAIL`, `REVIEW_CODE` (six digits): a fixed sign-in for App Store / Google Play reviewers, no mail is sent for it.
 - `GUIDE_MODEL`, `KOLO_MODEL`, `VECER_MODEL`, `SPOJENI_MODEL` (claude-sonnet-5-5), `SPREAD_MODEL`, `LETTER_MODEL` (claude-opus-5-5),
   `CLAUDE_TIMEOUT_MS` (40000), `CRON_BUDGET_MS` (50000).
 

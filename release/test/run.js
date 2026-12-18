@@ -583,6 +583,12 @@ const noDash = s => assert.ok(!/[—–]/.test(s), "dash must be removed: " + s)
   r = await call(me, { session: token }); assert.equal(r.code, 401, "old token is dead once the account is gone");
   state.deleted = []; r = await call(ucet, { action: "delete", initData: good }); assert.equal(r.code, 200); assert.ok(state.deleted.includes("users:42"), "Telegram users can delete too");
   state.users[42] = { telegram_id: 42, display_name: "Lucie", birth_day: 14, birth_month: 9, birth_year: 1992, sex: "z" };
+  process.env.REVIEW_EMAIL = "review@numerella.test"; process.env.REVIEW_CODE = "424242"; const mailsBefore = state.mails.length;
+  r = await call(ucet, { action: "start", email: "review@numerella.test" }); assert.equal(r.code, 200); assert.equal(state.mails.length, mailsBefore, "no mail for the reviewer");
+  r = await call(ucet, { action: "verify", email: "review@numerella.test", code: "000000" }); assert.equal(r.code, 401);
+  state.active = false; r = await call(ucet, { action: "verify", email: "review@numerella.test", code: "424242" }); assert.equal(r.code, 200, JSON.stringify(r)); assert.ok(sess.verify(r.body.session) < 0); state.active = true;
+  assert.ok(Object.values(state.subs).some(x => x.payment_provider === "review" && x.status === "active"), "reviewer gets an access row");
+  delete process.env.REVIEW_EMAIL; delete process.env.REVIEW_CODE;
   delete process.env.RESEND_API_KEY;
   console.log("e-mail account ok: codes hashed and rate limited, session token, me/checkout with session, no bot messages, full delete");
 
