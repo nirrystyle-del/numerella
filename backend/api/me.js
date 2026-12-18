@@ -43,7 +43,7 @@ async function ensureUser(user, row) {
 module.exports = async function handler(req, res) {
   try {
     const a = await authed(req, res); if (!a) return;
-    const { user, tid } = a;
+    const { user, tid, via } = a;
     const now = new Date();
 
     const [row, sub, qUsed, sUsed, oneUsed, koloRows, anketa, peopleRows, days, letters, vzkazy] = await Promise.all([
@@ -74,7 +74,7 @@ module.exports = async function handler(req, res) {
 
     const k = koloRows && koloRows[0];
     return res.status(200).json({
-      user: { id: user.id, first_name: user.first_name || "" },
+      user: { id: user.id, first_name: user.first_name || "", email: user.email || null, via },
       profile,
       access: { active, expiresAt: (sub && sub.expires_at) || null, managed: !!(sub && sub.stripe_customer_id) },
       limits: {

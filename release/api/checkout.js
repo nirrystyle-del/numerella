@@ -33,7 +33,7 @@ async function slotChange(res, tid, kind) {
 module.exports = async function handler(req, res) {
   try {
     const a = await authed(req, res); if (!a) return;
-    const { tid, body } = a;
+    const { tid, body, user, via } = a;
     const kind = body.kind || "subscription";
     if (kind === "slot" || kind === "slot_remove") return slotChange(res, tid, kind);
 
@@ -50,8 +50,10 @@ module.exports = async function handler(req, res) {
     params.append("mode", "subscription");
     params.append("line_items[0][price]", priceId);
     params.append("line_items[0][quantity]", "1");
-    params.append("success_url", `${appUrl}/platba.html?stav=ok${bot}`);
-    params.append("cancel_url", `${appUrl}/platba.html?stav=zruseno${bot}`);
+    // outside Telegram the browser comes straight back into the signed-in app
+    params.append("success_url", via === "email" ? `${appUrl}/?platba=ok` : `${appUrl}/platba.html?stav=ok${bot}`);
+    params.append("cancel_url", via === "email" ? `${appUrl}/?platba=zruseno` : `${appUrl}/platba.html?stav=zruseno${bot}`);
+    if (via === "email" && user.email && !(sub && sub.stripe_customer_id)) params.append("customer_email", user.email);
     params.append("client_reference_id", tid);
     params.append("metadata[telegram_id]", tid);
     params.append("subscription_data[metadata][telegram_id]", tid);

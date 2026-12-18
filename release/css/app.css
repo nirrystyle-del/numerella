@@ -728,3 +728,15 @@ body.public { background: var(--bg); }
 .vz-form .btn { margin-top: 28px; width: 100%; }
 .vz-foot { margin-top: 40px; font-size: .85rem; color: var(--text-55); }
 .vz-foot a { color: var(--champagne); }
+
+/* ============ 21. Sign-in by e-mail (outside Telegram) and the account card ============ */
+.login .w-sub { max-width: 32ch; }
+.login .w-sub b { color: var(--cream); font-weight: 500; }
+.login-card { width: 100%; max-width: 360px; margin-top: 6px; text-align: left; }
+.login-card .btn { width: 100%; margin-top: 14px; }
+.login-card input#lcode { font-size: 1.6rem; letter-spacing: .4em; text-align: center; font-family: var(--display); }
+.login-alt { margin: 6px 0 0; font-size: .9rem; color: var(--text-55); }
+.login-alt a { color: var(--champagne); }
+.login-legal { margin: 18px auto 0; max-width: 34ch; font-size: .72rem; line-height: 1.5; color: var(--text-55); text-align: center; }
+.login-legal a { color: var(--text-80); text-decoration: underline; text-underline-offset: 3px; }
+.btn.ghost.danger { border-color: rgba(233, 177, 164, .45); color: #e9b1a4; }

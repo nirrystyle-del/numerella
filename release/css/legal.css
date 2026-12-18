@@ -1,0 +1,24 @@
+/* Legal pages (soukromi, podminky, privacy, terms): a quiet reading layout in the app's colours. */
+.legal { max-width: 640px; margin: 0 auto; padding: 36px 20px 80px; }
+.legal .legal-back { display: inline-block; margin-bottom: 26px; font-size: .74rem; letter-spacing: .2em; text-transform: uppercase; color: var(--text-55); text-decoration: none; }
+.legal h1 { font-size: 1.9rem; margin: 0 0 6px; color: var(--cream); }
+.legal .meta { margin: 0 0 32px; font-size: .85rem; color: var(--text-55); }
+.legal h2 { font-size: 1.15rem; margin: 34px 0 10px; color: var(--champagne); }
+.legal p, .legal li { font-size: .98rem; line-height: 1.65; color: var(--text-80); }
+.legal p { margin: 0 0 12px; }
+.legal ul { margin: 0 0 12px; padding-left: 20px; }
+.legal li { margin-bottom: 6px; }
+.legal a { color: var(--champagne); text-decoration: underline; text-underline-offset: 3px; }
+.legal .fill { color: #e9b1a4; border-bottom: 1px dashed rgba(233, 177, 164, .6); }
+.legal table { width: 100%; border-collapse: collapse; margin: 0 0 14px; font-size: .92rem; }
+.legal th, .legal td { padding: 8px 6px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); color: var(--text-80); line-height: 1.5; }
+.legal th { font-weight: 500; color: var(--gold); font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; }
+.legal .lang { float: right; font-size: .8rem; }
+@media (max-width: 560px) {
+  .legal table, .legal tbody, .legal tr, .legal td { display: block; width: 100%; }
+  .legal tr:first-child { display: none; }
+  .legal tr { padding: 10px 0 12px; border-bottom: 1px solid var(--line); }
+  .legal td { padding: 2px 0; border: 0; }
+  .legal td:first-child { color: var(--cream); }
+  .legal td[data-l]::before { content: attr(data-l) ": "; color: var(--gold); font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; }
+}

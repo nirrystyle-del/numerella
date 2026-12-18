@@ -1,5 +1,5 @@
 /** "O mně": 50 questions about the person, one per screen. Answers go to the server and into Numerella's context. */
-import { S, profile, store } from "../state.js";
+import { S, profile, store, live } from "../state.js";
 import { C } from "../texts.js";
 import { OCTA, backButton } from "../components.js";
 import { esc } from "../util.js";
@@ -14,7 +14,7 @@ const byId = Object.fromEntries(QUESTIONS.map(q => [q.id, q]));
 const gendered = text => String(text).replace(/\{([^|}]*)\|([^}]*)\}/g, (_, m, z) => (profile().sex === "m" ? m : z));
 export const choiceLabel = gendered;
 
-export const answers = () => (S.mode === "tg" ? (S.me.anketa || {}) : store.get("demo-anketa", {}));
+export const answers = () => (live() ? (S.me.anketa || {}) : store.get("demo-anketa", {}));
 export const answeredCount = () => QUESTIONS.filter(q => answers()[q.id]).length;
 
 /** Index of the first unanswered question, or 0 when everything is answered. */

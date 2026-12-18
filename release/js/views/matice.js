@@ -6,6 +6,7 @@ import { symbol, matrixChart, backButton, planPicker } from "../components.js";
 import { todayZones } from "./dnes.js";
 import { anketaTeaser } from "./anketa.js";
 import { people } from "./blizci.js";
+import { accountCard } from "./login.js";
 import { esc } from "../util.js";
 
 export function viewMatice(t) {
@@ -49,8 +50,9 @@ function stayCard() {
 }
 
 export function viewProfile() {
-  const demoReset = S.mode === "tg" ? "" : `<a class="linkish" href="?new=1">Ukázka od začátku ›</a>`;
-  return `<h2 class="sec-title">Předplatné</h2>${subscriptionCard()}<h2 class="sec-title">Profil</h2>${profileForm(profile(), false)}${demoReset}`;
+  const demoReset = S.mode === "demo" ? `<a class="linkish" href="?new=1">Ukázka od začátku ›</a>` : "";
+  const legal = `<p class="login-legal"><a href="podminky.html" target="_blank" rel="noopener">Podmínky</a> · <a href="soukromi.html" target="_blank" rel="noopener">Ochrana soukromí</a></p>`;
+  return `<h2 class="sec-title">Předplatné</h2>${subscriptionCard()}<h2 class="sec-title">Profil</h2>${profileForm(profile(), false)}${accountCard()}${demoReset}${legal}`;
 }
 
 /** Name, birth date and sex. first = onboarding variant. */

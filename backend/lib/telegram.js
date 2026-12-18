@@ -2,8 +2,11 @@
 // Docs: https://core.telegram.org/bots/webapps#validating-data-received-via-the-mini-app
 const crypto = require("crypto");
 const { readJson } = require("./body");
+const session = require("./session");
+const db = require("./supabase");
 
 const NOT_TELEGRAM = "Otevřete prosím aplikaci znovu přes Telegram.";
+const SESSION_OVER = "Přihlášení vypršelo. Přihlaste se prosím znovu.";
 
 function verifyInitData(initData, botToken, maxAgeSeconds = 24 * 3600, nowSec = Date.now() / 1000) {
   if (!initData || !botToken || typeof initData !== "string" || initData.length > 8192) return null;
@@ -34,13 +37,23 @@ function verifyInitData(initData, botToken, maxAgeSeconds = 24 * 3600, nowSec = 
   }
 }
 
-/** Reads the JSON body and verifies its initData. Returns { body, user, tid } or sends 401 and returns null. */
+/**
+ * Reads the JSON body and checks who is asking: Telegram initData, or a session token of an e-mail
+ * account (outside Telegram). Returns { body, user, tid, via } or sends 401 and returns null.
+ * E-mail accounts have a negative tid and user = { id, first_name: "", email }.
+ */
 async function authed(req, res) {
   if (req.method !== "POST") { res.status(405).json({ error: "Method not allowed" }); return null; }
   const body = await readJson(req);
+  if (body.session && !body.initData) {
+    const uid = session.verify(body.session);
+    const acc = uid && uid < 0 ? await db.getAccount(-uid) : null;
+    if (!acc) { res.status(401).json({ error: SESSION_OVER, relogin: true }); return null; }
+    return { body, user: { id: uid, first_name: "", email: acc.email }, tid: String(uid), via: "email" };
+  }
   const user = verifyInitData(body.initData, process.env.TELEGRAM_BOT_TOKEN);
   if (!user) { res.status(401).json({ error: NOT_TELEGRAM }); return null; }
-  return { body, user, tid: String(user.id) };
+  return { body, user, tid: String(user.id), via: "tg" };
 }
 
 /** Bot API call; returns { status, ok, body } without throwing on HTTP errors. */
@@ -59,4 +72,4 @@ async function botCall(method, payload) {
 
 const escapeHtml = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-module.exports = { verifyInitData, authed, botCall, escapeHtml, NOT_TELEGRAM };
+module.exports = { verifyInitData, authed, botCall, escapeHtml, NOT_TELEGRAM, SESSION_OVER };

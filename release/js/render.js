@@ -13,6 +13,7 @@ import { viewMatice } from "./views/matice.js";
 import { viewJa } from "./views/ja.js";
 import { viewVzkazy } from "./views/vzkazy.js";
 import { viewWelcome, viewReveal, viewPay } from "./views/start.js";
+import { viewLogin } from "./views/login.js";
 import { viewAnketa } from "./views/anketa.js";
 import { viewBlizci } from "./views/blizci.js";
 import { viewVecer, viewCesta, viewDopis } from "./views/cesta.js";
@@ -25,6 +26,8 @@ export function render() {
   S.gen++;
   document.querySelector(".hero-bg")?.remove();
 
+  // outside Telegram without a session: sign in by e-mail first
+  if (S.login) { tabs.hidden = true; screen.innerHTML = viewLogin(); return bind(); }
   // no profile, or a date the app cannot read: start with the welcome screen
   if (!profile() || !parseDate(profile().date)) { if (S.me) S.me.profile = null; tabs.hidden = true; screen.innerHTML = viewWelcome(); return bind(); }
   const t = today();

@@ -17,7 +17,9 @@ export const store = {
 const savedTab = store.get("tab", "dnes");
 
 /**
- * mode     "tg" inside Telegram, "demo" in a normal browser
+ * mode     "tg" inside Telegram, "web" signed in by e-mail outside Telegram, "demo" in a normal browser
+ * session  the e-mail session token (web mode), sent instead of initData
+ * login    the sign-in screen: null | { step: "email" | "code", email, msg }
  * me       server data: user, profile, access, limits, kolo
  * tab      dnes | obdobi | rozklad | matice | kolo
  * sub      open sub-page of the current tab (e.g. "penize", "profil")
@@ -28,6 +30,8 @@ const savedTab = store.get("tab", "dnes");
 export const S = {
   mode: "demo",
   initData: "",
+  session: store.get("session", ""),
+  login: null,
   me: null,
   tab: savedTab === "kolo" ? "ja" : savedTab,
   sub: null,
@@ -49,6 +53,9 @@ export const S = {
   vzkazLabel: "",       // the offer before cancelling: null | {loading} | {eligible, percent, periods} | {accepted, percent}       // {key, text}: today's line "ve spojení s rokem a měsícem", loaded once
   gen: 0          // bumped on every render; async actions use it to notice that their screen is gone
 };
+
+/** True when the data comes from the server (Telegram or e-mail sign-in); false in the demo. */
+export const live = () => S.mode !== "demo";
 
 export const profile = () => S.me && S.me.profile;
 export const isActive = () => Boolean(S.me && S.me.access && S.me.access.active);

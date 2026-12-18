@@ -26,7 +26,7 @@ const state = {
   usage: {}, messages: [], active: true, claudeCalls: [], claudeReply: "Milá Lucie, dnešní energie — testovací odpověď v rozmezí 5–7 dní.",
   users: { 42: { telegram_id: 42, display_name: "Lucie", birth_day: 14, birth_month: 9, birth_year: 1992, sex: "z" } },
   subs: {}, kolo: {}, anketa: {}, blizci: {}, dny: {}, dopisy: {}, spojeni: {}, nabidky: [], vzkazy: [], vzkazId: 0, stripeCalls: [], tgCalls: [], tgFail: {}, sbCalls: [],
-  stripeSubStatus: null, stripeSubTid: null, slotQty: 0
+  stripeSubStatus: null, stripeSubTid: null, slotQty: 0, ucty: [], uctyId: 0, kody: {}, mails: [], deleted: []
 };
 const eqv = (u, k) => { const v = u.searchParams.get(k); return v && v.startsWith("eq.") ? v.slice(3) : null; };
 const ok = (body, status = 200) => ({ ok: status < 400, status, json: async () => body, text: async () => JSON.stringify(body) });
@@ -45,6 +45,7 @@ global.fetch = async (url, opt = {}) => {
     if (p === "billing_portal/sessions") return ok({ url: "https://billing.stripe.test/" + params.customer });
     if (p === "coupons") { state.coupons = (state.coupons || 0) + 1; return ok({ id: "cp_" + state.coupons, percent_off: Number(params.percent_off), duration_in_months: Number(params.duration_in_months) }); }
     if (p.startsWith("subscriptions/")) {
+      if (method === "DELETE") { state.stripeSubStatus = "canceled"; return ok({ id: p.split("/")[1], status: "canceled" }); }
       if (method === "POST" && params["discounts[0][coupon]"]) { state.subDiscount = params["discounts[0][coupon]"]; return ok({ id: p.split("/")[1], discounts: [{ coupon: state.subDiscount }] }); }
       return ok({ id: p.split("/")[1], status: state.stripeSubStatus || "active", customer: "cus_77", current_period_end: 1893456000, metadata: { telegram_id: state.stripeSubTid || "77" },
         cancel_at_period_end: Boolean(state.subCancelAtEnd), discounts: state.subDiscount ? [{ coupon: state.subDiscount }] : [],
@@ -53,6 +54,10 @@ global.fetch = async (url, opt = {}) => {
     if (p === "subscription_items") { state.slotQty = Number(params.quantity); return ok({ id: "si_slot", quantity: state.slotQty }); }
     if (p.startsWith("subscription_items/")) { state.slotQty = method === "DELETE" ? 0 : Number(params.quantity); return ok({ id: "si_slot", quantity: state.slotQty }); }
     return ok({ error: { message: "nope" } }, 404);
+  }
+  if (url.startsWith("https://api.resend.com")) {
+    if (!opt.headers.Authorization.includes("re_test")) return ok({ message: "bad key" }, 401);
+    state.mails.push(JSON.parse(opt.body)); return ok({ id: "em_" + state.mails.length });
   }
   if (url.startsWith("https://api.telegram.org")) {
     const b = JSON.parse(opt.body); state.tgCalls.push({ at: Date.now(), method: url.split("/").pop(), body: b });
@@ -64,6 +69,28 @@ global.fetch = async (url, opt = {}) => {
   state.sbCalls.push({ table, method, url, body: opt.body });
   const tid = eqv(u, "telegram_id");
   const body = opt.body ? JSON.parse(opt.body) : null;
+  if (method === "DELETE" && tid && ["usage", "messages", "kolo", "anketa", "blizci", "dny", "dopisy", "nabidky", "subscriptions", "users"].includes(table)) {
+    state.deleted.push(table + ":" + tid);
+    if (table === "users") delete state.users[tid];
+    if (table === "subscriptions") delete state.subs[tid];
+    if (table === "messages") state.messages = state.messages.filter(m => String(m.telegram_id) !== tid);
+    return ok(null, 204);
+  }
+  if (method === "DELETE" && tid && table === "vzkazy" && !eqv(u, "id")) { state.deleted.push("vzkazy:" + tid); state.vzkazy = state.vzkazy.filter(r => String(r.telegram_id) !== tid); return ok(null, 204); }
+  if (table === "ucty") {
+    const id = eqv(u, "id"), email = eqv(u, "email");
+    if (method === "POST") { const row = { id: ++state.uctyId, email: body.email, created_at: new Date().toISOString() }; state.ucty.push(row); return ok([row], 201); }
+    if (method === "PATCH") { state.ucty.filter(r => String(r.id) === id).forEach(r => Object.assign(r, body)); return ok(null, 204); }
+    if (method === "DELETE") { state.ucty = state.ucty.filter(r => String(r.id) !== id); return ok(null, 204); }
+    return ok(state.ucty.filter(r => (!id || String(r.id) === id) && (!email || r.email === email)));
+  }
+  if (table === "kody") {
+    const email = eqv(u, "email");
+    if (method === "POST") { state.kody[body.email] = { ...(state.kody[body.email] || {}), ...body }; return ok(null, 201); }
+    if (method === "PATCH") { if (state.kody[email]) Object.assign(state.kody[email], body); return ok(null, 204); }
+    if (method === "DELETE") { delete state.kody[email]; return ok(null, 204); }
+    return ok(state.kody[email] ? [state.kody[email]] : []);
+  }
   if (table === "bump_usage") { const k = body.p_telegram_id + "|" + body.p_kind + body.p_period_key; state.usage[k] = (state.usage[k] || 0) + 1; return ok(state.usage[k]); }
   if (table === "subscriptions") {
     if (method === "PATCH") { if (!state.subs[tid]) return ok([]); state.subs[tid] = { ...state.subs[tid], ...body }; return ok([state.subs[tid]]); }
@@ -80,7 +107,8 @@ global.fetch = async (url, opt = {}) => {
     if (method === "PATCH") { if (state.users[tid]) Object.assign(state.users[tid], body); return ok(null, 204); }
     if (tid) return ok(state.users[tid] ? [state.users[tid]] : []);
     const limit = +u.searchParams.get("limit"), offset = +u.searchParams.get("offset");
-    const rows = Object.values(state.users).filter(x => x.birth_day && x.birth_month && x.notify !== false).sort((a, b) => a.telegram_id - b.telegram_id);
+    const gt = (u.searchParams.get("telegram_id") || "").startsWith("gt.") ? Number(u.searchParams.get("telegram_id").slice(3)) : -Infinity;
+    const rows = Object.values(state.users).filter(x => x.birth_day && x.birth_month && x.notify !== false && Number(x.telegram_id) > gt).sort((a, b) => a.telegram_id - b.telegram_id);
     return ok(rows.slice(offset, offset + limit));
   }
   if (table === "kolo") {
@@ -235,7 +263,7 @@ const noDash = s => assert.ok(!/[—–]/.test(s), "dash must be removed: " + s)
   const me = require("../api/me");
   r = await call(me, { initData: "bad" }); assert.equal(r.code, 401);
   r = await call(me, { initData: good }); assert.equal(r.code, 200, JSON.stringify(r));
-  assert.deepEqual(r.body.user, { id: 42, first_name: "Lucie" });
+  assert.deepEqual(r.body.user, { id: 42, first_name: "Lucie", email: null, via: "tg" });
   assert.deepEqual(r.body.profile, { name: "Lucie", date: "14.09.1992", sex: "z", notify: true, birthdateChangedAt: null });
   assert.equal(r.body.access.active, true); assert.equal(r.body.access.managed, false);
   assert.deepEqual(r.body.limits, { questions: 3, spreads: 3, single: 1, questionsLeft: 3, spreadsLeft: 3, singleLeft: 1 });
@@ -520,6 +548,43 @@ const noDash = s => assert.ok(!/[—–]/.test(s), "dash must be removed: " + s)
   process.env.CRON_BUDGET_MS = "600000";
   r = await callReq(cron, cronReq("morning")); assert.equal(r.body.sent, 1040 - firstRun, "second run finishes the rest"); assert.equal(r.body.done, true);
   console.log("cron ok: 401 without secret, morning/evening/sunday, blocked users switched off, no duplicates, throttled, partial runs resume");
+
+  // ---------- e-mail account: codes, session, me, delete ----------
+  const ucet = require("../api/ucet");
+  const sess = require("../lib/session");
+  r = await call(ucet, { action: "start", email: "lucie@example.cz" }); assert.equal(r.code, 503, "no mail provider yet");
+  process.env.RESEND_API_KEY = "re_test";
+  r = await call(ucet, { action: "start", email: "not an email" }); assert.equal(r.code, 400);
+  r = await call(ucet, { action: "start", email: " Lucie@Example.cz " }); assert.equal(r.code, 200, JSON.stringify(r));
+  assert.equal(state.mails.length, 1); assert.equal(state.mails[0].to[0], "lucie@example.cz"); noDash(state.mails[0].text);
+  const code = /kód do Numerelly: (\d{6})/.exec(state.mails[0].subject)[1];
+  assert.ok(!state.kody["lucie@example.cz"].code_hash.includes(code), "only the hash is stored");
+  r = await call(ucet, { action: "verify", email: "lucie@example.cz", code: code === "000000" ? "000001" : "000000" }); assert.equal(r.code, 401);
+  r = await call(ucet, { action: "verify", email: "lucie@example.cz", code }); assert.equal(r.code, 200, JSON.stringify(r));
+  const token = r.body.session; assert.equal(r.body.email, "lucie@example.cz");
+  assert.ok(sess.verify(token) < 0, "e-mail accounts live under a negative id"); assert.equal(sess.verify(token + "x"), null); assert.equal(sess.verify(token.replace(/^-?\d+/, "5")), null, "a forged id fails");
+  assert.ok(state.users[-1] && state.users[-1].email === "lucie@example.cz", "users row created under -id");
+  r = await call(ucet, { action: "verify", email: "lucie@example.cz", code }); assert.equal(r.code, 410, "a code works once");
+  for (let i = 0; i < 4; i++) { r = await call(ucet, { action: "start", email: "lucie@example.cz" }); assert.equal(r.code, 200); }
+  r = await call(ucet, { action: "start", email: "lucie@example.cz" }); assert.equal(r.code, 429, "five codes an hour");
+  for (let i = 0; i < 5; i++) { r = await call(ucet, { action: "verify", email: "lucie@example.cz", code: "123456" }); assert.ok([401, 429].includes(r.code)); }
+  r = await call(ucet, { action: "verify", email: "lucie@example.cz", code: "123456" }); assert.equal(r.code, 429, "locked after five tries");
+  r = await call(me, { session: token }); assert.equal(r.code, 200, JSON.stringify(r)); assert.equal(r.body.user.via, "email"); assert.equal(r.body.user.email, "lucie@example.cz"); assert.ok(r.body.user.id < 0);
+  r = await call(me, { session: "garbage" }); assert.equal(r.code, 401); assert.equal(r.body.relogin, true);
+  state.active = false; r = await call(checkout, { session: token, plan: "m1" }); assert.equal(r.code, 200, JSON.stringify(r)); state.active = true;
+  const ck = state.stripeCalls[state.stripeCalls.length - 1].params; assert.equal(ck.customer_email, "lucie@example.cz"); assert.equal(ck.success_url, "https://numerella.test/?platba=ok");
+  state.tgCalls = []; Object.assign(state.users[-1], { birth_day: 1, birth_month: 1, notify: true, morning_sent_on: null });
+  r = await callReq(cron, cronReq("morning")); assert.ok(!state.tgCalls.some(c => c.body.chat_id < 0), "no bot messages to e-mail accounts");
+  state.deleted = []; state.subs["-1"] = { telegram_id: -1, status: "active", expires_at: "2099-01-01T00:00:00Z", stripe_subscription_id: "sub_e1" }; state.stripeSubStatus = null;
+  r = await call(ucet, { action: "delete", session: token }); assert.equal(r.code, 200, JSON.stringify(r));
+  assert.equal(state.stripeSubStatus, "canceled", "open subscription cancelled on delete");
+  assert.ok(state.deleted.includes("users:-1") && state.deleted.includes("messages:-1") && state.deleted.includes("vzkazy:-1") && state.deleted.includes("subscriptions:-1"), state.deleted.join());
+  assert.equal(state.ucty.length, 0, "account row gone");
+  r = await call(me, { session: token }); assert.equal(r.code, 401, "old token is dead once the account is gone");
+  state.deleted = []; r = await call(ucet, { action: "delete", initData: good }); assert.equal(r.code, 200); assert.ok(state.deleted.includes("users:42"), "Telegram users can delete too");
+  state.users[42] = { telegram_id: 42, display_name: "Lucie", birth_day: 14, birth_month: 9, birth_year: 1992, sex: "z" };
+  delete process.env.RESEND_API_KEY;
+  console.log("e-mail account ok: codes hashed and rate limited, session token, me/checkout with session, no bot messages, full delete");
 
   console.log("ALL TESTS PASSED");
 })().catch(e => { console.error("FAILED", e); process.exit(1); });

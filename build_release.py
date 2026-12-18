@@ -9,7 +9,7 @@ subprocess.run(["python3", os.path.join(ROOT, "build_content.py")], check=True)
 subprocess.run(["python3", os.path.join(ROOT, "build_backend.py")], check=True)
 shutil.rmtree(R, ignore_errors=True); os.makedirs(R)
 A = os.path.join(ROOT, "app")
-for f in ["index.html", "platba.html", "vzkaz.html", "content.js"]:
+for f in ["index.html", "platba.html", "vzkaz.html", "soukromi.html", "podminky.html", "privacy.html", "terms.html", "content.js"]:
     shutil.copy(os.path.join(A, f), R)
 for d in ["css", "js", "symbols", "cards", "share", "art", "numerella"]:
     src = os.path.join(A, d)

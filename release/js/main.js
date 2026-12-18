@@ -4,7 +4,7 @@
  * with Telegram initData, so the browser never writes to the database.
  */
 import { S, store, profile } from "./state.js";
-import { DEMO_PROFILE, LIMITS, BOT_LINK, LIVE_HOST } from "./config.js";
+import { DEMO_PROFILE, LIMITS, LIVE_HOST } from "./config.js";
 import { $, esc, localDateKey } from "./util.js";
 import { setup, inTelegram, tg, viewportHeights } from "./telegram.js";
 import { loadMe } from "./api.js";
@@ -44,10 +44,11 @@ function showFatal(message) {
   $("screen").innerHTML = `<div class="loading">${OCTA}<p class="err" style="text-align:center;max-width:28ch">${esc(message)}</p><button class="btn" onclick="location.reload()">Zkusit znovu</button></div>`;
 }
 
-/** Opened in a normal browser on the live address: send the person to Telegram instead of showing the demo. */
-function showOpenInTelegram() {
-  const link = BOT_LINK ? `<a class="btn solid" href="${BOT_LINK}">Otevřít v Telegramu</a>` : "";
-  $("screen").innerHTML = `<div class="welcome">${OCTA}<h1 class="w-title">Numerella</h1><p class="w-sub">Numerella žije v Telegramu. Otevřete ji tam a bude znát Vaši matici.</p>${link}</div>`;
+/** Opened in a normal browser on the live address without a session: the sign-in screen (e-mail code). */
+function showLogin() {
+  S.login = { step: "email", email: "" };
+  S.me = null;
+  render();
 }
 
 /** Demo outside Telegram. ?new=1 starts with the welcome screen, ?free=1 shows the app without a subscription. */
@@ -75,19 +76,28 @@ function startDemo() {
 
 async function boot() {
   listen();
+  const q = new URLSearchParams(location.search);
+  const onLive = LIVE_HOST && location.hostname.endsWith(LIVE_HOST) && !q.has("demo");
   if (inTelegram()) {
     S.mode = "tg";
     S.initData = tg.initData;
     setup({ onBack: () => actions.back(), onViewport: checkKeyboard });
     try { await loadMe(); } catch (e) { showFatal(e.message); return; }
-  } else if (LIVE_HOST && location.hostname.endsWith(LIVE_HOST) && !new URLSearchParams(location.search).has("demo")) {
-    showOpenInTelegram();
+  } else if (S.session && (onLive || q.has("login"))) {
+    // signed in by e-mail (App Store, Google Play, web); ?login=1 shows this path in the demo with a fake session
+    S.mode = onLive ? "web" : "demo";
+    if (onLive) { try { await loadMe(); } catch (e) { if (e.status !== 401) showFatal(e.message); return; } }
+    else { startDemo(); S.me.user = { id: -1, first_name: "", email: "lucie@example.cz", via: "email" }; }
+  } else if (onLive || q.has("login")) {
+    showLogin();
     return;
   } else {
     startDemo();
   }
   render();
   cleanOldChats();
+  // back from Stripe Checkout outside Telegram
+  if (q.get("platba") === "ok") $("screen").insertAdjacentHTML("afterbegin", `<p class="note" style="text-align:center;font-style:normal;color:var(--champagne)">Děkuji, platba proběhla. Numerella už na Vás čeká s celým dnem.</p>`);
   // opened from a Telegram message: ?open=vecer | dopis (also as the start parameter of a direct link)
   const open = new URLSearchParams(location.search).get("open") || (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || "";
   if (open === "vecer" && profile()) actions.openVecer();

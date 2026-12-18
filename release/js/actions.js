@@ -1,8 +1,8 @@
 /** What the buttons do (data-act="name" calls actions.name(button)). */
-import { S, store, limits, limitTotal, profile, isActive } from "./state.js";
-import { SPREADS, DEEP_READING_URL, BOT_LINK, DEMO } from "./config.js";
+import { S, store, limits, limitTotal, profile, isActive, live } from "./state.js";
+import { SPREADS, DEEP_READING_URL, BOT_LINK, DEMO, LIVE_HOST } from "./config.js";
 import { $, esc, paras, busy } from "./util.js";
-import { api } from "./api.js";
+import { api, apiOpen } from "./api.js";
 import { tarotText, minorText, isMinor, cardName, cardSrc, dayLines, today } from "./texts.js";
 import { accordion } from "./components.js";
 import { parseDate, formatDate } from "./numerology.js";
@@ -15,6 +15,8 @@ import { spreadsLeftText } from "./views/karty.js";
 import { render } from "./render.js";
 
 const val = id => ($(id) || {}).value || "";
+/** On the live address the sign-in talks to the server; in the demo any six digits open the app. */
+const realLogin = () => Boolean(LIVE_HOST) && location.hostname.endsWith(LIVE_HOST) && !new URLSearchParams(location.search).has("demo");
 /** True when the screen was re-rendered since `gen` was taken: the old elements are gone. */
 const stale = gen => gen !== S.gen;
 const toTop = () => { window.scrollTo({ top: 0 }); const h = document.querySelector("#screen h1"); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } };
@@ -47,7 +49,7 @@ export async function loadSpojeni(t) {
   if (cached && cached.key === t.key) { el.textContent = cached.text; el.classList.remove("wait"); return; }
   const gen = S.gen;
   try {
-    const r = S.mode === "tg" ? await api("/api/spojeni") : await new Promise(res => setTimeout(() => res({ text: DEMO.spojeni }), 500));
+    const r = live() ? await api("/api/spojeni") : await new Promise(res => setTimeout(() => res({ text: DEMO.spojeni }), 500));
     S.spoj = { key: t.key, text: r.text };
     if (stale(gen)) return;
     const now = $("spoj"); if (now) { now.textContent = r.text; now.classList.remove("wait"); }
@@ -84,7 +86,7 @@ export const actions = {
     busy(btn, true);
     try {
       let rows;
-      if (S.mode === "tg") rows = (await api("/api/vzkaz", { action: "create", label })).rows;
+      if (live()) rows = (await api("/api/vzkaz", { action: "create", label })).rows;
       else { const id = Date.now(); rows = [{ id, label, created_at: new Date().toISOString(), answered_at: null, hidden: false, url: `${location.origin}${location.pathname.replace(/[^/]*$/, "")}vzkaz.html?demo=1&t=ukazka${id}`, answers: null, date: null }, ...(S.me.vzkazy || [])]; store.set("demo-vzkazy", rows); }
       S.me.vzkazy = rows; S.vzkazLabel = ""; haptic("ok"); render(); toTop();
     } catch (e) { busy(btn, false); $("vzMsg").textContent = e.message; }
@@ -98,7 +100,7 @@ export const actions = {
     if (!shareLink(btn.dataset.url, text)) actions.vzkazCopy(btn);
   },
   async vzkazMod(action, id) {
-    if (S.mode === "tg") S.me.vzkazy = (await api("/api/vzkaz", { action, id })).rows;
+    if (live()) S.me.vzkazy = (await api("/api/vzkaz", { action, id })).rows;
     else { S.me.vzkazy = action === "delete" ? (S.me.vzkazy || []).filter(v => v.id !== id) : (S.me.vzkazy || []).map(v => v.id === id ? { ...v, hidden: action === "hide" } : v); store.set("demo-vzkazy", S.me.vzkazy); }
     render();
   },
@@ -114,11 +116,11 @@ export const actions = {
     if (!note) { box.focus(); return; }
     busy(btn, true, "Ukládám…");
     try {
-      const r = S.mode === "tg" ? await api("/api/vecer", { note })
+      const r = live() ? await api("/api/vecer", { note })
         : { day: t.key, energy: t.dE, note, reply: DEMO.vecer };
       const list = (S.me.days || []).filter(d => d.day !== r.day);
       S.me.days = [{ day: r.day, energy: r.energy, note: r.note, reply: r.reply }, ...list];
-      if (S.mode !== "tg") store.set("demo-days", S.me.days.slice(0, 60));
+      if (!live()) store.set("demo-days", S.me.days.slice(0, 60));
       S.vecerEditing = false;
       haptic("ok");
       if (stale(gen)) return;
@@ -130,7 +132,7 @@ export const actions = {
     }
   },
   async dopisCheck() {
-    if (S.mode !== "tg") {
+    if (!live()) {
       const key = S.me.letterWeek || "2026-W44";
       if (!(S.me.letters || []).some(l => l.week_key === key)) S.me.letters = [{ week_key: key, text: DEMO.dopis, created_at: new Date().toISOString() }, ...(S.me.letters || [])];
       S.dopis = S.me.letters[0]; render(); return;
@@ -164,7 +166,7 @@ export const actions = {
     if (!parsed) { msg.textContent = "Zadejte datum ve tvaru DD.MM.RRRR, například 03.05.1965."; return; }
     busy(btn, true);
     try {
-      if (S.mode === "tg") { const r = await api("/api/blizci", { action: "save", slot, name, relation, date: formatDate(parsed) }); S.me.people = r.people; S.me.slots = { ...S.me.slots, total: r.slots }; }
+      if (live()) { const r = await api("/api/blizci", { action: "save", slot, name, relation, date: formatDate(parsed) }); S.me.people = r.people; S.me.slots = { ...S.me.slots, total: r.slots }; }
       else {
         const list = (S.me.people || []).filter(p => p.slot !== slot);
         S.me.people = [...list, { slot, name, relation, date: formatDate(parsed), lockedUntil: new Date(Date.now() + 30 * 86400000).toISOString() }].sort((a, b) => a.slot - b.slot);
@@ -177,7 +179,7 @@ export const actions = {
     const slot = Number(btn.dataset.slot);
     busy(btn, true);
     try {
-      if (S.mode === "tg") { const r = await api("/api/blizci", { action: "remove", slot }); S.me.people = r.people; }
+      if (live()) { const r = await api("/api/blizci", { action: "remove", slot }); S.me.people = r.people; }
       else { S.me.people = (S.me.people || []).map(p => (p.slot === slot ? { ...p, name: "", relation: "jiný", date: "" } : p)); store.set("demo-people", S.me.people); }
       S.blizciEdit = null; render(); toTop();
     } catch (e) { busy(btn, false); $("bmsg").textContent = e.message; }
@@ -186,7 +188,7 @@ export const actions = {
   slotCancel() { S.slotAsk = null; render(); },
   async slotConfirm(btn) {
     const kind = btn.dataset.kind;
-    if (S.mode !== "tg") {
+    if (!live()) {
       const extra = Math.max(0, (S.me.slots.extra || 0) + (kind === "slot" ? 1 : -1));
       S.me.slots = { ...S.me.slots, extra, total: S.me.slots.free + extra }; S.slotAsk = null; render(); return;
     }
@@ -229,7 +231,7 @@ export const actions = {
     $("ans").innerHTML = `<div class="msg-n typing"><i></i><i></i><i></i></div>`;
     busy(btn, true, "…");
     try {
-      const r = S.mode === "tg" ? await api("/api/guide", { question })
+      const r = live() ? await api("/api/guide", { question })
         : { answer: DEMO.answer, left: Math.max(0, (limits().questionsLeft ?? limitTotal("questions")) - 1) };
       saveChat(t, [...chatLog(t), { q: question, a: r.answer }]);
       S.me.limits = { ...limits(), questionsLeft: r.left };
@@ -274,7 +276,7 @@ export const actions = {
     table.querySelectorAll(".tcard").forEach(el => { el.classList.remove("flip"); el.querySelector(".f").innerHTML = ""; });
     table.classList.add("shuffle");
     try {
-      const r = S.mode === "tg"
+      const r = live()
         ? await api("/api/spread", { type: S.spread, question: val("spQ"), partnerDob: val("pdob"), optA: val("optA"), optB: val("optB") })
         : demoSpread();
       if (r.kind === "single") S.me.limits = { ...limits(), singleLeft: r.left };
@@ -312,7 +314,7 @@ export const actions = {
     const values = koloValues(), gen = S.gen;
     busy(btn, true, "Numerella čte Vaše kolo…");
     try {
-      const r = S.mode === "tg" ? await api("/api/kolo", { values }) : { comment: DEMO.kolo };
+      const r = live() ? await api("/api/kolo", { values }) : { comment: DEMO.kolo };
       S.me.kolo = { monthKey: today().key.slice(0, 7), values, comment: r.comment };
       store.remove("kolo-draft");
       if (stale(gen)) return;
@@ -337,7 +339,7 @@ export const actions = {
     const firstRun = !profile();
     busy(btn, true);
     try {
-      if (S.mode === "tg") S.me.profile = (await api("/api/profile", { name, date: dateText, sex, notify })).profile;
+      if (live()) S.me.profile = (await api("/api/profile", { name, date: dateText, sex, notify })).profile;
       else { S.me.profile = { name, date: dateText, sex, notify }; store.set("demo-profile", S.me.profile); }
       if (firstRun) { S.onboarding = null; S.reveal = true; }
       render(); toTop();
@@ -349,7 +351,7 @@ export const actions = {
   },
   pickPlan(btn) { S.plan = btn.dataset.plan; store.set("plan", S.plan); render(); },
   async checkout(btn) {
-    if (S.mode !== "tg") { showError("Předplatné se aktivuje v aplikaci v Telegramu."); return; }
+    if (!live()) { showError("V ukázce se předplatné neaktivuje. V aplikaci Vás tlačítko zavede k platbě."); return; }
     busy(btn, true);
     try { openLink((await api("/api/checkout", { plan: S.plan })).url); } catch (e) { showError(e.message); }
     busy(btn, false);
@@ -358,14 +360,14 @@ export const actions = {
   async stayOffer() {
     S.stay = { loading: true }; render();
     try {
-      S.stay = S.mode === "tg" ? await api("/api/zustat", { action: "offer" }) : { eligible: true, percent: 50, periods: 3, left: 2 };
+      S.stay = live() ? await api("/api/zustat", { action: "offer" }) : { eligible: true, percent: 50, periods: 3, left: 2 };
     } catch (e) { S.stay = { eligible: false }; }
     render();
   },
   async stayAccept(btn) {
     busy(btn, true);
     try {
-      S.stay = S.mode === "tg" ? await api("/api/zustat", { action: "accept" }) : { accepted: true, percent: S.stay.percent, periods: 3 };
+      S.stay = live() ? await api("/api/zustat", { action: "accept" }) : { accepted: true, percent: S.stay.percent, periods: 3 };
       haptic("ok");
     } catch (e) { showError(e.message); }
     render();
@@ -376,6 +378,44 @@ export const actions = {
     busy(btn, true);
     try { openLink((await api("/api/customer-portal")).url); } catch (e) { showError(e.message); }
     busy(btn, false);
+  },
+  /* ----- e-mail account (outside Telegram) ----- */
+  async loginStart(btn) {
+    const L = S.login || (S.login = { step: "email", email: "" });
+    const email = btn.dataset.again ? L.email : val("lemail").trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { L.msg = "Zkontrolujte prosím e-mailovou adresu."; L.err = true; render(); return; }
+    busy(btn, true);
+    try {
+      if (realLogin()) await apiOpen("/api/ucet", { action: "start", email });
+      S.login = { step: "code", email, msg: btn.dataset.again ? "Nový kód je na cestě." : "" };
+      haptic("ok");
+    } catch (e) { L.msg = e.message; L.err = true; }
+    render();
+    const box = $("lcode"); if (box) box.focus({ preventScroll: true });
+  },
+  async loginVerify(btn) {
+    const L = S.login, code = val("lcode").replace(/\D/g, "");
+    if (code.length !== 6) { L.msg = "Kód má šest číslic."; L.err = true; render(); return; }
+    busy(btn, true);
+    try {
+      const session = realLogin() ? (await apiOpen("/api/ucet", { action: "verify", email: L.email, code })).session : "demo";
+      store.set("session", session);
+      haptic("ok");
+      location.replace(location.pathname + (realLogin() ? "" : "?login=1"));
+    } catch (e) { L.msg = e.message; L.err = true; render(); }
+  },
+  loginBack() { S.login = { step: "email", email: (S.login && S.login.email) || "" }; render(); },
+  logout() { store.remove("session"); location.replace(location.pathname + location.search); },
+  deleteAsk() { S.delAsk = true; render(); },
+  deleteCancel() { S.delAsk = null; render(); },
+  async deleteAccount(btn) {
+    busy(btn, true);
+    try {
+      if (live()) await api("/api/ucet", { action: "delete" });
+      ["session", "demo-profile", "demo-anketa", "demo-people", "demo-days", "demo-vzkazy", "tab"].forEach(k => store.remove(k));
+      haptic("ok");
+      location.replace(location.pathname + (live() ? "" : "?new=1"));
+    } catch (e) { showError(e.message); busy(btn, false); }
   }
 };
 
@@ -385,7 +425,7 @@ const storyImage = n => new URL(`share/${n}.jpg`, location.href).href;
 async function saveAnswer(id, value) {
   const current = anketaAnswers();
   if ((current[id] || "") === value) return;
-  if (S.mode === "tg") {
+  if (live()) {
     try { S.me.anketa = (await api("/api/anketa", { answers: { [id]: value } })).answers; }
     catch (e) { showError(e.message); }
   } else {

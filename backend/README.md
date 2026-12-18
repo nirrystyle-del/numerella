@@ -6,6 +6,11 @@ Telegram id is never trusted from the body. The browser never talks to Supabase 
 
 ## Endpoints (all POST with JSON `{ initData, ... }` unless noted)
 
+Outside Telegram (App Store, Google Play, web) the body carries `{ session, ... }` instead: the token
+`/api/ucet` issues after an e-mail code. `lib/telegram.js authed()` accepts either and returns `{ tid, user, via }`;
+e-mail accounts live under a negative `telegram_id` (`-ucty.id`), so every table and endpoint works unchanged.
+The cron skips negative ids (no bot to message).
+
 | Endpoint | Body | Returns |
 |---|---|---|
 | `/api/me` | | profile, access, limits, latest wheel, questionnaire answers, close people, slots, lived days, letters, `letterWeek`; creates the users row and marks today as lived |
@@ -22,6 +27,7 @@ Telegram id is never trusted from the body. The browser never talks to Supabase 
 | `/api/customer-portal` | | `{url}` Stripe billing portal of the verified user |
 | `/api/vzkaz` | `{action: "create" \| "list" \| "hide" \| "show" \| "delete", label?, id?}` | Anketa pro blízké, the app side: a link per close person (subscribers, 10 open at once), the answers that came back, hide or delete |
 | `/api/vzkaz-public` | `{token, action: "info" \| "send", answers?, date?}` | the public page for the close person: no Telegram, token only; `info` → first name, label, questions with the person's word forms; `send` stores the answers once (2 at least, 600 chars each) and the optional birth date |
+| `/api/ucet` | `{action: "start", email}` / `{action: "verify", email, code}` / `{action: "delete", initData\|session}` | e-mail sign-in: `start` mails a six-digit code (15 min, 5 codes an hour, hash only stored in `kody`); `verify` → `{session, email}` and creates `ucty` + `users` rows; `delete` cancels an open Stripe subscription, wipes every row of the person and the account (works for Telegram users too) |
 | `/api/zustat` | `{action: "offer" \| "accept"}` | the offer before cancelling: `offer` → `{eligible, percent, periods, left}` (50 % on a monthly plan, 30 % on longer, at most `OFFER_LIMIT` per 365 days, never on a subscription that already has a discount or is set to cancel); `accept` creates a repeating Stripe coupon for `OFFER_MONTHS` periods, puts it on the subscription and records it in `nabidky` |
 | `/api/stripe-webhook` | Stripe event (raw body) | signature checked, subscription re-fetched from Stripe, access and `users.extra_slots` mirrored |
 | `/api/cron-morning?slot=morning\|evening\|sunday` | GET, `Authorization: Bearer CRON_SECRET` | Telegram messages: 8:00 energy of the day, 21:00 "Jak Vám dnes bylo?", Sunday 19:00 "dopis je připravený"; runs outside their Prague hour do nothing |
@@ -43,6 +49,9 @@ Optional:
   subscription as an item whose quantity is the number of extra slots. Without it the button is hidden.
   `SLOT_PRICE_TEXT` (`90 Kč měsíčně`): the price as shown in the app.
 - `QUESTION_LIMIT` (3), `SPREAD_LIMIT` (3), `SINGLE_LIMIT` (1), `FREE_PEOPLE_SLOTS` (3).
+- `RESEND_API_KEY`, `MAIL_FROM` (`Numerella <numerella@maticeosudu.cz>`, a domain verified in Resend): the sign-in
+  e-mails. Without the key `/api/ucet start` answers 503 and the app says sign-in by e-mail is not switched on yet.
+  `SESSION_SECRET` (any long random string; until set, a key derived from the bot token is used), `SESSION_DAYS` (180).
 - `GUIDE_MODEL`, `KOLO_MODEL`, `VECER_MODEL`, `SPOJENI_MODEL` (claude-sonnet-5-5), `SPREAD_MODEL`, `LETTER_MODEL` (claude-opus-5-5),
   `CLAUDE_TIMEOUT_MS` (40000), `CRON_BUDGET_MS` (50000).
 
@@ -63,7 +72,7 @@ reading. Refresh the copies by copying the generators' `data/*.js` and `calculat
 `sql/001_numerella.sql` (usage, messages, kolo), `002_profile.sql` (notify, comment, unique keys),
 `003_lockdown.sql` (row level security everywhere, anon locked out, atomic `bump_usage`, checks),
 `004_anketa.sql`, `005_blizci.sql` (close people, `users.extra_slots`), `006_dny.sql` (lived days,
-letters, evening/sunday bookkeeping), `007_spojeni.sql` (the shared day line), `008_nabidky.sql` (offers before cancelling), `009_vzkazy.sql` (Anketa pro blízké). All are safe to re-run. The `users` and `subscriptions` tables
+letters, evening/sunday bookkeeping), `007_spojeni.sql` (the shared day line), `008_nabidky.sql` (offers before cancelling), `009_vzkazy.sql` (Anketa pro blízké), `010_ucty.sql` (e-mail accounts and sign-in codes, `users.email`). All are safe to re-run. The `users` and `subscriptions` tables
 come from the site and keep their data.
 
 ## Cron

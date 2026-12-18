@@ -164,7 +164,37 @@ async function answerVzkaz(token, patch) {
 }
 const deleteVzkaz = (id, telegramId) => sb(`vzkazy?id=eq.${q(id)}&telegram_id=eq.${q(telegramId)}&answered_at=is.null`, { method: "DELETE" });
 
+/* ---------- e-mail accounts (sql/010): ucty + kody; their data sits under telegram_id = -ucty.id ---------- */
+async function getAccount(id) {
+  const rows = await sb(`ucty?id=eq.${q(id)}&select=id,email,created_at`);
+  return rows && rows[0] ? rows[0] : null;
+}
+async function getAccountByEmail(email) {
+  const rows = await sb(`ucty?email=eq.${q(email)}&select=id,email,created_at`);
+  return rows && rows[0] ? rows[0] : null;
+}
+async function createAccount(email) {
+  const rows = await sb("ucty", { method: "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify({ email }) });
+  return rows && rows[0] ? rows[0] : null;
+}
+const touchAccount = id => sb(`ucty?id=eq.${q(id)}`, { method: "PATCH", body: JSON.stringify({ last_login_at: new Date().toISOString() }) });
+const deleteAccount = id => sb(`ucty?id=eq.${q(id)}`, { method: "DELETE" });
+async function getCode(email) {
+  const rows = await sb(`kody?email=eq.${q(email)}&select=*`);
+  return rows && rows[0] ? rows[0] : null;
+}
+const saveCode = row => upsert("kody", "email", row);
+const patchCode = (email, patch) => sb(`kody?email=eq.${q(email)}`, { method: "PATCH", body: JSON.stringify(patch) });
+const deleteCode = email => sb(`kody?email=eq.${q(email)}`, { method: "DELETE" });
+
+/** Everything a person left behind, table by table. The subscriptions row goes last. */
+const USER_TABLES = ["usage", "messages", "kolo", "anketa", "blizci", "dny", "dopisy", "nabidky", "vzkazy", "subscriptions", "users"];
+async function deleteUserData(telegramId) {
+  for (const t of USER_TABLES) await sb(`${t}?telegram_id=eq.${q(telegramId)}`, { method: "DELETE" });
+}
+
 module.exports = {
+  getAccount, getAccountByEmail, createAccount, touchAccount, deleteAccount, getCode, saveCode, patchCode, deleteCode, deleteUserData,
   sb, q, upsert, getProfile, patchUser, getSubscription, isActive, isFree, hasActiveAccess,
   getUsage, bumpUsage, recentMessages, messagesSince, saveMessage, purgeOldMessages,
   getAnketa, saveAnketa, getPeople, savePerson, patchPerson,

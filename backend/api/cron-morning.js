@@ -35,13 +35,13 @@ function pickMessage(energy, sex, telegramId, isoDate) {
   return list[h.readUInt32BE(0) % list.length];
 }
 
-/** Users with a birth date and notifications on, not yet served today in this slot. */
+/** Telegram users (positive id) with a birth date and notifications on, not yet served today in this slot. E-mail accounts get no bot messages. */
 async function loadUsers(col, today) {
   const all = [];
   for (let offset = 0; ; offset += PAGE) {
     const rows = await db.sb(
       `users?select=telegram_id,display_name,birth_day,birth_month,sex,notify,${col}` +
-      `&birth_day=not.is.null&birth_month=not.is.null&or=(notify.is.null,notify.eq.true)&or=(${col}.is.null,${col}.neq.${today})` +
+      `&telegram_id=gt.0&birth_day=not.is.null&birth_month=not.is.null&or=(notify.is.null,notify.eq.true)&or=(${col}.is.null,${col}.neq.${today})` +
       `&order=telegram_id.asc&limit=${PAGE}&offset=${offset}`
     );
     if (!rows || !rows.length) break;

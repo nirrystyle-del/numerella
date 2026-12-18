@@ -17,7 +17,7 @@ const FLOWS = {
   chat: ["", ['[data-part="ask"]']], share: ["", ['[data-act="shareOpen"]']],
   mesic: ["", ["#t-obdobi"]], rok: ["", ["#t-obdobi", '[data-per="y"]']],
   karty: ["", ["#t-rozklad"]], k1: ["", ["#t-rozklad", '[data-sp="jedna"]']], k5: ["", ["#t-rozklad", '[data-sp="kriz"]']], kpenize: ["", ["#t-rozklad", '[data-sp="penize"]']],
-  matice: ["", ["#t-matice"]], profil: ["", ["#t-matice", '[data-act="openProfile"]']], kolo: ["", ["#t-ja", ".ja-card[data-act=\"openKolo\"]"]], stay: ["", ["#t-ja", ".ja-card[data-act=\"openProfile\"]", "[data-act=\"stayOffer\"]"]], vzkazy: ["", ["#t-ja", ".ja-card[data-act=\"openVzkazy\"]"]],
+  matice: ["", ["#t-matice"]], profil: ["", ["#t-matice", '[data-act="openProfile"]']], kolo: ["", ["#t-ja", ".ja-card[data-act=\"openKolo\"]"]], stay: ["", ["#t-ja", ".ja-card[data-act=\"openProfile\"]", "[data-act=\"stayOffer\"]"]], vzkazy: ["", ["#t-ja", ".ja-card[data-act=\"openVzkazy\"]"]], login: ["?login=1&new=1", []], loginCode: ["?login=1&new=1", ["[data-act=\"loginStart\"]"]], ucet: ["", ["#t-matice", '[data-act="openProfile"]', '[data-act="deleteAsk"]']],
   pay: ["?free=1", ["#t-ja", ".ja-card[data-act=\"openKolo\"]", '[data-act="paywall"]']], fdnes: ["?free=1", []],
   fmesic: ["?free=1", ["#t-obdobi"]], fkarty: ["?free=1", ["#t-rozklad"]], fkolo: ["?free=1", ["#t-ja", ".ja-card[data-act=\"openKolo\"]"]],
   anketa: ["", ["#t-matice", '[data-act="anketaOpen"]']], anketaQ: ["", ["#t-matice", '[data-act="anketaOpen"]', '[data-act="anketaStart"]']],
