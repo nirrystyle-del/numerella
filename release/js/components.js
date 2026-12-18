@@ -1,5 +1,6 @@
 /** Reusable pieces of markup: matrix chart, wheel, calendar, icons, paywall teaser. */
-import { MAIN_POINTS, MONTHS_GEN, WEEKDAYS_SHORT } from "./config.js";
+import { MAIN_POINTS, MONTHS_GEN, WEEKDAYS_SHORT, PLANS } from "./config.js";
+import { S } from "./state.js";
 import { ZONE_OF_POINT } from "./texts.js";
 import { dayEnergy } from "./numerology.js";
 import { esc } from "./util.js";
@@ -99,4 +100,17 @@ export function calendar(t) {
     h += `<button data-day="${d}" class="${d === t.now.getDate() ? "today" : ""}" aria-label="${d}. ${MONTHS_GEN[mi]}, energie ${e}"><span class="d">${d}</span><span class="e">${e}</span></button>`;
   }
   return h + `</div><div id="calInfo" class="note">Klepněte na den a uvidíte jeho energii.</div>`;
+}
+
+/** The four subscription lengths; only the ones the server has a price for (S.me.plans) are shown, the 3-month one is marked. */
+export function planPicker() {
+  const have = (S.me && S.me.plans) || ["m1"];
+  const plans = PLANS.filter(p => have.includes(p.id));
+  if (plans.length <= 1) return "";
+  if (!plans.some(p => p.id === S.plan)) S.plan = (plans.find(p => p.pick) || plans[0]).id;
+  return `<div class="plans" role="radiogroup" aria-label="Délka předplatného">${plans.map(p => `
+    <button class="plan ${p.id === S.plan ? "on" : ""}" role="radio" aria-checked="${p.id === S.plan}" data-act="pickPlan" data-plan="${p.id}">
+      ${p.pick ? '<span class="plan-tag">Nejoblíbenější</span>' : ""}
+      <span class="plan-l">${p.label}</span><span class="plan-p">${p.price} <small>/ ${p.eur}</small></span>
+      <span class="plan-m">${p.perMonth}${p.off ? ` · sleva ${p.off} %` : ""}</span></button>`).join("")}</div>`;
 }

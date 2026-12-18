@@ -2,7 +2,7 @@
 import { S, isActive, profile } from "../state.js";
 import { MAIN_POINTS, PRICE } from "../config.js";
 import { energyName } from "../texts.js";
-import { symbol, matrixChart, backButton } from "../components.js";
+import { symbol, matrixChart, backButton, planPicker } from "../components.js";
 import { todayZones } from "./dnes.js";
 import { anketaTeaser } from "./anketa.js";
 import { people } from "./blizci.js";
@@ -32,8 +32,20 @@ function subscriptionCard() {
   if (isActive() && a.free) return `<div class="card"><span class="price">Doživotní přístup</span><span class="note" style="font-style:normal">Numerella je pro Vás zdarma.</span></div>`;
   if (isActive()) return `<div class="card"><span class="price">Přístup aktivní</span>` +
     (a.expiresAt ? `<span class="note" style="font-style:normal">Další platba ${new Date(a.expiresAt).toLocaleDateString("cs-CZ")}</span>` : "") +
-    (a.managed ? `<button class="btn ghost" data-act="portal">Správa předplatného</button>` : "") + `</div>`;
-  return `<div class="card"><span class="price">${PRICE} <span style="font-size:1rem;color:var(--muted)">/ měsíc</span></span><ul class="plain"><li>Rozhovor s Numerellou podle Vaší matice, 3 otázky denně</li><li>Každý den jedna karta a 3 větší rozklady týdně</li><li>Osobní výklad každého dne, měsíce a roku</li><li>Kolo rovnováhy s rozborem Numerelly</li></ul><button class="btn" data-act="checkout">Aktivovat přístup</button></div>`;
+    (a.managed ? `<button class="btn ghost" data-act="portal">Správa předplatného</button><button class="linkish" data-act="stayOffer">Zrušit předplatné ›</button>` : "") + `</div>` + stayCard();
+  const picker = planPicker();
+  return `<div class="card">${picker || `<span class="price">${PRICE} <span style="font-size:1rem;color:var(--muted)">/ měsíc</span></span>`}<ul class="plain"><li>Rozhovor s Numerellou podle Vaší matice, 3 otázky denně</li><li>Každý den jedna karta a 3 větší rozklady týdně</li><li>Osobní výklad každého dne, měsíce a roku</li><li>Kolo rovnováhy s rozborem Numerelly</li></ul><button class="btn" data-act="checkout">Aktivovat přístup</button></div>`;
+}
+
+/** Before cancelling: Numerella's offer of a lower price for the next periods, when the person may still have one. */
+function stayCard() {
+  const o = S.stay;
+  if (!o) return "";
+  if (o.loading) return `<div class="card stay"><p class="part-body">Moment, podívám se, co pro Vás mohu udělat…</p></div>`;
+  if (o.accepted) return `<div class="card stay"><div class="lbl">Zůstáváte</div><p class="part-body">Děkuji, že zůstáváte. Následující ${o.periods === 1 ? "období" : o.periods + " období"} platíte o ${o.percent} % méně, nic dalšího dělat nemusíte.</p></div>`;
+  if (!o.eligible) return `<div class="card stay"><p class="part-body">Rozumím. Předplatné zrušíte ve správě předplatného, přístup Vám zůstane do konce zaplaceného období. Kdykoli se budete chtít vrátit, Vaše cesta tu na Vás počká.</p><button class="btn ghost" data-act="portal">Otevřít správu předplatného</button><button class="linkish" data-act="stayClose">Zpět</button></div>`;
+  return `<div class="card stay"><div class="lbl">Než odejdete</div><p class="part-body">Mrzí mě, že odcházíte. Jestli je to otázka peněz, mohu Vám nabídnout následující ${o.periods} období o ${o.percent} % levněji, bez dalších podmínek. Vaše zápisy, dopisy i cesta zůstanou, jak jsou.</p>
+    <button class="btn solid" data-act="stayAccept">Zůstanu o ${o.percent} % levněji</button><button class="linkish" data-act="stayCancel">Přesto zrušit ›</button></div>`;
 }
 
 export function viewProfile() {

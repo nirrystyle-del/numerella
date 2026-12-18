@@ -1,8 +1,8 @@
 /** First run (welcome, birth date, soul-mission reveal) and the paywall. */
 import { S } from "../state.js";
-import { PAY_ITEMS, PRICE } from "../config.js";
+import { PAY_ITEMS, PRICE, PLANS } from "../config.js";
 import { energyName, keywords } from "../texts.js";
-import { OCTA, numerella } from "../components.js";
+import { OCTA, numerella, planPicker } from "../components.js";
 import { profileForm } from "./matice.js";
 import { esc } from "../util.js";
 
@@ -24,10 +24,12 @@ export function viewReveal(t) {
     <button class="btn" data-act="finishReveal">Otevřít můj den</button></div>`;
 }
 
+const payLabel = () => { const p = PLANS.find(x => x.id === S.plan); return p && (S.me && S.me.plans || []).length > 1 ? `Aktivovat na ${p.label.replace(/^1 /, "")}` : "Aktivovat přístup"; };
+
 export function viewPay() {
   return `<div class="pay">${numerella("radost", "pay-fig")}<h1 class="w-title">Numerella celá</h1>
     <div class="pay-list">${PAY_ITEMS.map(([title, text]) => `<div class="pi"><div class="lbl">${title}</div><p>${text}</p></div>`).join("")}</div>
-    <div class="pay-price">${PRICE.replace(" / ", " <span>/</span> ")}<small>měsíčně</small></div>
-    <button class="btn solid" data-act="checkout">Aktivovat přístup</button>
+    ${planPicker() || `<div class="pay-price">${PRICE.replace(" / ", " <span>/</span> ")}<small>měsíčně</small></div>`}
+    <button class="btn solid" data-act="checkout">${payLabel()}</button>
     <p class="pay-note">Zrušit můžete kdykoliv jedním klepnutím. Energie dne a poselství zůstávají zdarma.</p></div>`;
 }

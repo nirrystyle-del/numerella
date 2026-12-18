@@ -25,7 +25,7 @@ function sign(user, token = process.env.TELEGRAM_BOT_TOKEN, authDate = Math.floo
 const state = {
   usage: {}, messages: [], active: true, claudeCalls: [], claudeReply: "Milá Lucie, dnešní energie — testovací odpověď v rozmezí 5–7 dní.",
   users: { 42: { telegram_id: 42, display_name: "Lucie", birth_day: 14, birth_month: 9, birth_year: 1992, sex: "z" } },
-  subs: {}, kolo: {}, anketa: {}, blizci: {}, dny: {}, dopisy: {}, spojeni: {}, stripeCalls: [], tgCalls: [], tgFail: {}, sbCalls: [],
+  subs: {}, kolo: {}, anketa: {}, blizci: {}, dny: {}, dopisy: {}, spojeni: {}, nabidky: [], stripeCalls: [], tgCalls: [], tgFail: {}, sbCalls: [],
   stripeSubStatus: null, stripeSubTid: null, slotQty: 0
 };
 const eqv = (u, k) => { const v = u.searchParams.get(k); return v && v.startsWith("eq.") ? v.slice(3) : null; };
@@ -43,8 +43,13 @@ global.fetch = async (url, opt = {}) => {
     state.stripeCalls.push({ path: p, method, params, auth: opt.headers.Authorization });
     if (p === "checkout/sessions") return ok({ id: "cs_1", url: "https://checkout.stripe.test/cs_1" });
     if (p === "billing_portal/sessions") return ok({ url: "https://billing.stripe.test/" + params.customer });
-    if (p.startsWith("subscriptions/")) return ok({ id: p.split("/")[1], status: state.stripeSubStatus || "active", customer: "cus_77", current_period_end: 1893456000, metadata: { telegram_id: state.stripeSubTid || "77" },
-      items: { data: state.slotQty ? [{ id: "si_slot", price: { id: "price_slot" }, quantity: state.slotQty }] : [] } });
+    if (p === "coupons") { state.coupons = (state.coupons || 0) + 1; return ok({ id: "cp_" + state.coupons, percent_off: Number(params.percent_off), duration_in_months: Number(params.duration_in_months) }); }
+    if (p.startsWith("subscriptions/")) {
+      if (method === "POST" && params["discounts[0][coupon]"]) { state.subDiscount = params["discounts[0][coupon]"]; return ok({ id: p.split("/")[1], discounts: [{ coupon: state.subDiscount }] }); }
+      return ok({ id: p.split("/")[1], status: state.stripeSubStatus || "active", customer: "cus_77", current_period_end: 1893456000, metadata: { telegram_id: state.stripeSubTid || "77" },
+        cancel_at_period_end: Boolean(state.subCancelAtEnd), discounts: state.subDiscount ? [{ coupon: state.subDiscount }] : [],
+        items: { data: state.slotQty ? [{ id: "si_slot", price: { id: "price_slot", recurring: { interval: "month", interval_count: state.subMonths || 1 } }, quantity: state.slotQty }] : [{ id: "si_main", price: { id: "price_test", recurring: { interval: "month", interval_count: state.subMonths || 1 } }, quantity: 1 }] } });
+    }
     if (p === "subscription_items") { state.slotQty = Number(params.quantity); return ok({ id: "si_slot", quantity: state.slotQty }); }
     if (p.startsWith("subscription_items/")) { state.slotQty = method === "DELETE" ? 0 : Number(params.quantity); return ok({ id: "si_slot", quantity: state.slotQty }); }
     return ok({ error: { message: "nope" } }, 404);
@@ -125,6 +130,11 @@ global.fetch = async (url, opt = {}) => {
     const wk = eqv(u, "week_key");
     if (method === "POST") { state.dopisy[body.telegram_id + "|" + body.week_key] = body; return ok(null, 201); }
     return ok(Object.values(state.dopisy).filter(r => String(r.telegram_id) === tid && (!wk || r.week_key === wk)).sort((a, b) => b.week_key.localeCompare(a.week_key)));
+  }
+  if (table === "nabidky") {
+    if (method === "POST") { state.nabidky.push(body); return ok(null, 201); }
+    const since = ([...u.searchParams.getAll("created_at")].find(v => v.startsWith("gte.")) || "gte.").slice(4);
+    return ok(state.nabidky.filter(r => String(r.telegram_id) === tid && r.created_at >= since).map(r => ({ id: 1 })));
   }
   if (table === "spojeni") {
     const key = eqv(u, "key");
@@ -367,6 +377,29 @@ const noDash = s => assert.ok(!/[—–]/.test(s), "dash must be removed: " + s)
   assert.equal(co.params.mode, "subscription"); assert.equal(co.params["line_items[0][price]"], "price_test");
   assert.equal(co.params.success_url, "https://numerella.test/platba.html?stav=ok&bot=https%3A%2F%2Ft.me%2Fnumerella_test_bot");
   state.active = true; r = await call(checkout, { initData: good }); assert.equal(r.code, 409, "no second subscription");
+  // plans: the monthly price by default, a longer plan when its price id is configured
+  state.active = false;
+  r = await call(checkout, { initData: good, plan: "m3" }); assert.equal(state.stripeCalls.at(-1).params["line_items[0][price]"], "price_test", "unconfigured plan falls back to monthly");
+  process.env.STRIPE_PRICE_3M_ID = "price_3m";
+  r = await call(checkout, { initData: good, plan: "m3" }); assert.equal(state.stripeCalls.at(-1).params["line_items[0][price]"], "price_3m"); assert.equal(state.stripeCalls.at(-1).params["subscription_data[metadata][plan]"], "m3");
+  assert.deepEqual(require("../lib/plans").available(), ["m1", "m3"]);
+  delete process.env.STRIPE_PRICE_3M_ID; state.active = true;
+  // the offer before cancelling: half price on a monthly plan, a third off on longer, twice a year, applied as a coupon
+  const zustat = require("../api/zustat");
+  state.subs["42"] = { telegram_id: "42", status: "active", expires_at: new Date(Date.now() + 864e5).toISOString(), stripe_customer_id: "cus_42", stripe_subscription_id: "sub_42" };
+  state.nabidky = []; state.subDiscount = null; state.subMonths = 1;
+  r = await call(zustat, { initData: good, action: "offer" }); assert.equal(r.code, 200, JSON.stringify(r)); assert.deepEqual([r.body.eligible, r.body.percent, r.body.periods, r.body.left], [true, 50, 3, 2]);
+  state.subMonths = 3; r = await call(zustat, { initData: good, action: "offer" }); assert.equal(r.body.percent, 30, "longer plan gets a third off");
+  r = await call(zustat, { initData: good, action: "accept" }); assert.equal(r.code, 200, JSON.stringify(r)); assert.equal(r.body.accepted, true); assert.equal(r.body.left, 1);
+  { const cp = state.stripeCalls.find(c => c.path === "coupons"); assert.equal(cp.params.percent_off, "30"); assert.equal(cp.params.duration, "repeating"); assert.equal(cp.params.duration_in_months, "9", "3 periods of a 3-month plan"); }
+  assert.equal(state.subDiscount, "cp_1"); assert.equal(state.nabidky.length, 1);
+  r = await call(zustat, { initData: good, action: "offer" }); assert.equal(r.body.eligible, false, "a discount is already on");
+  state.subDiscount = null; state.nabidky.push({ telegram_id: 42, created_at: new Date().toISOString() });
+  r = await call(zustat, { initData: good, action: "offer" }); assert.equal(r.body.eligible, false, "two offers a year at most");
+  r = await call(zustat, { initData: good, action: "accept" }); assert.equal(r.code, 409);
+  state.nabidky = []; state.subCancelAtEnd = true; r = await call(zustat, { initData: good, action: "offer" }); assert.equal(r.body.eligible, false); state.subCancelAtEnd = false;
+  state.subs["42"].status = "canceled"; r = await call(zustat, { initData: good, action: "offer" }); assert.equal(r.code, 402); state.subs["42"].status = "active";
+  console.log("plans ok: price per plan with monthly fallback; offer before cancelling 50/30 %, coupon applied, twice a year");
   // monthly places for close people
   state.subs["42"] = { telegram_id: "42", status: "active", expires_at: new Date(Date.now() + 864e5).toISOString(), stripe_customer_id: "cus_42", stripe_subscription_id: "sub_42" };
   r = await call(checkout, { initData: good, kind: "slot" }); assert.equal(r.code, 400, "no slot price configured");

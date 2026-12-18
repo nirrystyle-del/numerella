@@ -4,6 +4,7 @@
 // Creates the users row on first visit and marks today as lived (energy mosaic).
 const { authed } = require("./_lib/telegram");
 const db = require("./_lib/supabase");
+const plans = require("./_lib/plans");
 const { formatDate, pragueParts, pragueDate } = require("./_lib/dates");
 const { LIMITS, KIND, left } = require("./_lib/limits");
 const { FREE_SLOTS, slotCount, peopleOut } = require("./_lib/blizci");
@@ -88,7 +89,8 @@ module.exports = async function handler(req, res) {
       },
       days: dayList.map(x => ({ day: x.day, energy: x.energy, note: x.note || null, reply: x.reply || null })),
       letters: letters.map(l => ({ week_key: l.week_key, text: l.text, created_at: l.created_at })),
-      letterWeek: week
+      letterWeek: week,
+      plans: plans.available()
     });
   } catch (e) {
     console.error("me error", e);

@@ -1,4 +1,4 @@
-// POST /api/checkout  { initData, kind? }
+// POST /api/checkout  { initData, kind?, plan? }   plan: m1 | m3 | m6 | m12 (lib/plans.js)
 // Creates a Stripe Checkout Session for the subscription. The telegram_id in the metadata comes
 // only from the verified Telegram initData, never from the request body or query string.
 // kind "slot" / "slot_remove": one more (one less) monthly place for a close person on the existing
@@ -8,6 +8,7 @@ const { stripe } = require("../lib/stripe");
 const db = require("../lib/supabase");
 const slots = require("../lib/slots");
 const { FREE_SLOTS } = require("../lib/blizci");
+const plans = require("../lib/plans");
 
 async function slotChange(res, tid, kind) {
   if (!slots.slotPriceId()) return res.status(400).json({ error: "Další místa pro blízké zatím nejde přidat." });
@@ -36,7 +37,8 @@ module.exports = async function handler(req, res) {
     const kind = body.kind || "subscription";
     if (kind === "slot" || kind === "slot_remove") return slotChange(res, tid, kind);
 
-    const priceId = process.env.STRIPE_PRICE_ID;
+    const plan = plans.priceFor(body.plan);
+    const priceId = plan.priceId;
     const appUrl = (process.env.APP_URL || "").replace(/\/$/, "");
     if (!priceId || !appUrl) throw new Error("Missing STRIPE_PRICE_ID or APP_URL");
 
@@ -53,6 +55,7 @@ module.exports = async function handler(req, res) {
     params.append("client_reference_id", tid);
     params.append("metadata[telegram_id]", tid);
     params.append("subscription_data[metadata][telegram_id]", tid);
+    params.append("subscription_data[metadata][plan]", plan.id);
     params.append("allow_promotion_codes", "true");
     if (sub && sub.stripe_customer_id) params.append("customer", sub.stripe_customer_id);
 

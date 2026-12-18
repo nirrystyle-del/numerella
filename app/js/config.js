@@ -1,6 +1,13 @@
 /** Fixed settings and copy of the app. Spread definitions mirror backend/lib/spreads.js. */
 
 export const PRICE = "349 Kč / 14 €";
+/** Subscription lengths as shown in the app (Stripe charges what its price says). The 3-month plan is the one we point at. */
+export const PLANS = [
+  { id: "m1", months: 1, label: "1 měsíc", price: "349 Kč", eur: "14 €", perMonth: "349 Kč měsíčně", off: 0 },
+  { id: "m3", months: 3, label: "3 měsíce", price: "789 Kč", eur: "32 €", perMonth: "263 Kč měsíčně", off: 25, pick: true },
+  { id: "m6", months: 6, label: "6 měsíců", price: "1 469 Kč", eur: "59 €", perMonth: "245 Kč měsíčně", off: 30 },
+  { id: "m12", months: 12, label: "12 měsíců", price: "2 490 Kč", eur: "99 €", perMonth: "208 Kč měsíčně", off: 40 }
+];
 export const DEEP_READING_URL = "https://www.maticeosudu.cz/rozbor";
 
 /** Bot link for the story widget (shown to Telegram Premium users). Fill in at launch, e.g. "https://t.me/numerella_bot". */

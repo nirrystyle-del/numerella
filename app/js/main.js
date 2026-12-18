@@ -58,7 +58,8 @@ function startDemo() {
   S.me = {
     user: null,
     profile: q.has("new") ? null : store.get("demo-profile", DEMO_PROFILE),
-    access: { active: !q.has("free"), managed: false },
+    access: { active: !q.has("free"), managed: !q.has("free") },
+    plans: ["m1", "m3", "m6", "m12"],
     limits: { questionsLeft: LIMITS.questions, spreadsLeft: LIMITS.spreads, singleLeft: LIMITS.single },
     kolo: null,
     people: q.has("new") ? [] : store.get("demo-people", []),

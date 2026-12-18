@@ -135,10 +135,17 @@ async function getSpojeni(key) {
 }
 const saveSpojeni = (key, text) => upsert("spojeni", "key", { key, text, created_at: new Date().toISOString() });
 
+/* ---------- offers before cancelling ---------- */
+async function countOffers(telegramId, sinceIso) {
+  const rows = await sb(`nabidky?telegram_id=eq.${q(telegramId)}&created_at=gte.${q(sinceIso)}&select=id`);
+  return (rows || []).length;
+}
+const saveOffer = (telegramId, row) => sb("nabidky", { method: "POST", body: JSON.stringify({ telegram_id: Number(telegramId), ...row, created_at: new Date().toISOString() }) });
+
 module.exports = {
   sb, q, upsert, getProfile, patchUser, getSubscription, isActive, isFree, hasActiveAccess,
   getUsage, bumpUsage, recentMessages, messagesSince, saveMessage, purgeOldMessages,
   getAnketa, saveAnketa, getPeople, savePerson, patchPerson,
   getDays, getDay, getDaysBetween, touchDay, saveDay, getLetters, getLetter, saveLetter,
-  getSpojeni, saveSpojeni
+  getSpojeni, saveSpojeni, countOffers, saveOffer
 };

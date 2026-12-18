@@ -42,7 +42,9 @@ export const S = {
   slotAsk: null,    // "add" | "remove": confirmation before a monthly slot changes
   dopis: null,      // {loading} or the letter being shown
   vecerEditing: false,
-  spoj: null,       // {key, text}: today's line "ve spojení s rokem a měsícem", loaded once
+  spoj: null,
+  plan: store.get("plan", "m3"),   // chosen subscription length on the paywall
+  stay: null,       // the offer before cancelling: null | {loading} | {eligible, percent, periods} | {accepted, percent}       // {key, text}: today's line "ve spojení s rokem a měsícem", loaded once
   gen: 0          // bumped on every render; async actions use it to notice that their screen is gone
 };
 

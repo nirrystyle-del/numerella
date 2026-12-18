@@ -317,12 +317,31 @@ export const actions = {
       $("pmsg").textContent = e.message;
     }
   },
+  pickPlan(btn) { S.plan = btn.dataset.plan; store.set("plan", S.plan); render(); },
   async checkout(btn) {
     if (S.mode !== "tg") { showError("Předplatné se aktivuje v aplikaci v Telegramu."); return; }
     busy(btn, true);
-    try { openLink((await api("/api/checkout")).url); } catch (e) { showError(e.message); }
+    try { openLink((await api("/api/checkout", { plan: S.plan })).url); } catch (e) { showError(e.message); }
     busy(btn, false);
   },
+  /* ----- the offer before cancelling ----- */
+  async stayOffer() {
+    S.stay = { loading: true }; render();
+    try {
+      S.stay = S.mode === "tg" ? await api("/api/zustat", { action: "offer" }) : { eligible: true, percent: 50, periods: 3, left: 2 };
+    } catch (e) { S.stay = { eligible: false }; }
+    render();
+  },
+  async stayAccept(btn) {
+    busy(btn, true);
+    try {
+      S.stay = S.mode === "tg" ? await api("/api/zustat", { action: "accept" }) : { accepted: true, percent: S.stay.percent, periods: 3 };
+      haptic("ok");
+    } catch (e) { showError(e.message); }
+    render();
+  },
+  stayCancel() { S.stay = { eligible: false }; render(); },
+  stayClose() { S.stay = null; render(); },
   async portal(btn) {
     busy(btn, true);
     try { openLink((await api("/api/customer-portal")).url); } catch (e) { showError(e.message); }

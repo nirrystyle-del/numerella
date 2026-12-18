@@ -685,3 +685,16 @@ body.kb .screen { padding-bottom: 16px; }
 .ja-card.dnes-an { width: min(100%, 340px); margin: 30px auto 0; align-items: center; text-align: center; border-color: var(--gold-lo); }
 .ja-card.dnes-an .ja-s { color: var(--text-70); }
 @media (max-width: 360px) { .ja-grid { gap: 10px; } .ja-card { min-height: 98px; padding: 14px 12px 12px; } }
+
+/* ---------- 19. Plans and the offer before cancelling ---------- */
+.plans { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; margin: 6px 0 18px; }
+.plan { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 14px 12px 12px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 255, 255, .03); color: var(--ink); font: inherit; text-align: left; cursor: pointer; transition: border-color .2s ease, background .2s ease; }
+.plan.on { border-color: var(--gold); background: linear-gradient(180deg, rgba(126, 32, 68, .35), rgba(92, 22, 48, .25)); }
+.plan-tag { position: absolute; top: -9px; left: 12px; padding: 2px 8px; border-radius: 999px; background: var(--gold); color: #2a0b16; font-size: .6rem; letter-spacing: .12em; text-transform: uppercase; }
+.plan-l { font-size: .74rem; letter-spacing: .14em; text-transform: uppercase; color: var(--text-55); }
+.plan-p { font-family: var(--display); font-size: 1.25rem; line-height: 1.1; color: var(--cream); }
+.plan-p small { font-family: var(--body, inherit); font-size: .8rem; color: var(--text-55); }
+.plan-m { font-size: .76rem; color: var(--text-70); }
+.pay .plans { text-align: left; }
+.card.stay { margin-top: 14px; border-color: var(--gold-lo); }
+.card.stay .btn + .linkish, .card.stay .btn + .btn { margin-top: 10px; }

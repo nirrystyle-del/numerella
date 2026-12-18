@@ -18,8 +18,9 @@ Telegram id is never trusted from the body. The browser never talks to Supabase 
 | `/api/vecer` | `{note}` | `{day, energy, note, reply}`; subscribers get one reply per day |
 | `/api/dopis` | | `{ready, letter?, letters}`; the Sunday letter of the week on offer (from Sunday 18:00 Prague), written once |
 | `/api/spojeni` | | `{key, year, month, day, text}`; two sentences on how today's energy sits in the person's year and month; subscribers; written once per Prague day and triple of energies and shared (no personal data in it) |
-| `/api/checkout` | `{kind?}` | `{url}` Stripe Checkout for the subscription (409 when active); `kind: "slot"` / `"slot_remove"` changes the monthly add-on for one more close person and returns `{slots, extra}` |
+| `/api/checkout` | `{kind?, plan?}` | `{url}` Stripe Checkout for the subscription (409 when active); `plan` m1 / m3 / m6 / m12 picks the price (lib/plans.js), monthly when the plan has no price id; `kind: "slot"` / `"slot_remove"` changes the monthly add-on for one more close person and returns `{slots, extra}` |
 | `/api/customer-portal` | | `{url}` Stripe billing portal of the verified user |
+| `/api/zustat` | `{action: "offer" \| "accept"}` | the offer before cancelling: `offer` → `{eligible, percent, periods, left}` (50 % on a monthly plan, 30 % on longer, at most `OFFER_LIMIT` per 365 days, never on a subscription that already has a discount or is set to cancel); `accept` creates a repeating Stripe coupon for `OFFER_MONTHS` periods, puts it on the subscription and records it in `nabidky` |
 | `/api/stripe-webhook` | Stripe event (raw body) | signature checked, subscription re-fetched from Stripe, access and `users.extra_slots` mirrored |
 | `/api/cron-morning?slot=morning\|evening\|sunday` | GET, `Authorization: Bearer CRON_SECRET` | Telegram messages: 8:00 energy of the day, 21:00 "Jak Vám dnes bylo?", Sunday 19:00 "dopis je připravený"; runs outside their Prague hour do nothing |
 
@@ -29,6 +30,7 @@ Errors come back as `{ error: "Czech sentence for the person" }` with 400 / 401 
 
 Required: `TELEGRAM_BOT_TOKEN`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `ANTHROPIC_API_KEY`,
 `STRIPE_SECRET_KEY`, `STRIPE_PRICE_ID` (monthly subscription price), `STRIPE_WEBHOOK_SECRET`,
+`STRIPE_PRICE_3M_ID`, `STRIPE_PRICE_6M_ID`, `STRIPE_PRICE_12M_ID` (optional recurring prices for 3, 6 and 12 months; a plan is offered in the app only when its id is set), `OFFER_LIMIT` (2), `OFFER_MONTHS` (3),
 `APP_URL` (the deployed app, e.g. `https://numerella.vercel.app`), `CRON_SECRET` (any long random string;
 Vercel sends it with every cron call).
 
@@ -59,7 +61,7 @@ reading. Refresh the copies by copying the generators' `data/*.js` and `calculat
 `sql/001_numerella.sql` (usage, messages, kolo), `002_profile.sql` (notify, comment, unique keys),
 `003_lockdown.sql` (row level security everywhere, anon locked out, atomic `bump_usage`, checks),
 `004_anketa.sql`, `005_blizci.sql` (close people, `users.extra_slots`), `006_dny.sql` (lived days,
-letters, evening/sunday bookkeeping), `007_spojeni.sql` (the shared day line). All are safe to re-run. The `users` and `subscriptions` tables
+letters, evening/sunday bookkeeping), `007_spojeni.sql` (the shared day line), `008_nabidky.sql` (offers before cancelling). All are safe to re-run. The `users` and `subscriptions` tables
 come from the site and keep their data.
 
 ## Cron
