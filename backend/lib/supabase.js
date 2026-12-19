@@ -188,12 +188,22 @@ const patchCode = (email, patch) => sb(`kody?email=eq.${q(email)}`, { method: "P
 const deleteCode = email => sb(`kody?email=eq.${q(email)}`, { method: "DELETE" });
 
 /** Everything a person left behind, table by table. The subscriptions row goes last. */
-const USER_TABLES = ["usage", "messages", "kolo", "anketa", "blizci", "dny", "dopisy", "nabidky", "vzkazy", "subscriptions", "users"];
+const USER_TABLES = ["usage", "messages", "kolo", "anketa", "blizci", "dny", "dopisy", "nabidky", "vzkazy", "balicky", "subscriptions", "users"];
 async function deleteUserData(telegramId) {
   for (const t of USER_TABLES) await sb(`${t}?telegram_id=eq.${q(telegramId)}`, { method: "DELETE" });
 }
 
+/* ---------- packs of extra questions (sql/011) ---------- */
+const getPacks = tid => sb(`balicky?telegram_id=eq.${q(tid)}&select=id,bought,used,expires_at`).then(r => r || []);
+async function getPackBySession(sessionId) {
+  const rows = await sb(`balicky?stripe_session=eq.${q(sessionId)}&select=id`);
+  return rows && rows[0] ? rows[0] : null;
+}
+const addPack = row => sb("balicky", { method: "POST", body: JSON.stringify(row) });
+const patchPack = (id, patch) => sb(`balicky?id=eq.${q(id)}`, { method: "PATCH", body: JSON.stringify(patch) });
+
 module.exports = {
+  getPacks, getPackBySession, addPack, patchPack,
   getAccount, getAccountByEmail, createAccount, touchAccount, deleteAccount, getCode, saveCode, patchCode, deleteCode, deleteUserData,
   sb, q, upsert, getProfile, patchUser, getSubscription, isActive, isFree, hasActiveAccess,
   getUsage, bumpUsage, recentMessages, messagesSince, saveMessage, purgeOldMessages,

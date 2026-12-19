@@ -26,7 +26,7 @@ const state = {
   usage: {}, messages: [], active: true, claudeCalls: [], claudeReply: "Milá Lucie, dnešní energie — testovací odpověď v rozmezí 5–7 dní.",
   users: { 42: { telegram_id: 42, display_name: "Lucie", birth_day: 14, birth_month: 9, birth_year: 1992, sex: "z" } },
   subs: {}, kolo: {}, anketa: {}, blizci: {}, dny: {}, dopisy: {}, spojeni: {}, nabidky: [], vzkazy: [], vzkazId: 0, stripeCalls: [], tgCalls: [], tgFail: {}, sbCalls: [],
-  stripeSubStatus: null, stripeSubTid: null, slotQty: 0, ucty: [], uctyId: 0, kody: {}, mails: [], deleted: []
+  stripeSubStatus: null, stripeSubTid: null, slotQty: 0, ucty: [], uctyId: 0, kody: {}, mails: [], deleted: [], packs: [], packId: 0
 };
 const eqv = (u, k) => { const v = u.searchParams.get(k); return v && v.startsWith("eq.") ? v.slice(3) : null; };
 const ok = (body, status = 200) => ({ ok: status < 400, status, json: async () => body, text: async () => JSON.stringify(body) });
@@ -77,6 +77,13 @@ global.fetch = async (url, opt = {}) => {
     return ok(null, 204);
   }
   if (method === "DELETE" && tid && table === "vzkazy" && !eqv(u, "id")) { state.deleted.push("vzkazy:" + tid); state.vzkazy = state.vzkazy.filter(r => String(r.telegram_id) !== tid); return ok(null, 204); }
+  if (table === "balicky") {
+    const id = eqv(u, "id"), sess = eqv(u, "stripe_session");
+    if (method === "POST") { state.packs.push({ id: ++state.packId, ...body }); return ok(null, 201); }
+    if (method === "PATCH") { state.packs.filter(r => String(r.id) === id).forEach(r => Object.assign(r, body)); return ok(null, 204); }
+    if (method === "DELETE") { state.packs = state.packs.filter(r => String(r.telegram_id) !== tid); return ok(null, 204); }
+    return ok(state.packs.filter(r => (!tid || String(r.telegram_id) === tid) && (!sess || r.stripe_session === sess)));
+  }
   if (table === "ucty") {
     const id = eqv(u, "id"), email = eqv(u, "email");
     if (method === "POST") { const row = { id: ++state.uctyId, email: body.email, created_at: new Date().toISOString() }; state.ucty.push(row); return ok([row], 201); }
@@ -514,6 +521,30 @@ const noDash = s => assert.ok(!/[—–]/.test(s), "dash must be removed: " + s)
   const foreign = JSON.stringify({ type: "customer.subscription.deleted", data: { object: { id: "sub_x", status: "canceled", metadata: {} } } });
   r = await callReq(webhook, hookReq(foreign, stripeSig(foreign))); assert.equal(r.code, 200, "subscription without telegram_id is ignored, not retried");
   console.log("stripe webhook ok: valid 200, tampered/old/wrong secret 400, state fetched from Stripe, slots mirrored, foreign sub ignored, parsed body refused");
+
+  // ---------- packs of extra questions ----------
+  state.usage = {}; state.packs = []; delete state.subs["42"];   // canceled by the webhook test above; the fake answers "active" when no row exists
+  for (let i = 0; i < 3; i++) { r = await call(guide, { initData: good, question: "Otázka " + i }); assert.equal(r.code, 200); }
+  r = await call(guide, { initData: good, question: "Čtvrtá" }); assert.equal(r.code, 429); assert.equal(r.body.pack, null, "no pack offer until the price exists");
+  r = await call(checkout, { initData: good, kind: "pack" }); assert.equal(r.code, 400);
+  process.env.STRIPE_PACK_PRICE_ID = "price_pack";
+  r = await call(guide, { initData: good, question: "Čtvrtá" }); assert.equal(r.code, 429); assert.equal(r.body.pack.questions, 15, "offer carries the pack size");
+  r = await call(checkout, { initData: good, kind: "pack" }); assert.equal(r.code, 200, JSON.stringify(r));
+  let pc = state.stripeCalls[state.stripeCalls.length - 1].params; assert.equal(pc.mode, "payment"); assert.equal(pc["line_items[0][price]"], "price_pack"); assert.equal(pc["metadata[kind]"], "pack");
+  const packEvt = JSON.stringify({ type: "checkout.session.completed", data: { object: { id: "cs_pack1", mode: "payment", payment_status: "paid", metadata: { telegram_id: "42", kind: "pack" } } } });
+  r = await callReq(webhook, hookReq(packEvt, stripeSig(packEvt))); assert.equal(r.code, 200);
+  r = await callReq(webhook, hookReq(packEvt, stripeSig(packEvt))); assert.equal(state.packs.length, 1, "the same session credits once");
+  assert.equal(state.packs[0].bought, 15); assert.equal(state.packs[0].telegram_id, 42);
+  r = await call(guide, { initData: good, question: "Čtvrtá" }); assert.equal(r.code, 200, JSON.stringify(r)); assert.equal(r.body.left, 0); assert.equal(r.body.packLeft, 14, "spent from the pack after the day's three");
+  assert.equal(state.usage["42|question" + Object.keys(state.usage).find(k => k.startsWith("42|question")).slice("42|question".length)], 3, "daily counter untouched");
+  r = await call(me, { initData: good }); assert.equal(r.body.pack.left, 14); assert.ok(r.body.pack.until); assert.equal(r.body.pack.canBuy, true);
+  state.packs[0].expires_at = new Date(Date.now() - 1000).toISOString();
+  r = await call(guide, { initData: good, question: "Pátá" }); assert.equal(r.code, 429, "expired pack does not count");
+  state.usage = {}; r = await call(guide, { initData: good, question: "Nový den" }); assert.equal(r.code, 200); assert.equal(r.body.left, 2); assert.equal(r.body.packLeft, 0);
+  const negEvt = JSON.stringify({ type: "checkout.session.completed", data: { object: { id: "cs_pack2", mode: "payment", payment_status: "paid", metadata: { telegram_id: "-1", kind: "pack" } } } });
+  r = await callReq(webhook, hookReq(negEvt, stripeSig(negEvt))); assert.ok(state.packs.some(p => p.telegram_id === -1), "e-mail accounts (negative id) are credited too");
+  delete process.env.STRIPE_PACK_PRICE_ID; state.packs = []; state.usage = {};
+  console.log("packs ok: offered at 429 only with a price, one-off checkout, credited once per session, spent after the daily three, expiry respected");
 
   // ---------- cron ----------
   const cron = require("../api/cron-morning");

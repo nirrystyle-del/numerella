@@ -6,6 +6,7 @@ const db = require("./_lib/supabase");
 const { ask, MODELS } = require("./_lib/claude");
 const { data, buildContext } = require("./_lib/knowledge");
 const { LIMITS, KIND, left } = require("./_lib/limits");
+const packs = require("./_lib/packs");
 
 module.exports = async function handler(req, res) {
   try {
@@ -16,7 +17,11 @@ module.exports = async function handler(req, res) {
 
     if (!(await db.hasActiveAccess(tid))) return res.status(402).json({ error: "Pro rozhovor s Numerellou je potřeba aktivní přístup." });
     const used = await db.getUsage(tid, KIND.questions);
-    if (used >= LIMITS.questions) return res.status(429).json({ error: "Dnešní otázky jsou vyčerpané. Numerella na Vás čeká zítra ráno." });
+    // the day's questions first, then a bought pack (lib/packs.js)
+    const fromPack = used >= LIMITS.questions;
+    if (fromPack && !(await packs.balance(tid)).left) {
+      return res.status(429).json({ error: "Dnešní otázky jsou vyčerpané. Numerella na Vás čeká zítra ráno.", pack: packs.enabled() ? packs.PACK : null });
+    }
 
     const profile = await db.getProfile(tid);
     if (!profile || !profile.birth_day) return res.status(400).json({ error: "Nejdříve si prosím vyplňte profil." });
@@ -31,11 +36,13 @@ module.exports = async function handler(req, res) {
     while (messages.length && messages[0].role !== "user") messages.shift();
 
     const answer = await ask({ system: data().system, messages, model: MODELS.guide, maxTokens: 900 });
-    const count = await db.bumpUsage(tid, KIND.questions);
+    let packLeft = null, count = used;
+    if (fromPack) packLeft = await packs.spendOne(tid); else count = await db.bumpUsage(tid, KIND.questions);
+    if (!fromPack) packLeft = (await packs.balance(tid)).left;
     await db.saveMessage(tid, "user", q);
     await db.saveMessage(tid, "assistant", answer);
     db.purgeOldMessages(tid).catch(e => console.error("purge", e.message));
-    return res.status(200).json({ answer, left: left("questions", count) });
+    return res.status(200).json({ answer, left: left("questions", count), packLeft: packLeft || 0 });
   } catch (e) {
     console.error("guide error", e);
     return res.status(500).json({ error: "Výklad se teď nepodařilo připravit. Zkuste to prosím za chvíli." });

@@ -7,7 +7,7 @@ import { tarotText, minorText, isMinor, cardName, cardSrc, dayLines, today } fro
 import { accordion } from "./components.js";
 import { parseDate, formatDate } from "./numerology.js";
 import { haptic, showBack, openLink, alert, shareToStory, downloadFile, shareLink } from "./telegram.js";
-import { chatLog, saveChat } from "./views/dnes.js";
+import { chatLog, saveChat, packLine } from "./views/dnes.js";
 import { koloValues } from "./views/kolo.js";
 import { QUESTIONS, answers as anketaAnswers, nextUnanswered } from "./views/anketa.js";
 import { energyName } from "./texts.js";
@@ -232,22 +232,32 @@ export const actions = {
     $("ans").innerHTML = `<div class="msg-n typing"><i></i><i></i><i></i></div>`;
     busy(btn, true, "…");
     try {
+      const dayLeft = limits().questionsLeft ?? limitTotal("questions"), pk = (S.me && S.me.pack) || {};
       const r = live() ? await api("/api/guide", { question })
-        : { answer: DEMO.answer, left: Math.max(0, (limits().questionsLeft ?? limitTotal("questions")) - 1) };
+        : { answer: DEMO.answer, left: Math.max(0, dayLeft - 1), packLeft: dayLeft > 0 ? (pk.left || 0) : Math.max(0, (pk.left || 0) - 1) };
       saveChat(t, [...chatLog(t), { q: question, a: r.answer }]);
       S.me.limits = { ...limits(), questionsLeft: r.left };
+      if (S.me.pack) S.me.pack = { ...S.me.pack, left: r.packLeft || 0 };
       if (stale(gen)) return;   // the person left the chat; the answer waits in the log
       $("ans").outerHTML = `<div class="msg-n">${paras(r.answer)}</div><div id="ans"></div>`;
       haptic("ok");
       $("qLeft").textContent = `${r.left} ze ${limitTotal("questions")} dnes`;
+      if ($("packBox")) $("packBox").innerHTML = packLine();
       busy(btn, false);
-      if (r.left <= 0) { btn.disabled = true; box.disabled = true; box.placeholder = "Další otázky zítra"; }
+      if (r.left <= 0 && !(r.packLeft > 0)) { btn.disabled = true; box.disabled = true; box.placeholder = "Další otázky zítra"; }
     } catch (e) {
       if (stale(gen)) return;
       busy(btn, false);
       $("ans").innerHTML = `<p class="err">${esc(e.message)}</p>`;
-      if (e.status === 429) btn.disabled = true;
+      if (e.status === 429) { btn.disabled = true; if ($("packBox")) $("packBox").innerHTML = packLine(); }
     }
+  },
+  /** One-off purchase of a pack of extra questions (Stripe Checkout, credited by the webhook). */
+  async packBuy(btn) {
+    if (!live()) { showError("V ukázce se balíček nekupuje. V aplikaci Vás tlačítko zavede k platbě."); return; }
+    busy(btn, true);
+    try { openLink((await api("/api/checkout", { kind: "pack" })).url); } catch (e) { showError(e.message); }
+    busy(btn, false);
   },
 
   /* ----- sharing the energy of the day ----- */

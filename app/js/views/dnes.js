@@ -81,8 +81,19 @@ function viewState(t, d, text) {
 export const chatLog = t => store.get("chat-" + t.key, []);
 export const saveChat = (t, log) => store.set("chat-" + t.key, log.slice(-10));
 
+/** The pack of extra questions: the line under the counter, and the offer once the day's questions are gone. */
+export function packLine() {
+  const pk = (S.me && S.me.pack) || {};
+  const left = limits().questionsLeft ?? limitTotal("questions");
+  if (pk.left > 0) return `<div class="counter pack-line">a ${pk.left} navíc z balíčku${pk.until ? ` do ${new Date(pk.until).toLocaleDateString("cs-CZ")}` : ""}</div>`;
+  if (left <= 0 && pk.canBuy) return `<div class="pack-offer"><p>Dnešní tři otázky jsou pryč. Když toho máte na srdci víc, přidám Vám ${pk.questions || 15} otázek na ${pk.days || 30} dní za ${esc(pk.price || "")}. Čerpají se až po těch denních.</p><button class="btn ghost" data-act="packBuy">Přidat ${pk.questions || 15} otázek ›</button></div>`;
+  return "";
+}
+
 function viewChat(t) {
-  const p = profile(), left = limits().questionsLeft ?? limitTotal("questions"), log = chatLog(t);
+  const p = profile(), log = chatLog(t);
+  const pk = (S.me && S.me.pack) || {};
+  const left = (limits().questionsLeft ?? limitTotal("questions")) + (pk.left > 0 ? 1 : 0);   // the pack keeps the composer open
   const hello = `Dobrý den${p.name ? ", " + esc(p.name) : ""}. Znám Vaši matici i dnešní energii ${t.dE}. ${esc(energyName(t.dE))}. Napište mi, co řešíte.`;
   const off = left <= 0 ? "disabled" : "";
   return `<div class="chat" id="chat"><div class="msg-n">${hello}</div>
@@ -91,5 +102,5 @@ function viewChat(t) {
     ${log.length ? "" : `<div class="ideas">${[...CHAT_IDEAS, ...people().slice(0, 2).map(p => `${p.name} a já: co se mezi námi děje?`)].map(q => `<button class="idea" data-q="${esc(q)}">${esc(q)}</button>`).join("")}</div>`}
     ${anketaCard("chat")}
     <div class="composer"><textarea id="q" maxlength="1500" rows="1" placeholder="${left > 0 ? "Napište Numerelle…" : "Další otázky zítra"}" ${off}></textarea><button class="send" data-act="ask" aria-label="Odeslat" ${off}>↑</button></div>
-    <div class="counter" id="qLeft" style="text-align:center">${left} ze ${limitTotal("questions")} dnes</div>`;
+    <div class="counter" id="qLeft" style="text-align:center">${limits().questionsLeft ?? limitTotal("questions")} ze ${limitTotal("questions")} dnes</div><div id="packBox">${packLine()}</div>`;
 }

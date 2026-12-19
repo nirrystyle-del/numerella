@@ -5,6 +5,7 @@
 const { authed } = require("./_lib/telegram");
 const db = require("./_lib/supabase");
 const plans = require("./_lib/plans");
+const packs = require("./_lib/packs");
 const V = require("./_lib/vzkaz");
 const { formatDate, pragueParts, pragueDate } = require("./_lib/dates");
 const { LIMITS, KIND, left } = require("./_lib/limits");
@@ -92,6 +93,7 @@ module.exports = async function handler(req, res) {
       letters: letters.map(l => ({ week_key: l.week_key, text: l.text, created_at: l.created_at })),
       letterWeek: week,
       plans: plans.available(),
+      pack: { ...(active ? await packs.balance(tid) : { left: 0, until: null }), questions: packs.PACK.questions, days: packs.PACK.days, price: packs.PACK.price, canBuy: packs.enabled() },
       vzkazy: V.rowsOut(vzkazy, (process.env.APP_URL || "").replace(/\/$/, ""))
     });
   } catch (e) {

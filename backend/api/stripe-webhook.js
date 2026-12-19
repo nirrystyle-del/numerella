@@ -6,9 +6,10 @@ const db = require("../lib/supabase");
 const { stripe, verifySignature } = require("../lib/stripe");
 const { readRaw } = require("../lib/body");
 const slots = require("../lib/slots");
+const packs = require("../lib/packs");
 
 const getSubscription = id => stripe(`subscriptions/${encodeURIComponent(id)}`, { method: "GET" });
-const telegramIdOf = sub => { const t = sub.metadata && sub.metadata.telegram_id; return t && /^\d+$/.test(String(t)) ? String(t) : null; };
+const telegramIdOf = sub => { const t = sub.metadata && sub.metadata.telegram_id; return t && /^-?\d+$/.test(String(t)) ? String(t) : null; };   // negative = e-mail account
 
 async function saveAccess(subscription, statusOverride) {
   const telegramId = telegramIdOf(subscription);
@@ -52,6 +53,14 @@ async function processEvent(event) {
   const subId = typeof obj.subscription === "string" ? obj.subscription : obj.subscription?.id;
   switch (event.type) {
     case "checkout.session.completed":
+      // a pack of questions: one-off payment, credited once per session
+      if (obj.mode === "payment" && obj.metadata && obj.metadata.kind === "pack" && obj.payment_status === "paid") {
+        const tid = telegramIdOf(obj);
+        if (tid) await packs.credit(tid, obj.id);
+        break;
+      }
+      if (subId) await saveAccess(await getSubscription(subId));
+      break;
     case "invoice.paid":
       if (subId) await saveAccess(await getSubscription(subId));
       break;

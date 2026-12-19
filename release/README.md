@@ -28,6 +28,7 @@ The cron skips negative ids (no bot to message).
 | `/api/vzkaz` | `{action: "create" \| "list" \| "hide" \| "show" \| "delete", label?, id?}` | Anketa pro blízké, the app side: a link per close person (subscribers, 10 open at once), the answers that came back, hide or delete |
 | `/api/vzkaz-public` | `{token, action: "info" \| "send", answers?, date?}` | the public page for the close person: no Telegram, token only; `info` → first name, label, questions with the person's word forms; `send` stores the answers once (2 at least, 600 chars each) and the optional birth date |
 | `/api/ucet` | `{action: "start", email}` / `{action: "verify", email, code}` / `{action: "delete", initData\|session}` | e-mail sign-in: `start` mails a six-digit code (15 min, 5 codes an hour, hash only stored in `kody`); `verify` → `{session, email}` and creates `ucty` + `users` rows; `delete` cancels an open Stripe subscription, wipes every row of the person and the account (works for Telegram users too) |
+| `/api/checkout` kind `pack` | `{kind: "pack"}` | one-off Checkout (mode payment) for a pack of extra questions; the webhook credits `balicky` on `checkout.session.completed` (metadata kind=pack), once per session. Spent in `/api/guide` only after the day's questions; `/api/me` returns `pack: {left, until, questions, days, price, canBuy}` |
 | `/api/zustat` | `{action: "offer" \| "accept"}` | the offer before cancelling: `offer` → `{eligible, percent, periods, left}` (50 % on a monthly plan, 30 % on longer, at most `OFFER_LIMIT` per 365 days, never on a subscription that already has a discount or is set to cancel); `accept` creates a repeating Stripe coupon for `OFFER_MONTHS` periods, puts it on the subscription and records it in `nabidky` |
 | `/api/stripe-webhook` | Stripe event (raw body) | signature checked, subscription re-fetched from Stripe, access and `users.extra_slots` mirrored |
 | `/api/cron-morning?slot=morning\|evening\|sunday` | GET, `Authorization: Bearer CRON_SECRET` | Telegram messages: 8:00 energy of the day, 21:00 "Jak Vám dnes bylo?", Sunday 19:00 "dopis je připravený"; runs outside their Prague hour do nothing |
@@ -49,6 +50,8 @@ Optional:
   subscription as an item whose quantity is the number of extra slots. Without it the button is hidden.
   `SLOT_PRICE_TEXT` (`90 Kč měsíčně`): the price as shown in the app.
 - `QUESTION_LIMIT` (3), `SPREAD_LIMIT` (3), `SINGLE_LIMIT` (1), `FREE_PEOPLE_SLOTS` (3).
+- `STRIPE_PACK_PRICE_ID` (a one-time price, e.g. 50 Kč / 2 €), `PACK_QUESTIONS` (15), `PACK_DAYS` (30), `PACK_PRICE_TEXT` ("50 Kč / 2 €"):
+  the pack of extra questions. Without the price id the app never offers it.
 - `RESEND_API_KEY`, `MAIL_FROM` (`Numerella <numerella@maticeosudu.cz>`, a domain verified in Resend): the sign-in
   e-mails. Without the key `/api/ucet start` answers 503 and the app says sign-in by e-mail is not switched on yet.
   `SESSION_SECRET` (any long random string; until set, a key derived from the bot token is used), `SESSION_DAYS` (180).
@@ -73,7 +76,7 @@ reading. Refresh the copies by copying the generators' `data/*.js` and `calculat
 `sql/001_numerella.sql` (usage, messages, kolo), `002_profile.sql` (notify, comment, unique keys),
 `003_lockdown.sql` (row level security everywhere, anon locked out, atomic `bump_usage`, checks),
 `004_anketa.sql`, `005_blizci.sql` (close people, `users.extra_slots`), `006_dny.sql` (lived days,
-letters, evening/sunday bookkeeping), `007_spojeni.sql` (the shared day line), `008_nabidky.sql` (offers before cancelling), `009_vzkazy.sql` (Anketa pro blízké), `010_ucty.sql` (e-mail accounts and sign-in codes, `users.email`). All are safe to re-run. The `users` and `subscriptions` tables
+letters, evening/sunday bookkeeping), `007_spojeni.sql` (the shared day line), `008_nabidky.sql` (offers before cancelling), `009_vzkazy.sql` (Anketa pro blízké), `010_ucty.sql` (e-mail accounts and sign-in codes, `users.email`), `011_balicky.sql` (packs of extra questions). All are safe to re-run. The `users` and `subscriptions` tables
 come from the site and keep their data.
 
 ## Cron

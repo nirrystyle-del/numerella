@@ -3,12 +3,14 @@
 // only from the verified Telegram initData, never from the request body or query string.
 // kind "slot" / "slot_remove": one more (one less) monthly place for a close person on the existing
 // subscription; no Checkout page, the card on file is charged for the rest of the month.
+// kind "pack": a one-off Checkout for a pack of extra questions (lib/packs.js); subscribers only.
 const { authed } = require("./_lib/telegram");
 const { stripe } = require("./_lib/stripe");
 const db = require("./_lib/supabase");
 const slots = require("./_lib/slots");
 const { FREE_SLOTS } = require("./_lib/blizci");
 const plans = require("./_lib/plans");
+const packs = require("./_lib/packs");
 
 async function slotChange(res, tid, kind) {
   if (!slots.slotPriceId()) return res.status(400).json({ error: "Další místa pro blízké zatím nejde přidat." });
@@ -30,12 +32,35 @@ async function slotChange(res, tid, kind) {
   return res.status(200).json({ slots: FREE_SLOTS + now, extra: now });
 }
 
+/** One-off payment for a pack of questions; the webhook credits it on checkout.session.completed. */
+async function packCheckout(res, tid, user, via) {
+  if (!packs.enabled()) return res.status(400).json({ error: "Další otázky zatím nejde přikoupit." });
+  if (!(await db.hasActiveAccess(tid))) return res.status(402).json({ error: "Balíček otázek je doplněk k předplatnému." });
+  const appUrl = (process.env.APP_URL || "").replace(/\/$/, "");
+  const sub = await db.getSubscription(tid);
+  const bot = process.env.BOT_LINK ? `&bot=${encodeURIComponent(process.env.BOT_LINK)}` : "";
+  const params = new URLSearchParams();
+  params.append("mode", "payment");
+  params.append("line_items[0][price]", packs.priceId());
+  params.append("line_items[0][quantity]", "1");
+  params.append("success_url", via === "email" ? `${appUrl}/?platba=ok` : `${appUrl}/platba.html?stav=ok${bot}`);
+  params.append("cancel_url", via === "email" ? `${appUrl}/?platba=zruseno` : `${appUrl}/platba.html?stav=zruseno${bot}`);
+  params.append("client_reference_id", tid);
+  params.append("metadata[telegram_id]", tid);
+  params.append("metadata[kind]", "pack");
+  if (sub && sub.stripe_customer_id) params.append("customer", sub.stripe_customer_id);
+  else if (via === "email" && user.email) params.append("customer_email", user.email);
+  const session = await stripe("checkout/sessions", { params });
+  return res.status(200).json({ url: session.url });
+}
+
 module.exports = async function handler(req, res) {
   try {
     const a = await authed(req, res); if (!a) return;
     const { tid, body, user, via } = a;
     const kind = body.kind || "subscription";
     if (kind === "slot" || kind === "slot_remove") return slotChange(res, tid, kind);
+    if (kind === "pack") return packCheckout(res, tid, user, via);
 
     const plan = plans.priceFor(body.plan);
     const priceId = plan.priceId;
