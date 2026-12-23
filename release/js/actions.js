@@ -390,6 +390,8 @@ export const actions = {
     try { openLink((await api("/api/customer-portal")).url); } catch (e) { showError(e.message); }
     busy(btn, false);
   },
+  openChat() { openTab("numerella"); },
+  openObdobi() { openTab("obdobi"); },
   /* ----- Numerella's introductions and the first week ----- */
   introOk(btn) { markSeen(btn.dataset.key); haptic("light"); render(); },
   journeySkip(btn) { markSeen("j:" + btn.dataset.key); render(); },

@@ -19,11 +19,18 @@ export function viewDnes(t) {
   const lock = isActive() ? "" : ' <span class="lk">🔒</span>';
   const dots = `<div class="dots" role="group" aria-label="Části dne">` +
     DAY_PARTS.map(([k, label]) => `<button class="dot" data-part="${k}" id="p-${k}"><i></i>${label}${lock}</button>`).join("") + `</div>`;
-  const ask = isActive() ? `<button class="ask-quiet" data-part="ask">Zeptat se Numerelly</button>` : "";
+  const ask = isActive() ? `<button class="ask-quiet" data-act="openChat">Zeptat se Numerelly</button>` : "";
+  // the first look at today: the number rises, the fan unfolds (once per day on this device)
+  const fresh = store.get("dayseen") !== t.key; if (fresh) store.set("dayseen", t.key);
   const share = `<button class="share-q" data-act="shareOpen" aria-expanded="false" aria-controls="shareSheet">Sdílet energii dne</button><div class="share-sheet" id="shareSheet" hidden>
       <button class="idea" data-act="shareStory">Do příběhu v Telegramu</button><button class="idea" data-act="shareSave">Uložit obrázek pro Instagram</button></div>`;
-  return `<div class="dayb"><div class="num">${d}</div><div class="nm">${esc(text.name)}</div><p class="t">${esc(message)}</p>${fan(t)}${dots}${introCard("dnes")}${journeyCard(days().length)}${anketaCard("dnes")}${dnesTeasers(t)}${ask}${share}</div>` +
+  return `<div class="dayb${fresh ? " fresh" : ""}"><div class="num">${d}</div><div class="nm">${esc(text.name)}</div><p class="t">${esc(message)}</p>${fan(t)}${dots}${introCard("dnes")}${journeyCard(days().length)}${anketaCard("dnes")}${dnesTeasers(t)}${ask}${share}</div>` +
     (isActive() ? "" : `<div style="margin-top:34px">${lockBox("Části dne podle Vaší matice a rozhovor s Numerellou jsou v předplatném.")}</div>`);
+}
+
+/** The Numerella tab: the conversation as a screen of its own. */
+export function viewChatScreen(t) {
+  return `<div class="part-page chat-page"><div class="part-head chat-head">${AVATAR}<h1 class="hello">Numerella</h1></div>${isActive() ? viewChat(t) : lockBox("Rozhovor s Numerellou je v předplatném. Zná Vaši matici, dnešní energii i to, co jí o sobě řeknete.")}</div>`;
 }
 
 /** Until the questionnaire is done, Dnes carries a visible invitation; in the chat it stays small. */

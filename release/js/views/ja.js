@@ -33,6 +33,7 @@ export function viewJa(t) {
     ${card("openDopis", "Nedělní dopisy", mail ? `${mail} ${mail === 1 ? "dopis" : mail < 5 ? "dopisy" : "dopisů"}` : "První přijde v neděli večer", { locked: !paid })}
     ${card("openKolo", "Kolo rovnováhy", koloState, { locked: !paid })}
     ${card("openVzkazy", "Anketa pro blízké", received().length ? `${received().length} ${received().length === 1 ? "vzkaz" : received().length < 5 ? "vzkazy" : "vzkazů"} o Vás` : vzkazy().length ? "Odkaz čeká na odpověď" : "Co o Vás vidí blízcí", { locked: !paid })}
+    ${card("openObdobi", "Měsíc a rok", `Měsíc ${t.mE} · rok ${t.yE}`)}
     ${card("openProfile", "Profil a předplatné", paid ? "Předplatné je aktivní" : `${PRICE} měsíčně`)}
   </div>`;
 }
