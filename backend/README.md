@@ -15,7 +15,7 @@ The cron skips negative ids (no bot to message).
 |---|---|---|
 | `/api/me` | | profile, access, limits, latest wheel, questionnaire answers, close people, slots, lived days, letters, `letterWeek`; creates the users row and marks today as lived |
 | `/api/profile` | `{name, date "DD.MM.RRRR", sex "z"/"m", notify}` | `{profile}`; the birth date may change once in 30 days (409 with `daysLeft`) |
-| `/api/guide` | `{question}` | `{answer, left}`; subscribers, `QUESTION_LIMIT` per Prague day |
+| `/api/guide` | `{question}` | `{answer, left}`; subscribers, `QUESTION_LIMIT` per Prague day With `stream: true` the answer comes as `text/event-stream` (`data: {t}` pieces, then `data: {done,left,packLeft}`); the app uses this, the JSON form stays for other callers |
 | `/api/spread` | `{type, question?, partnerDob?, optA?, optB?}` | `{cards, reading, kind, left}`; `jedna` counts against `SINGLE_LIMIT` per day, the rest against `SPREAD_LIMIT` per ISO week |
 | `/api/kolo` | `{values: {sphere: 0..100}}` | `{saved, comment}`; one Numerella comment per calendar month |
 | `/api/anketa` | `{answers: {id: text}}` | `{answers, answered, total}`; merged, empty value deletes, free for everyone |

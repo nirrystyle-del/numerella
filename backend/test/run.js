@@ -35,6 +35,14 @@ global.fetch = async (url, opt = {}) => {
   const method = opt.method || "GET";
   if (url.startsWith("https://api.anthropic.com")) {
     const body = JSON.parse(opt.body); state.claudeCalls.push(body);
+    if (body.stream) {
+      // the reply in three SSE pieces, a dash split across two of them
+      const parts = state.claudeStreamParts || [state.claudeReply.slice(0, 12), state.claudeReply.slice(12, 30), state.claudeReply.slice(30)];
+      const sse = parts.map(t => `event: content_block_delta\ndata: ${JSON.stringify({ type: "content_block_delta", delta: { type: "text_delta", text: t } })}\n\n`).join("") + "event: message_stop\ndata: {\"type\":\"message_stop\"}\n\n";
+      const enc = new TextEncoder(); let sent = false;
+      const stream = new ReadableStream({ pull(c) { if (sent) { c.close(); return; } sent = true; c.enqueue(enc.encode(sse)); } });
+      return { ok: true, status: 200, body: stream, json: async () => ({}) };
+    }
     return ok({ content: [{ type: "text", text: state.claudeReply }] });
   }
   if (url.startsWith("https://api.stripe.com")) {
@@ -69,14 +77,15 @@ global.fetch = async (url, opt = {}) => {
   state.sbCalls.push({ table, method, url, body: opt.body });
   const tid = eqv(u, "telegram_id");
   const body = opt.body ? JSON.parse(opt.body) : null;
-  if (method === "DELETE" && tid && ["usage", "messages", "kolo", "anketa", "blizci", "dny", "dopisy", "nabidky", "subscriptions", "users"].includes(table)) {
+  const onlyTid = [...u.searchParams.keys()].every(k => k === "telegram_id");
+  if (method === "DELETE" && tid && onlyTid && ["usage", "messages", "kolo", "anketa", "blizci", "dny", "dopisy", "nabidky", "subscriptions", "users"].includes(table)) {
     state.deleted.push(table + ":" + tid);
     if (table === "users") delete state.users[tid];
     if (table === "subscriptions") delete state.subs[tid];
     if (table === "messages") state.messages = state.messages.filter(m => String(m.telegram_id) !== tid);
     return ok(null, 204);
   }
-  if (method === "DELETE" && tid && table === "vzkazy" && !eqv(u, "id")) { state.deleted.push("vzkazy:" + tid); state.vzkazy = state.vzkazy.filter(r => String(r.telegram_id) !== tid); return ok(null, 204); }
+  if (method === "DELETE" && tid && onlyTid && table === "vzkazy") { state.deleted.push("vzkazy:" + tid); state.vzkazy = state.vzkazy.filter(r => String(r.telegram_id) !== tid); return ok(null, 204); }
   if (table === "balicky") {
     const id = eqv(u, "id"), sess = eqv(u, "stripe_session");
     if (method === "POST") { state.packs.push({ id: ++state.packId, ...body }); return ok(null, 201); }
@@ -191,7 +200,12 @@ global.fetch = async (url, opt = {}) => {
 };
 
 function fakeRes(resolve) {
-  return { code: 200, status(c) { this.code = c; return this; }, json(b) { resolve({ code: this.code, body: b }); }, send(b) { resolve({ code: this.code, body: b }); } };
+  return {
+    code: 200, headers: {}, chunks: [], headersSent: false,
+    status(c) { this.code = c; return this; }, setHeader(k, v) { this.headers[k.toLowerCase()] = v; },
+    json(b) { resolve({ code: this.code, body: b }); }, send(b) { resolve({ code: this.code, body: b }); },
+    write(c) { this.headersSent = true; this.chunks.push(String(c)); }, end() { resolve({ code: this.code, body: { stream: this.chunks.join("") }, headers: this.headers }); }
+  };
 }
 const call = (handler, body, extra = {}) => new Promise((resolve, reject) => { Promise.resolve(handler({ method: "POST", body, headers: {}, ...extra }, fakeRes(resolve))).catch(reject); });
 const callReq = (handler, req) => new Promise((resolve, reject) => { Promise.resolve(handler(req, fakeRes(resolve))).catch(reject); });
@@ -234,7 +248,20 @@ const noDash = s => assert.ok(!/[—–]/.test(s), "dash must be removed: " + s)
   process.env.FREE_ACCESS_IDS = "42"; state.active = false; state.usage = {};
   r = await call(guide, { initData: good, question: "x" }); assert.equal(r.code, 200, "free id has access without subscription");
   delete process.env.FREE_ACCESS_IDS; state.active = true; state.usage = {};
-  console.log("guide ok: limit per day, 402 without access, free ids, question inside <otazka>");
+  // streamed answer: pieces arrive as SSE, dashes cleaned across a chunk border, the final event carries the counters
+  state.usage = {}; const savedReply = state.claudeReply;
+  state.claudeReply = "Dnes je dobrý den, abyste řekla ano. Pozor na 5–7 slov navíc.";
+  state.claudeStreamParts = ["Dnes je dobrý den ", "— abyste řekla ano. Pozor na 5", "–7 slov navíc."];
+  r = await call(guide, { initData: good, question: "Mám říct ano?", stream: true });
+  assert.equal(r.code, 200); assert.ok(r.headers["content-type"].startsWith("text/event-stream"), "event stream");
+  const events = r.body.stream.split("\n\n").filter(Boolean).map(l => JSON.parse(l.replace(/^data: /, "")));
+  const streamed = events.filter(e => e.t).map(e => e.t).join("");
+  noDash(streamed); assert.ok(streamed.includes("den, abyste") && streamed.includes("5-7 slov"), streamed);
+  const fin = events[events.length - 1]; assert.equal(fin.done, true); assert.equal(fin.left, 2);
+  assert.equal(state.claudeCalls[state.claudeCalls.length - 1].stream, true);
+  const lastMsg = state.messages[state.messages.length - 1]; assert.ok(lastMsg && lastMsg.role === "assistant" && lastMsg.content === streamed.trim(), "the streamed text is what gets saved: " + JSON.stringify(lastMsg));
+  state.claudeReply = savedReply; delete state.claudeStreamParts; state.usage = {};
+  console.log("guide ok: limit per day, 402 without access, free ids, question inside <otazka>, streamed answer");
 
   // ---------- spread ----------
   const spread = require("../api/spread");

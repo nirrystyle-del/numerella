@@ -810,3 +810,7 @@ body.public { background: var(--bg); }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
   .app > .hero-bg { opacity: 1; }
 }
+
+/* the answer being written: a soft caret at its end */
+@keyframes caret { 0%, 100% { opacity: .2; } 50% { opacity: 1; } }
+.msg-n .caret { display: inline-block; width: .5em; height: .9em; margin-left: 2px; vertical-align: -0.1em; border-radius: 2px; background: var(--champagne); animation: caret .9s ease-in-out infinite; }

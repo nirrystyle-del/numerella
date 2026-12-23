@@ -1,9 +1,9 @@
-// POST /api/guide  { initData, question }
+// POST /api/guide  { initData, question, stream? }   stream: true answers as text/event-stream (data: {t} pieces, then data: {done,left,packLeft})
 // Numerella answers a question in Nina's voice: with the person's matrix, today's energies, what
 // they wrote about themselves and their close people. Subscribers only, LIMITS.questions per day.
 const { authed } = require("./_lib/telegram");
 const db = require("./_lib/supabase");
-const { ask, MODELS } = require("./_lib/claude");
+const { ask, askStream, MODELS } = require("./_lib/claude");
 const { data, buildContext } = require("./_lib/knowledge");
 const { LIMITS, KIND, left } = require("./_lib/limits");
 const packs = require("./_lib/packs");
@@ -35,16 +35,36 @@ module.exports = async function handler(req, res) {
     // The API needs the first message from the user and roles alternating.
     while (messages.length && messages[0].role !== "user") messages.shift();
 
-    const answer = await ask({ system: data().system, messages, model: MODELS.guide, maxTokens: 900 });
+    let answer;
+    const streaming = body.stream === true && typeof res.write === "function";
+    if (streaming) {
+      res.status(200);
+      res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
+      res.setHeader("Cache-Control", "no-cache, no-transform");
+      res.setHeader("X-Accel-Buffering", "no");
+      try {
+        answer = await askStream({ system: data().system, messages, model: MODELS.guide, maxTokens: 900, onText: piece => res.write(`data: ${JSON.stringify({ t: piece })}\n\n`) });
+      } catch (e) {
+        console.error("guide stream", e.message);
+        res.write(`data: ${JSON.stringify({ error: "Výklad se teď nepodařilo dokončit. Zkuste to prosím za chvíli." })}\n\n`);
+        return res.end();
+      }
+      if (!answer) { res.write(`data: ${JSON.stringify({ error: "Numerella teď neodpověděla. Zkuste to prosím znovu." })}\n\n`); return res.end(); }
+    } else {
+      answer = await ask({ system: data().system, messages, model: MODELS.guide, maxTokens: 900 });
+    }
     let packLeft = null, count = used;
     if (fromPack) packLeft = await packs.spendOne(tid); else count = await db.bumpUsage(tid, KIND.questions);
     if (!fromPack) packLeft = (await packs.balance(tid)).left;
     await db.saveMessage(tid, "user", q);
     await db.saveMessage(tid, "assistant", answer);
     db.purgeOldMessages(tid).catch(e => console.error("purge", e.message));
-    return res.status(200).json({ answer, left: left("questions", count), packLeft: packLeft || 0 });
+    const result = { answer, left: left("questions", count), packLeft: packLeft || 0 };
+    if (streaming) { res.write(`data: ${JSON.stringify({ done: true, left: result.left, packLeft: result.packLeft })}\n\n`); return res.end(); }
+    return res.status(200).json(result);
   } catch (e) {
     console.error("guide error", e);
+    if (res.headersSent) { try { res.write(`data: ${JSON.stringify({ error: "Výklad se teď nepodařilo dokončit." })}\n\n`); } catch { /* gone */ } return res.end(); }
     return res.status(500).json({ error: "Výklad se teď nepodařilo připravit. Zkuste to prosím za chvíli." });
   }
 };

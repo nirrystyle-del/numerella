@@ -67,4 +67,59 @@ async function ask({ system, messages, model, maxTokens = 900 }) {
   throw last;
 }
 
-module.exports = { ask, MODELS, cleanDashes };
+/**
+ * The same call, streamed: onText(piece) gets the answer as it is written, dashes already cleaned.
+ * Resolves with the whole cleaned text. No retry mid-stream; a failure before the first byte retries once like ask().
+ */
+async function askStream({ system, messages, model, maxTokens = 900, onText }) {
+  const key = process.env.ANTHROPIC_API_KEY;
+  if (!key) throw new Error("Missing ANTHROPIC_API_KEY");
+  const payload = {
+    model, max_tokens: maxTokens, stream: true,
+    system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }],
+    messages
+  };
+  let r, last;
+  for (let attempt = 0; attempt < 2 && !r; attempt++) {
+    try {
+      const res = await fetch(API, { method: "POST", headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" }, body: JSON.stringify(payload) });
+      if (res.ok && res.body) { r = res; break; }
+      const data = await res.json().catch(() => ({}));
+      last = new Error(data.error?.message || `Claude API ${res.status}`);
+      if (res.status !== 429 && res.status < 500) throw last;
+    } catch (e) {
+      last = e;
+      if (!/fetch failed|ECONN|ETIMEDOUT|socket|Claude API (429|5\d\d)|rate|overloaded/i.test(String(e.message))) throw e;
+    }
+    await sleep(800);
+  }
+  if (!r) throw last;
+
+  const reader = r.body.getReader(), dec = new TextDecoder();
+  let buf = "", raw = "", carry = "", out = "";
+  const flush = (final) => {
+    // dashes are cleaned on text with a little carry-over, so a dash split between two chunks is still caught
+    const text = cleanDashes(carry + raw); raw = "";
+    const keep = final ? 0 : Math.min(3, text.length);
+    const piece = text.slice(0, text.length - keep); carry = text.slice(text.length - keep);
+    if (piece) { out += piece; if (onText) onText(piece); }
+  };
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buf += dec.decode(value, { stream: true });
+    let i;
+    while ((i = buf.indexOf("\n\n")) >= 0) {
+      const ev = buf.slice(0, i); buf = buf.slice(i + 2);
+      const line = ev.split("\n").find(l => l.startsWith("data:"));
+      if (!line) continue;
+      let d; try { d = JSON.parse(line.slice(5).trim()); } catch { continue; }
+      if (d.type === "content_block_delta" && d.delta && d.delta.type === "text_delta") { raw += d.delta.text; flush(false); }
+      else if (d.type === "error") throw new Error(d.error?.message || "Claude stream error");
+    }
+  }
+  flush(true);
+  return out.trim();
+}
+
+module.exports = { ask, askStream, MODELS, cleanDashes };

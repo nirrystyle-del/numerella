@@ -2,7 +2,7 @@
 import { S, store, limits, limitTotal, profile, isActive, live } from "./state.js";
 import { SPREADS, DEEP_READING_URL, BOT_LINK, DEMO, LIVE_HOST } from "./config.js";
 import { $, esc, paras, busy } from "./util.js";
-import { api, apiOpen } from "./api.js";
+import { api, apiOpen, apiStream } from "./api.js";
 import { tarotText, minorText, isMinor, cardName, cardSrc, dayLines, today } from "./texts.js";
 import { accordion } from "./components.js";
 import { parseDate, formatDate } from "./numerology.js";
@@ -233,8 +233,22 @@ export const actions = {
     busy(btn, true, "…");
     try {
       const dayLeft = limits().questionsLeft ?? limitTotal("questions"), pk = (S.me && S.me.pack) || {};
-      const r = live() ? await api("/api/guide", { question })
-        : { answer: DEMO.answer, left: Math.max(0, dayLeft - 1), packLeft: dayLeft > 0 ? (pk.left || 0) : Math.max(0, (pk.left || 0) - 1) };
+      // the answer is written into the bubble as it arrives from the server (demo: word by word from the sample)
+      let text = "";
+      const show = piece => {
+        if (stale(gen)) return;
+        text += piece;
+        const a = $("ans"); if (!a) return;
+        if (!a.querySelector(".stream")) a.innerHTML = `<div class="msg-n stream"></div>`;
+        a.querySelector(".stream").innerHTML = paras(text) + `<i class="caret"></i>`;
+      };
+      let r;
+      if (live()) { const fin = await apiStream("/api/guide", { question }, show); r = { ...fin, answer: text.trim() }; }
+      else {
+        const words = DEMO.answer.split(" ");
+        for (let i = 0; i < words.length; i++) { show((i ? " " : "") + words[i]); await new Promise(res => setTimeout(res, 28)); if (stale(gen)) return; }
+        r = { answer: DEMO.answer, left: Math.max(0, dayLeft - 1), packLeft: dayLeft > 0 ? (pk.left || 0) : Math.max(0, (pk.left || 0) - 1) };
+      }
       saveChat(t, [...chatLog(t), { q: question, a: r.answer }]);
       S.me.limits = { ...limits(), questionsLeft: r.left };
       if (S.me.pack) S.me.pack = { ...S.me.pack, left: r.packLeft || 0 };
