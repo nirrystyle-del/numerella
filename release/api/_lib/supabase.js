@@ -135,6 +135,13 @@ async function getSpojeni(key) {
 }
 const saveSpojeni = (key, text) => upsert("spojeni", "key", { key, text, created_at: new Date().toISOString() });
 
+/* ---------- "Co je mezi Vámi": one text per close person (sql/012) ---------- */
+async function getPara(telegramId, slot) {
+  const rows = await sb(`pary?telegram_id=eq.${q(telegramId)}&slot=eq.${Number(slot)}&select=pair_key,text,zones`);
+  return rows && rows[0] ? rows[0] : null;
+}
+const savePara = (telegramId, slot, row) => upsert("pary", "telegram_id,slot", { telegram_id: Number(telegramId), slot: Number(slot), ...row, created_at: new Date().toISOString() });
+
 /* ---------- offers before cancelling ---------- */
 async function countOffers(telegramId, sinceIso) {
   const rows = await sb(`nabidky?telegram_id=eq.${q(telegramId)}&created_at=gte.${q(sinceIso)}&select=id`);
@@ -188,7 +195,7 @@ const patchCode = (email, patch) => sb(`kody?email=eq.${q(email)}`, { method: "P
 const deleteCode = email => sb(`kody?email=eq.${q(email)}`, { method: "DELETE" });
 
 /** Everything a person left behind, table by table. The subscriptions row goes last. */
-const USER_TABLES = ["usage", "messages", "kolo", "anketa", "blizci", "dny", "dopisy", "nabidky", "vzkazy", "balicky", "subscriptions", "users"];
+const USER_TABLES = ["usage", "messages", "kolo", "anketa", "blizci", "pary", "dny", "dopisy", "nabidky", "vzkazy", "balicky", "subscriptions", "users"];
 async function deleteUserData(telegramId) {
   for (const t of USER_TABLES) await sb(`${t}?telegram_id=eq.${q(telegramId)}`, { method: "DELETE" });
 }
@@ -209,6 +216,6 @@ module.exports = {
   getUsage, bumpUsage, recentMessages, messagesSince, saveMessage, purgeOldMessages,
   getAnketa, saveAnketa, getPeople, savePerson, patchPerson,
   getDays, getDay, getDaysBetween, touchDay, saveDay, getLetters, getLetter, saveLetter,
-  getSpojeni, saveSpojeni, countOffers, saveOffer,
+  getSpojeni, saveSpojeni, getPara, savePara, countOffers, saveOffer,
   getVzkazy, getVzkazByToken, createVzkaz, patchVzkaz, answerVzkaz, deleteVzkaz
 };

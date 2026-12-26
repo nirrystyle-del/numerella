@@ -23,6 +23,7 @@ const FLOWS = {
   anketa: ["", ["#t-matice", '[data-act="anketaOpen"]']], anketaQ: ["", ["#t-matice", '[data-act="anketaOpen"]', '[data-act="anketaStart"]']],
   blizci: ["", ["#t-matice", '[data-part="blizci"]']], blform: ["", ["#t-matice", '[data-part="blizci"]', ".bl-row"]],
   blsaved: ["", ["#t-matice", '[data-part="blizci"]', ".bl-row", ["fill", "#bn", "Máma"], '[data-rel="matka"]', ["fill", "#bd", "03.05.1965"], '[data-act="blizciSave"]']],
+  osoba: ["", ["#t-matice", '[data-part="blizci"]', ".bl-row", ["fill", "#bn", "Máma"], '[data-rel="matka"]', ["fill", "#bd", "03.05.1965"], '[data-act="blizciSave"]', '.bl-row[data-act="blizciOpen"]', ["wait", 1000]]],
   cesta: ["", ["#t-matice", '[data-part="cesta"]']],
   vdnes: ["", [], 20], vecer: ["", ["#t-ja", '.ja-card[data-act="openCesta"]', '[data-act="openVecer"]'], 20],
   vsaved: ["", ["#t-ja", '.ja-card[data-act="openCesta"]', '[data-act="openVecer"]', ["fill", "#veNote", "Celý den v práci, večer jsem si zacvičila a je mi líp."], '[data-act="vecerSave"]'], 20],

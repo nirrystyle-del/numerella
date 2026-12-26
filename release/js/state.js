@@ -15,6 +15,9 @@ export const store = {
 };
 
 const savedTab = store.get("tab", "dnes");
+// where the person was when the app closed: back there within half an hour, otherwise Dnes
+const savedPos = store.get("pos", null);
+const recent = savedPos && Date.now() - (savedPos.at || 0) < 30 * 60 * 1000 ? savedPos : null;
 
 /**
  * mode     "tg" inside Telegram, "web" signed in by e-mail outside Telegram, "demo" in a normal browser
@@ -33,9 +36,9 @@ export const S = {
   session: store.get("session", ""),
   login: null,
   me: null,
-  tab: savedTab === "kolo" ? "ja" : savedTab,
-  sub: null,
-  per: "m",
+  tab: recent ? recent.tab : (savedTab === "kolo" ? "ja" : savedTab),
+  sub: recent ? recent.sub : null,
+  per: recent && recent.per ? recent.per : "m",
   spread: store.get("spread", "tri"),
   onboarding: null,
   reveal: false,
@@ -43,6 +46,8 @@ export const S = {
   anketa: false,   // the questionnaire "O mně" is open
   anketaAt: null,  // null = intro, "list" = all answers, number = question index
   blizciEdit: null, // slot being edited on the Blízcí page
+  blizciOpen: null, // slot whose person page ("Co je mezi Vámi") is open
+  pary: {},         // slot -> { loading } | { text, zones } | { error }
   slotAsk: null,    // "add" | "remove": confirmation before a monthly slot changes
   dopis: null,      // {loading} or the letter being shown
   vecerEditing: false,

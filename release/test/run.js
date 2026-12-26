@@ -25,7 +25,7 @@ function sign(user, token = process.env.TELEGRAM_BOT_TOKEN, authDate = Math.floo
 const state = {
   usage: {}, messages: [], active: true, claudeCalls: [], claudeReply: "Milá Lucie, dnešní energie — testovací odpověď v rozmezí 5–7 dní.",
   users: { 42: { telegram_id: 42, display_name: "Lucie", birth_day: 14, birth_month: 9, birth_year: 1992, sex: "z" } },
-  subs: {}, kolo: {}, anketa: {}, blizci: {}, dny: {}, dopisy: {}, spojeni: {}, nabidky: [], vzkazy: [], vzkazId: 0, stripeCalls: [], tgCalls: [], tgFail: {}, sbCalls: [],
+  subs: {}, kolo: {}, anketa: {}, blizci: {}, pary: {}, dny: {}, dopisy: {}, spojeni: {}, nabidky: [], vzkazy: [], vzkazId: 0, stripeCalls: [], tgCalls: [], tgFail: {}, sbCalls: [],
   stripeSubStatus: null, stripeSubTid: null, slotQty: 0, ucty: [], uctyId: 0, kody: {}, mails: [], deleted: [], packs: [], packId: 0
 };
 const eqv = (u, k) => { const v = u.searchParams.get(k); return v && v.startsWith("eq.") ? v.slice(3) : null; };
@@ -78,7 +78,7 @@ global.fetch = async (url, opt = {}) => {
   const tid = eqv(u, "telegram_id");
   const body = opt.body ? JSON.parse(opt.body) : null;
   const onlyTid = [...u.searchParams.keys()].every(k => k === "telegram_id");
-  if (method === "DELETE" && tid && onlyTid && ["usage", "messages", "kolo", "anketa", "blizci", "dny", "dopisy", "nabidky", "subscriptions", "users"].includes(table)) {
+  if (method === "DELETE" && tid && onlyTid && ["usage", "messages", "kolo", "anketa", "blizci", "pary", "dny", "dopisy", "nabidky", "subscriptions", "users"].includes(table)) {
     state.deleted.push(table + ":" + tid);
     if (table === "users") delete state.users[tid];
     if (table === "subscriptions") delete state.subs[tid];
@@ -145,6 +145,10 @@ global.fetch = async (url, opt = {}) => {
     const since = u.searchParams.get("created_at");
     if (since) return ok(mine.filter(m => m.created_at >= since.slice(4)));
     return ok(mine.slice(-6).reverse());
+  }
+  if (table === "pary") {
+    if (method === "POST") { state.pary[body.telegram_id + "|" + body.slot] = body; return ok(null, 201); }
+    const row = state.pary[tid + "|" + eqv(u, "slot")]; return ok(row ? [row] : []);
   }
   if (table === "anketa") {
     if (method === "POST") { state.anketa[body.telegram_id] = body; return ok(null, 201); }
@@ -371,6 +375,22 @@ const noDash = s => assert.ok(!/[—–]/.test(s), "dash must be removed: " + s)
   r = await call(blizci, { ...bl, date: "04.05.1965" }); assert.equal(r.code, 200, "new date after 30 days");
   state.users[42].extra_slots = 1;
   r = await call(blizci, { ...bl, slot: 4, name: "Šéf", relation: "šéf", date: "10.10.1970" }); assert.equal(r.code, 200, "bought slot usable"); assert.equal(r.body.slots, 4);
+
+  // "Co je mezi Vámi": one text per pair, written again only when the date or the relation changes
+  const pary = require("../api/pary");
+  state.active = false; r = await call(pary, { initData: good, slot: 1 }); assert.equal(r.code, 402); state.active = true;
+  r = await call(pary, { initData: good, slot: 0 }); assert.equal(r.code, 400);
+  r = await call(pary, { initData: good, slot: 3 }); assert.equal(r.code, 404, "empty place");
+  before = state.claudeCalls.length;
+  r = await call(pary, { initData: good, slot: 1 }); assert.equal(r.code, 200, JSON.stringify(r));
+  assert.ok(r.body.text); noDash(r.body.text); assert.ok(Array.isArray(r.body.zones) && r.body.zones.length >= 3 && r.body.zones[0].n >= 1 && r.body.zones[0].name);
+  const pyc = state.claudeCalls.at(-1); assert.equal(pyc.model, "claude-sonnet-5-5");
+  assert.ok(pyc.messages[0].content.includes("Máma") && pyc.messages[0].content.includes("rodinný vztah") && pyc.messages[0].content.includes("Proč jste se potkali"), "person, kind of relation and Nina's pair texts in the prompt");
+  r = await call(pary, { initData: good, slot: 1 }); assert.equal(state.claudeCalls.length, before + 1, "cached per pair");
+  r = await call(blizci, { ...bl, name: "Maminka", relation: "jiný", date: "04.05.1965" }); assert.equal(r.code, 200);
+  r = await call(pary, { initData: good, slot: 1 }); assert.equal(state.claudeCalls.length, before + 2, "new relation, new text");
+  r = await call(blizci, { ...bl, relation: "matka", date: "04.05.1965" }); assert.equal(r.code, 200);
+  console.log("pary ok: paid only, Nina's pair texts, one text per pair");
   r = await call(guide, { initData: good, question: "Máma a já: proč se hádáme?" }); assert.ok(state.claudeCalls.at(-1).messages.at(-1).content.includes("Máma (matka"), "people in context");
   r = await call(spread, { initData: good, type: "vz", partnerDob: "04.05.1965" }); assert.ok(state.claudeCalls.at(-1).messages[0].content.includes("(Máma, matka)"), "partner recognised among people");
   state.usage = {};

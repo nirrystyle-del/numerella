@@ -1,6 +1,6 @@
 /** What the buttons do (data-act="name" calls actions.name(button)). */
 import { S, store, limits, limitTotal, profile, isActive, live } from "./state.js";
-import { SPREADS, DEEP_READING_URL, BOT_LINK, DEMO, LIVE_HOST } from "./config.js";
+import { SPREADS, DEEP_READING_URL, REL_READING_URL, BOT_LINK, DEMO, LIVE_HOST } from "./config.js";
 import { $, esc, paras, busy } from "./util.js";
 import { api, apiOpen, apiStream } from "./api.js";
 import { tarotText, minorText, isMinor, cardName, cardSrc, dayLines, today } from "./texts.js";
@@ -23,17 +23,19 @@ const stale = gen => gen !== S.gen;
 const toTop = () => { window.scrollTo({ top: 0 }); const h = document.querySelector("#screen h1"); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } };
 
 export const syncBack = () => showBack(Boolean(S.sub || S.pay || S.anketa));
+/** Remember the open place (tab, sub-page, period) so a reopened app returns there. */
+export const savePos = () => store.set("pos", { tab: S.tab, sub: S.sub, per: S.per, at: Date.now() });
 
 /** Open a sub-page of the current tab. */
 export function openPart(key) {
   haptic("light");
-  S.sub = key; S.blizciEdit = null; S.slotAsk = null; render(); toTop(); syncBack();
+  S.sub = key; S.blizciEdit = null; S.blizciOpen = null; S.slotAsk = null; render(); toTop(); syncBack(); savePos();
 }
 
 /** Switch the bottom tab. */
 export function openTab(tab) {
   S.tab = tab; S.sub = null; S.pay = false; S.anketa = false; S.slotAsk = null; syncBack();
-  store.set("tab", tab); render(); toTop();
+  store.set("tab", tab); render(); toTop(); savePos();
   haptic("sel");
 }
 
@@ -63,14 +65,15 @@ export const actions = {
   back() {
     if (S.pay) { S.pay = false; render(); syncBack(); return; }
     if (S.blizciEdit) { S.blizciEdit = null; render(); toTop(); return; }
+    if (S.blizciOpen) { S.blizciOpen = null; render(); toTop(); return; }
     if (S.anketa) { if (S.anketaAt != null) S.anketaAt = null; else S.anketa = false; render(); toTop(); syncBack(); return; }
-    S.sub = null; render(); toTop(); syncBack();
+    S.sub = null; render(); toTop(); syncBack(); savePos();
   },
 
   startOnboarding() { S.onboarding = "form"; render(); },
   finishReveal() { S.reveal = false; S.tab = "dnes"; render(); toTop(); },
   paywall() { S.pay = true; render(); toTop(); syncBack(); },
-  openProfile() { S.sub = "profil"; render(); toTop(); syncBack(); },
+  openProfile() { S.sub = "profil"; render(); toTop(); syncBack(); savePos(); },
   /** A card of the fan on Dnes: year or month opens the Měsíc tab on that period. */
   openPeriod(btn) { S.per = btn.dataset.period === "y" ? "y" : "m"; openTab("obdobi"); },
   deepReading() { openLink(DEEP_READING_URL); },
@@ -157,6 +160,24 @@ export const actions = {
 
   /* ----- blízcí ----- */
   blizciEdit(btn) { S.blizciEdit = Number(btn.dataset.slot); render(); toTop(); },
+  /** The person page: who they are and what the joint matrix says between you. */
+  blizciOpen(btn) { haptic("light"); S.blizciOpen = Number(btn.dataset.slot); S.blizciEdit = null; render(); toTop(); actions.paryLoad(btn); },
+  async paryLoad(btn) {
+    const slot = Number(btn.dataset.slot);
+    if (S.pary[slot] && (S.pary[slot].text || S.pary[slot].loading)) return;
+    S.pary[slot] = { loading: true }; render();
+    try {
+      if (live()) { const r = await api("/api/pary", { slot }); S.pary[slot] = { text: r.text, zones: r.zones || [] }; }
+      else { await new Promise(r => setTimeout(r, 700)); S.pary[slot] = { text: DEMO.pary, zones: DEMO.paryZones }; }
+    } catch (e) { S.pary[slot] = { error: e.message }; }
+    if (S.blizciOpen === slot) render();
+  },
+  /** "Zeptat se Numerelly na …": the chat opens with the question ready to edit. */
+  askAbout(btn) {
+    openTab("numerella");
+    const q = $("q"); if (q) { q.value = btn.dataset.ask || ""; q.focus(); q.setSelectionRange(q.value.length, q.value.length); }
+  },
+  relReading() { openLink(REL_READING_URL); },
   async blizciSave(btn) {
     const slot = Number(btn.dataset.slot), name = $("bn").value.trim(), date = $("bd").value.trim();
     const relation = (document.querySelector("[data-rel].on") || {}).dataset?.rel || "";
@@ -173,7 +194,8 @@ export const actions = {
         S.me.people = [...list, { slot, name, relation, date: formatDate(parsed), lockedUntil: new Date(Date.now() + 30 * 86400000).toISOString() }].sort((a, b) => a.slot - b.slot);
         store.set("demo-people", S.me.people);
       }
-      S.blizciEdit = null; haptic("ok"); render(); toTop();
+      S.blizciEdit = null; delete S.pary[slot]; haptic("ok"); render(); toTop();
+      if (S.blizciOpen === slot) actions.paryLoad(btn);
     } catch (e) { busy(btn, false); msg.textContent = e.message; }
   },
   async blizciRemove(btn) {
@@ -182,7 +204,7 @@ export const actions = {
     try {
       if (live()) { const r = await api("/api/blizci", { action: "remove", slot }); S.me.people = r.people; }
       else { S.me.people = (S.me.people || []).map(p => (p.slot === slot ? { ...p, name: "", relation: "jiný", date: "" } : p)); store.set("demo-people", S.me.people); }
-      S.blizciEdit = null; render(); toTop();
+      S.blizciEdit = null; S.blizciOpen = null; delete S.pary[slot]; render(); toTop();
     } catch (e) { busy(btn, false); $("bmsg").textContent = e.message; }
   },
   slotAsk(btn) { S.slotAsk = btn.dataset.kind; render(); },
@@ -448,7 +470,7 @@ export const actions = {
     busy(btn, true);
     try {
       if (live()) await api("/api/ucet", { action: "delete" });
-      ["session", "demo-profile", "demo-anketa", "demo-people", "demo-days", "demo-vzkazy", "tab"].forEach(k => store.remove(k));
+      ["session", "demo-profile", "demo-anketa", "demo-people", "demo-days", "demo-vzkazy", "tab", "pos"].forEach(k => store.remove(k));
       haptic("ok");
       location.replace(location.pathname + (live() ? "" : "?new=1"));
     } catch (e) { showError(e.message); busy(btn, false); }

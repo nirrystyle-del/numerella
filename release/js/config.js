@@ -9,6 +9,7 @@ export const PLANS = [
   { id: "m12", months: 12, label: "12 měsíců", price: "2 490 Kč", eur: "99 €", perMonth: "208 Kč měsíčně", off: 40 }
 ];
 export const DEEP_READING_URL = "https://www.maticeosudu.cz/rozbor";
+export const REL_READING_URL = "https://www.maticeosudu.cz/balicky";
 
 /** Bot link for the story widget (shown to Telegram Premium users). Fill in at launch, e.g. "https://t.me/numerella_bot". */
 export const BOT_LINK = "https://t.me/maticeosudu_bot";
@@ -103,6 +104,8 @@ export const DEMO = {
   reading: "V ukázce Numerella výklad nepíše. Otevřete aplikaci v Telegramu.",
   kolo: "V ukázce Numerella kolo nekomentuje.",
   vecer: "Tady Vám k dnešnímu zápisu napíšu dvě věty. V této ukázce ještě mlčím.",
+  paryZones: [{ key: "setkani", label: "Proč jste se potkali", n: 17, name: "Hvězda" }, { key: "komfort", label: "Kde je Vám spolu dobře", n: 12, name: "Viselec" }, { key: "chybi", label: "Co Vám v tom chybí", n: 5, name: "Hierofant" }, { key: "rada", label: "Co vztah drží", n: 5, name: "Hierofant" }],
+  pary: "Tady Vám o Vás dvou napíšu tři odstavce ze společné matice: co Vás svedlo dohromady, kde to mezi Vámi drhne a jeden krok na tento týden. V ukázce se na Vás dva ještě nedívám.",
   spojeni: "Ve spojení s Vaším rokem a měsícem Vám tady každé ráno řeknu, co dnešní den dělá uvnitř Vašeho období. V ukázce tuto větu ještě nepíšu.",
   dopis: "Milá Lucie,\n\ntady bude každou neděli večer Váš osobní dopis: co jsem ve Vašem týdnu zahlédla, co stojí za pozornost a které dny příštího týdne budou Vaše. V této ukázce ho ještě nepíšu.\n\nNumerella"
 };

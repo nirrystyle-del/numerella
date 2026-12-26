@@ -22,6 +22,7 @@ The cron skips negative ids (no bot to message).
 | `/api/blizci` | `{action: "save", slot, name, relation, date}` / `{action: "remove", slot}` | `{people, slots}`; 3 places, each keeps its birth date 30 days |
 | `/api/vecer` | `{note}` | `{day, energy, note, reply}`; subscribers get one reply per day |
 | `/api/dopis` | | `{ready, letter?, letters}`; the Sunday letter of the week on offer (from Sunday 18:00 Prague), written once |
+| `/api/pary` | `{slot}` | `{text, zones}`; "Co je mezi Vámi": three short paragraphs about the person and one close person from Nina's relationship texts for their joint matrix, plus four numbers with names; subscribers; written once per pair (both dates, relation, sex) and kept in `pary` |
 | `/api/spojeni` | | `{key, year, month, day, text}`; two sentences on how today's energy sits in the person's year and month; subscribers; written once per Prague day and triple of energies and shared (no personal data in it) |
 | `/api/checkout` | `{kind?, plan?}` | `{url}` Stripe Checkout for the subscription (409 when active); `plan` m1 / m3 / m6 / m12 picks the price (lib/plans.js), monthly when the plan has no price id; `kind: "slot"` / `"slot_remove"` changes the monthly add-on for one more close person and returns `{slots, extra}` |
 | `/api/customer-portal` | | `{url}` Stripe billing portal of the verified user |
@@ -76,7 +77,7 @@ reading. Refresh the copies by copying the generators' `data/*.js` and `calculat
 `sql/001_numerella.sql` (usage, messages, kolo), `002_profile.sql` (notify, comment, unique keys),
 `003_lockdown.sql` (row level security everywhere, anon locked out, atomic `bump_usage`, checks),
 `004_anketa.sql`, `005_blizci.sql` (close people, `users.extra_slots`), `006_dny.sql` (lived days,
-letters, evening/sunday bookkeeping), `007_spojeni.sql` (the shared day line), `008_nabidky.sql` (offers before cancelling), `009_vzkazy.sql` (Anketa pro blízké), `010_ucty.sql` (e-mail accounts and sign-in codes, `users.email`), `011_balicky.sql` (packs of extra questions). All are safe to re-run. The `users` and `subscriptions` tables
+letters, evening/sunday bookkeeping), `007_spojeni.sql` (the shared day line), `008_nabidky.sql` (offers before cancelling), `009_vzkazy.sql` (Anketa pro blízké), `010_ucty.sql` (e-mail accounts and sign-in codes, `users.email`), `011_balicky.sql` (packs of extra questions), `012_pary.sql` ("Co je mezi Vámi", one text per close person). All are safe to re-run. The `users` and `subscriptions` tables
 come from the site and keep their data.
 
 ## Cron

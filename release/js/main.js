@@ -9,7 +9,7 @@ import { $, esc, localDateKey } from "./util.js";
 import { setup, inTelegram, tg, viewportHeights } from "./telegram.js";
 import { loadMe } from "./api.js";
 import { OCTA } from "./components.js";
-import { actions, openTab } from "./actions.js";
+import { actions, openTab, syncBack } from "./actions.js";
 import { render } from "./render.js";
 
 /* Hide the bottom bar while the keyboard is open, so the chat box stays visible. */
@@ -96,6 +96,9 @@ async function boot() {
     startDemo();
   }
   render();
+  // the Telegram back button and the Sunday letter when the app reopens on a remembered sub-page (state.js)
+  if (S.sub || S.pay) syncBack();
+  if (S.sub === "dopis" && profile()) actions.dopisCheck();
   cleanOldChats();
   // outside Telegram the web version installs on the phone and opens offline (sw.js); Telegram's webview gets none of this
   if (!inTelegram() && "serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => null);

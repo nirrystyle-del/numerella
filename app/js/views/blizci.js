@@ -2,7 +2,7 @@
 import { S, isActive } from "../state.js";
 import { RELATIONS } from "../config.js";
 import { energyName } from "../texts.js";
-import { symbol, lockBox, backButton } from "../components.js";
+import { symbol, lockBox, backButton, numerella } from "../components.js";
 import { parseDate, matrix } from "../numerology.js";
 import { esc } from "../util.js";
 
@@ -24,6 +24,7 @@ export function viewBlizci(t) {
   if (!isActive()) return back + head + lockBox("Blízcí lidé a rozbor vztahů s nimi jsou v předplatném.");
 
   if (S.blizciEdit) return back + viewForm(S.blizciEdit, t);
+  if (S.blizciOpen) return back + viewPerson(S.blizciOpen, t);
 
   const all = S.me.people || [], sl = slots();
   const rows = [];
@@ -32,7 +33,7 @@ export function viewBlizci(t) {
     if (p && p.name) {
       const b = parseDate(p.date), pm = b ? matrix(b) : null;
       const shared = pm ? ["E", "A", "B", "C", "D"].filter(k => [t.mx.E, t.mx.A, t.mx.B, t.mx.C, t.mx.D].includes(pm[k])).map(k => pm[k]) : [];
-      rows.push(`<button class="bl-row" data-act="blizciEdit" data-slot="${slot}">${pm ? symbol(pm.E, "md") : ""}<div class="bl-t"><b>${esc(p.name)}</b><small>${esc(relationLabel(p.relation))} · ${esc(p.date)}</small>
+      rows.push(`<button class="bl-row" data-act="blizciOpen" data-slot="${slot}">${pm ? symbol(pm.E, "md") : ""}<div class="bl-t"><b>${esc(p.name)}</b><small>${esc(relationLabel(p.relation))} · ${esc(p.date)}</small>
         ${pm ? `<span class="bl-e">Mise duše ${pm.E}. ${esc(energyName(pm.E))}${shared.length ? ` · společné: ${[...new Set(shared)].join(", ")}` : ""}</span>` : ""}</div></button>`);
     } else {
       const days = lockedDays(p);
@@ -41,6 +42,26 @@ export function viewBlizci(t) {
   }
   const hint = people().length ? `<p class="note bl-hint">Zeptejte se Numerelly třeba: „${esc(people()[0].name)} a já: proč se pořád hádáme?“</p>` : "";
   return back + head + `<div class="bl-list">${rows.join("")}</div>${slotControls(all, sl)}${hint}`;
+}
+
+/** One close person: who they are, what the joint matrix says between you, and where to go from there. */
+function viewPerson(slot, t) {
+  const p = (S.me.people || []).find(x => x.slot === slot);
+  if (!p || !p.name) return viewForm(slot, t);
+  const b = parseDate(p.date), pm = b ? matrix(b) : null;
+  const st = S.pary[slot] || {};
+  const zones = (st.zones || []).map(z => `<div class="pz"><span class="pz-n">${z.n}</span><div><b>${esc(z.label)}</b><small>${esc(z.name || energyName(z.n))}</small></div></div>`).join("");
+  const body = st.loading ? `<div class="loading nm-loading">${numerella("zamysleni", "ld-fig")}<span>Numerella se dívá na Vás dva…</span></div>`
+    : st.error ? `<p class="err">${esc(st.error)}</p><div class="row center"><button class="btn ghost" data-act="paryLoad" data-slot="${slot}">Zkusit znovu</button></div>`
+    : st.text ? `<div class="pary-text">${st.text.split(/\n{2,}/).map(x => `<p>${esc(x.trim())}</p>`).join("")}</div>` : "";
+  const q = `${p.name} a já: co se mezi námi teď děje?`;
+  return `<div class="bl-person"><div class="part-head"><h1 class="hello">${esc(p.name)}</h1><p class="w-sub">${esc(relationLabel(p.relation))} · ${esc(p.date)}${pm ? ` · mise duše ${pm.E}. ${esc(energyName(pm.E))}` : ""}</p></div>
+    <div class="lbl pary-lbl">Co je mezi Vámi</div>
+    ${zones ? `<div class="pz-row">${zones}</div>` : ""}
+    ${body}
+    <div class="ideas pary-ideas"><button class="idea" data-act="askAbout" data-ask="${esc(q)}">Zeptat se Numerelly na Vás dva</button></div>
+    <p class="note pary-more">Tohle je pohled na jedno místo mezi Vámi. Celý Rozbor vztahů ze společné matice dělá Nina ručně. <button class="linkish inline" data-act="relReading">Rozbor vztahů ›</button></p>
+    <button class="linkish bl-edit" data-act="blizciEdit" data-slot="${slot}">Upravit jméno nebo datum ›</button></div>`;
 }
 
 /** Add or drop a monthly place; both ask once before the card on file is touched. */
