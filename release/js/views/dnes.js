@@ -6,10 +6,31 @@ import { AVATAR, ICONS, lockBox, backButton, matrixChart, symbol } from "../comp
 import { dayLook } from "../art.js";
 import { esc, paras, airy } from "../util.js";
 import { QUESTIONS, answeredCount } from "./anketa.js";
-import { dnesTeasers } from "./cesta.js";
+import { dnesTeasers, days, todayEntry, isEvening, letters } from "./cesta.js";
 import { people } from "./blizci.js";
-import { days } from "./cesta.js";
 import { journeyCard, introCard } from "../intro.js";
+
+/**
+ * One card under the day instead of a stack: the most useful thing for this moment, in this order.
+ * Return after days away, the first look at Dnes, a Sunday letter waiting, the evening line, the step of the first week, the questionnaire.
+ */
+function dnesCard(t) {
+  const last = store.get("lastopen"); store.set("lastopen", t.key);
+  const gap = last && last !== t.key ? Math.round((new Date(t.key) - new Date(last)) / 864e5) : 0;
+  if (gap >= 3 && !store.get("seen", {})["ret:" + t.key]) {
+    return `<div class="journey ret"><div class="lbl">Jste zpátky</div><p>Pár dní jste tu nebyli a nic se nestalo. Vaše matice je na místě, zápisy také, nic se neztratilo. Dnes začínáme odsud: ${t.dE}, ${esc(energyName(t.dE))}.</p><div class="row"><button class="linkish" data-act="introOk" data-key="ret:${t.key}">Rozumím ›</button></div></div>`;
+  }
+  const intro = introCard("dnes"); if (intro) return intro;
+  if (S.me.letterWeek && isActive() && !letters().some(l => l.week_key === S.me.letterWeek)) {
+    return `<div class="journey"><div class="lbl">Neděle</div><h2>Váš dopis je připravený</h2><p>O tomto týdnu, z Vašich večerů.</p><div class="row"><button class="btn ghost" data-act="openDopis">Přečíst dopis</button></div></div>`;
+  }
+  const entry = todayEntry(t);
+  if (isEvening(t) && !(entry && entry.note) && isActive()) {
+    return `<div class="journey"><div class="lbl">Večer</div><h2>Jak Vám dnes bylo?</h2><p>Jedna věta stačí. Z těchto vět roste Vaše cesta.</p><div class="row"><button class="btn ghost" data-act="openVecer">Napsat</button></div></div>`;
+  }
+  const j = journeyCard(days().length); if (j) return j;
+  return anketaCard("dnes");
+}
 
 export function viewDnes(t) {
   const d = t.dE, text = dayText(d);
@@ -20,11 +41,15 @@ export function viewDnes(t) {
   const dots = `<div class="dots" role="group" aria-label="Části dne">` +
     DAY_PARTS.map(([k, label]) => `<button class="dot" data-part="${k}" id="p-${k}"><i></i>${label}${lock}</button>`).join("") + `</div>`;
   const ask = isActive() ? `<button class="ask-quiet" data-act="openChat">Zeptat se Numerelly</button>` : "";
+  // where today's energy sits in this person's own matrix: one line, the tie between the day and the matrix
+  const zones = zonesWith(t.mx, d);
+  const more = zones.length === 2 ? " a na jednom dalším místě" : zones.length > 2 ? ` a na ${zones.length - 1} dalších místech` : "";
+  const inMx = zones.length ? `<button class="linkish inmx" data-part="matice">Dnes ${esc(zones[0].kde)}${more} Vaší matice&nbsp;›</button>` : "";
   // the first look at today: the number rises, the fan unfolds (once per day on this device)
   const fresh = store.get("dayseen") !== t.key; if (fresh) store.set("dayseen", t.key);
   const share = `<button class="share-q" data-act="shareOpen" aria-expanded="false" aria-controls="shareSheet">Sdílet energii dne</button><div class="share-sheet" id="shareSheet" hidden>
       <button class="idea" data-act="shareStory">Do příběhu v Telegramu</button><button class="idea" data-act="shareSave">Uložit obrázek pro Instagram</button></div>`;
-  return `<div class="dayb${fresh ? " fresh" : ""}"><div class="num">${d}</div><div class="nm">${esc(text.name)}</div><p class="t">${esc(message)}</p>${fan(t)}${dots}${introCard("dnes")}${journeyCard(days().length)}${anketaCard("dnes")}${dnesTeasers(t)}${ask}${share}</div>` +
+  return `<div class="dayb${fresh ? " fresh" : ""}"><div class="num">${d}</div><div class="nm">${esc(text.name)}</div><p class="t">${esc(message)}</p>${fan(t)}${inMx}${dots}${dnesCard(t)}${dnesTeasers(t)}${ask}${share}</div>` +
     (isActive() ? "" : `<div style="margin-top:34px">${lockBox("Části dne podle Vaší matice a rozhovor s Numerellou jsou v předplatném.")}</div>`);
 }
 

@@ -97,6 +97,8 @@ async function boot() {
   }
   render();
   cleanOldChats();
+  // outside Telegram the web version installs on the phone and opens offline (sw.js); Telegram's webview gets none of this
+  if (!inTelegram() && "serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => null);
   // back from Stripe Checkout outside Telegram
   if (q.get("platba") === "ok") $("screen").insertAdjacentHTML("afterbegin", `<p class="note" style="text-align:center;font-style:normal;color:var(--champagne)">Děkuji, platba proběhla. Numerella už na Vás čeká s celým dnem.</p>`);
   // opened from a Telegram message: ?open=vecer | dopis (also as the start parameter of a direct link)

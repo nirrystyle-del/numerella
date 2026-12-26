@@ -35,7 +35,7 @@ export function viewVecer(t) {
 }
 
 /* ---------- Moje cesta ---------- */
-export function viewCesta() {
+export function viewCesta(t) {
   const back = S.mode === "tg" ? "" : backButton();
   const list = days().filter(d => d.note || d.reply);
   const lived = new Set(days().map(d => Number(d.energy)));
@@ -43,11 +43,15 @@ export function viewCesta() {
     `<button class="mo ${lived.has(n) ? "on" : ""}" data-act="mosaicShow" data-n="${n}" aria-label="${n}. ${esc(energyName(n))}${lived.has(n) ? ", prožito" : ""}">${symbol(n)}</button>`).join("")}</div>
     <div class="counter">${lived.size} z 22 energií prožito s Numerellou</div><div class="mxcap mo-cap" id="moCap"></div>`;
   const letterTeaser = letters().length ? `<button class="linkish" data-act="openDopis">Nedělní dopisy ›</button>` : "";
+  // today's line from here too: write it in the evening, read it once it is there
+  const te = todayEntry(t);
+  const todayBtn = te && te.note ? `<button class="linkish" data-act="openVecer">Dnešní zápis ›</button>`
+    : isEvening(t) ? `<button class="btn ghost ce-today" data-act="openVecer">Zapsat dnešní večer</button>` : `<p class="counter">Večer se tu sejdeme: jedna věta o tom, jak Vám dnes bylo.</p>`;
   const rows = list.length
     ? list.map(d => `<div class="ce-day"><div class="ce-head">${symbol(d.energy, "sm")}<span class="lbl">${esc(dateLabel(d.day))} · ${d.energy}. ${esc(energyName(d.energy))}</span></div>
         ${d.note ? `<p class="ce-note">„${esc(d.note)}“</p>` : ""}${d.reply ? `<p class="ce-reply">${esc(d.reply)}</p>` : ""}</div>`).join("")
     : `<p class="w-sub ce-empty">Každý večer jedna věta o tom, jak Vám bylo. Za měsíc tu uvidíte sami sebe.</p>`;
-  return back + `<div class="part-head"><h1 class="hello">Moje cesta</h1></div>${mosaic}${letterTeaser}<div class="ce-list">${rows}</div>`;
+  return back + `<div class="part-head"><h1 class="hello">Moje cesta</h1></div>${mosaic}${todayBtn}${letterTeaser}<div class="ce-list">${rows}</div>`;
 }
 
 /* ---------- Nedělní dopis ---------- */
@@ -69,10 +73,8 @@ export function viewDopis() {
 export function dnesTeasers(t) {
   const out = [];
   const entry = todayEntry(t);
-  if (isEvening(t) || (entry && entry.note)) out.push(`<button class="linkish an-teaser" data-act="openVecer">${entry && entry.note ? "Dnešní zápis ›" : "Jak Vám dnes bylo? ›"}</button>`);
-  if (S.me.letterWeek && isActive()) {
-    const have = letters().some(l => l.week_key === S.me.letterWeek);
-    out.push(`<button class="linkish an-teaser" data-act="openDopis">${have ? "Nedělní dopis ›" : "Váš nedělní dopis je připravený ›"}</button>`);
-  }
+  // the invitations (evening line, a letter waiting) live in the one card under the day; here only what is already there
+  if (entry && entry.note) out.push(`<button class="linkish an-teaser" data-act="openVecer">Dnešní zápis ›</button>`);
+  if (S.me.letterWeek && isActive() && letters().some(l => l.week_key === S.me.letterWeek)) out.push(`<button class="linkish an-teaser" data-act="openDopis">Nedělní dopis ›</button>`);
   return out.join("");
 }

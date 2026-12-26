@@ -46,7 +46,7 @@
   /* Telegram gives the stable viewport height and safe areas as CSS variables */
   --vh: var(--tg-viewport-stable-height, 100svh);
   --safe-b: max(env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px));
-  --hero-h: min(560px, calc(var(--vh) * .62));
+  --hero-h: min(620px, calc(var(--vh) * .7));
 }
 
 /* ---------- 2. Base ---------- */
@@ -301,14 +301,14 @@ ul.plain { margin: 0; padding-left: 1.1em; }
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(11, 4, 7, .45) 0%, rgba(11, 4, 7, 0) 22%, rgba(11, 4, 7, 0) 48%, rgba(11, 4, 7, .82) 80%, var(--bg) 100%);
+  background: linear-gradient(180deg, rgba(11, 4, 7, .35) 0%, rgba(11, 4, 7, 0) 18%, rgba(11, 4, 7, 0) 56%, rgba(11, 4, 7, .72) 82%, var(--bg) 100%);
 }
 .hero-bg.look-sym { display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 42%, rgba(126, 32, 68, .55), rgba(11, 4, 7, 0) 62%); }
 .hero-bg.look-sym::after { display: none; }
 .hero-sym { width: min(62vw, 280px); height: auto; margin-top: -60px; filter: drop-shadow(0 0 28px rgba(233, 207, 159, .35)); animation: symglow 6s ease-in-out infinite; }
 
-.dayb { display: flex; flex-direction: column; align-items: center; padding-top: calc(var(--hero-h) - 150px); padding-bottom: 120px; text-align: center; }
-.dayb .num { font-family: var(--display); font-size: 4.2rem; line-height: 1; color: var(--cream); text-shadow: 0 2px 24px rgba(0, 0, 0, .6); }
+.dayb { display: flex; flex-direction: column; align-items: center; padding-top: calc(var(--hero-h) - 140px); padding-bottom: 120px; text-align: center; }
+.dayb .num { font-family: var(--display); font-size: 3.6rem; line-height: 1; color: var(--cream); text-shadow: 0 2px 24px rgba(0, 0, 0, .6); }
 .dayb .nm { margin-top: 8px; padding-left: .44em; font-size: .78rem; letter-spacing: .44em; text-transform: uppercase; color: var(--champagne); }
 .dayb .t { max-width: 30ch; margin: 26px 0 0; font-size: 1.32rem; font-weight: 300; line-height: 1.45; text-wrap: balance; }
 
@@ -814,3 +814,15 @@ body.public { background: var(--bg); }
 /* the answer being written: a soft caret at its end */
 @keyframes caret { 0%, 100% { opacity: .2; } 50% { opacity: 1; } }
 .msg-n .caret { display: inline-block; width: .5em; height: .9em; margin-left: 2px; vertical-align: -0.1em; border-radius: 2px; background: var(--champagne); animation: caret .9s ease-in-out infinite; }
+
+.journey.ret p { margin-bottom: 2px; }
+.dayb .inmx { margin: 14px auto 0; text-transform: none; letter-spacing: 0; font-size: .9rem; color: var(--champagne); }
+
+/* wide screens (web version on a computer): the phone column stays, the rest of the window is quiet */
+@media (min-width: 700px) {
+  body { background: radial-gradient(circle at 50% 0%, #2a0d18 0%, var(--bg) 60%); }
+  .app { box-shadow: 0 0 0 1px rgba(214, 179, 127, .12), 0 30px 80px rgba(0, 0, 0, .6); background: var(--bg); min-height: 100vh; }
+  .app > .hero-bg { width: 480px; }
+  .tabs .in { max-width: 480px; }
+}
+.ce-today { margin: 6px auto 0; }

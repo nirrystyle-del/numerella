@@ -24,11 +24,11 @@ const FLOWS = {
   blizci: ["", ["#t-matice", '[data-part="blizci"]']], blform: ["", ["#t-matice", '[data-part="blizci"]', ".bl-row"]],
   blsaved: ["", ["#t-matice", '[data-part="blizci"]', ".bl-row", ["fill", "#bn", "Máma"], '[data-rel="matka"]', ["fill", "#bd", "03.05.1965"], '[data-act="blizciSave"]']],
   cesta: ["", ["#t-matice", '[data-part="cesta"]']],
-  vdnes: ["", [], 20], vecer: ["", ['[data-act="openVecer"]'], 20],
-  vsaved: ["", ['[data-act="openVecer"]', ["fill", "#veNote", "Celý den v práci, večer jsem si zacvičila a je mi líp."], '[data-act="vecerSave"]'], 20],
-  vcesta: ["", ['[data-act="openVecer"]', ["fill", "#veNote", "Celý den v práci, večer jsem si zacvičila a je mi líp."], '[data-act="vecerSave"]', '[data-act="openCesta"]', ".mo.on"], 20],
-  dopis: ["", ['[data-act="openDopis"]', ["wait", 500]], 20],
-  fblizci: ["?free=1", ["#t-matice", '[data-part="blizci"]']], fvecer: ["?free=1", ['[data-act="openVecer"]'], 20]
+  vdnes: ["", [], 20], vecer: ["", ["#t-ja", '.ja-card[data-act="openCesta"]', '[data-act="openVecer"]'], 20],
+  vsaved: ["", ["#t-ja", '.ja-card[data-act="openCesta"]', '[data-act="openVecer"]', ["fill", "#veNote", "Celý den v práci, večer jsem si zacvičila a je mi líp."], '[data-act="vecerSave"]'], 20],
+  vcesta: ["", ["#t-ja", '.ja-card[data-act="openCesta"]', '[data-act="openVecer"]', ["fill", "#veNote", "Celý den v práci, večer jsem si zacvičila a je mi líp."], '[data-act="vecerSave"]', '[data-act="openCesta"]', ".mo.on"], 20],
+  dopis: ["", ["#t-ja", '.ja-card[data-act="openDopis"]', ["wait", 500]], 20],
+  fblizci: ["?free=1", ["#t-matice", '[data-part="blizci"]']], fvecer: ["?free=1", ["#t-ja", '.ja-card[data-act="openCesta"]'], 20]
 };
 const FIX = hour => `(() => { const T = new Date("2026-10-18T${String(hour).padStart(2, "0")}:00:00+02:00").getTime(); const R = Date;
   class D extends R { constructor(...a) { if (a.length) super(...a); else super(T); } static now() { return T; } }
@@ -42,7 +42,7 @@ const FIX = hour => `(() => { const T = new Date("2026-10-18T${String(hour).padS
       const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2 });
       await ctx.addInitScript(FIX(hour));
       await ctx.addInitScript(p => { window.localStorage.setItem("nm-demo-profile", p); }, PROFILE); // eslint-disable-line no-undef
-      const page = await ctx.newPage();
+      const page = await ctx.newPage(); page.setDefaultTimeout(8000);
       page.on("pageerror", e => errors.push(`${size}/${name}: ${e.message}`));
       await page.goto(BASE + query); await page.waitForTimeout(400);
       try {
