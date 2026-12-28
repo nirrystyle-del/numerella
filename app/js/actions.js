@@ -74,6 +74,13 @@ export const actions = {
   finishReveal() { S.reveal = false; S.tab = "dnes"; render(); toTop(); },
   paywall() { S.pay = true; render(); toTop(); syncBack(); },
   openProfile() { S.sub = "profil"; render(); toTop(); syncBack(); savePos(); },
+  openSprava() { S.sub = "sprava"; render(); toTop(); syncBack(); actions.spravaLoad(); },
+  async spravaLoad() {
+    S.sprava = { loading: true }; render();
+    try { S.sprava = live() ? await api("/api/admin", {}) : DEMO.sprava; }
+    catch (e) { S.sprava = { error: e.message }; }
+    if (S.sub === "sprava") render();
+  },
   /** A card of the fan on Dnes: year or month opens the Měsíc tab on that period. */
   openPeriod(btn) { S.per = btn.dataset.period === "y" ? "y" : "m"; openTab("obdobi"); },
   deepReading() { openLink(DEEP_READING_URL); },

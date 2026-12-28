@@ -1,6 +1,6 @@
 /* Numerella service worker: the app shell is cached so the web version opens at once and today's day works offline.
    API calls always go to the network. Pictures are cached as they are seen. The version is stamped by build_release.py. */
-const V = "202612261454";
+const V = "202612281252";
 const SHELL = `numerella-shell-${V}`, ART = "numerella-art";
 const SHELL_FILES = ["./", "./index.html", "./css/app.css", "./content.js", "./manifest.json",
   "./js/main.js", "./js/config.js", "./js/state.js", "./js/util.js", "./js/numerology.js", "./js/texts.js", "./js/components.js",

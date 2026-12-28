@@ -52,7 +52,7 @@ module.exports = async function handler(req, res) {
     const reading = await ask({
       system: data().system,
       messages: [{ role: "user", content: `${ctx.text}\n\n${task}` }],
-      model: MODELS.spread,
+      model: MODELS.spread, log: { tid, kind: "spread" },
       maxTokens: single ? 700 : 1300
     });
     const count = await db.bumpUsage(tid, kind);

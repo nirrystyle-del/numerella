@@ -57,7 +57,7 @@ function startDemo() {
   if (q.has("new")) { store.remove("demo-profile"); store.remove("demo-anketa"); }
   S.mode = "demo";
   S.me = {
-    user: null,
+    user: q.has("admin") ? { id: 0, first_name: "Nina", admin: true } : null,
     profile: q.has("new") ? null : store.get("demo-profile", DEMO_PROFILE),
     access: { active: !q.has("free"), managed: !q.has("free") },
     pack: { left: 0, until: null, questions: 15, days: 30, price: "50 Kč / 2 €", canBuy: true },

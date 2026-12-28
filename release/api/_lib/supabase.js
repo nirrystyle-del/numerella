@@ -135,6 +135,30 @@ async function getSpojeni(key) {
 }
 const saveSpojeni = (key, text) => upsert("spojeni", "key", { key, text, created_at: new Date().toISOString() });
 
+/* ---------- costs: one row per Claude call (sql/013) ---------- */
+const logCost = row => sb("naklady", { method: "POST", body: JSON.stringify(row), headers: { Prefer: "return=minimal" } });
+/** Token counts since `sinceIso`, summed per kind and model. */
+async function costsSince(sinceIso) {
+  const rows = await sb(`naklady?created_at=gte.${encodeURIComponent(sinceIso)}&select=kind,model,input_tokens,cache_read,cache_write,output_tokens&limit=20000`);
+  const out = {};
+  for (const r of rows || []) {
+    const k = `${r.kind}|${r.model}`;
+    const o = out[k] || (out[k] = { kind: r.kind, model: r.model, calls: 0, input: 0, cacheRead: 0, cacheWrite: 0, output: 0 });
+    o.calls++; o.input += Number(r.input_tokens || 0); o.cacheRead += Number(r.cache_read || 0); o.cacheWrite += Number(r.cache_write || 0); o.output += Number(r.output_tokens || 0);
+  }
+  return Object.values(out);
+}
+/** How many rows a table has that match `filter` (PostgREST count header, no rows transferred). */
+async function countRows(table, filter = "") {
+  const { url, key } = cfg();
+  const r = await fetch(`${url}/rest/v1/${table}?select=telegram_id${filter ? "&" + filter : ""}&limit=1`, {
+    headers: { apikey: key, Authorization: `Bearer ${key}`, Prefer: "count=exact", "Range-Unit": "items", Range: "0-0" }
+  });
+  const cr = r.headers.get("content-range") || "";
+  const m = /\/(\d+)$/.exec(cr);
+  return m ? Number(m[1]) : 0;
+}
+
 /* ---------- "Co je mezi Vámi": one text per close person (sql/012) ---------- */
 async function getPara(telegramId, slot) {
   const rows = await sb(`pary?telegram_id=eq.${q(telegramId)}&slot=eq.${Number(slot)}&select=pair_key,text,zones`);
@@ -216,6 +240,6 @@ module.exports = {
   getUsage, bumpUsage, recentMessages, messagesSince, saveMessage, purgeOldMessages,
   getAnketa, saveAnketa, getPeople, savePerson, patchPerson,
   getDays, getDay, getDaysBetween, touchDay, saveDay, getLetters, getLetter, saveLetter,
-  getSpojeni, saveSpojeni, getPara, savePara, countOffers, saveOffer,
+  getSpojeni, saveSpojeni, getPara, savePara, logCost, costsSince, countRows, countOffers, saveOffer,
   getVzkazy, getVzkazByToken, createVzkaz, patchVzkaz, answerVzkaz, deleteVzkaz
 };

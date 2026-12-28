@@ -25,11 +25,11 @@ function sign(user, token = process.env.TELEGRAM_BOT_TOKEN, authDate = Math.floo
 const state = {
   usage: {}, messages: [], active: true, claudeCalls: [], claudeReply: "Milá Lucie, dnešní energie — testovací odpověď v rozmezí 5–7 dní.",
   users: { 42: { telegram_id: 42, display_name: "Lucie", birth_day: 14, birth_month: 9, birth_year: 1992, sex: "z" } },
-  subs: {}, kolo: {}, anketa: {}, blizci: {}, pary: {}, dny: {}, dopisy: {}, spojeni: {}, nabidky: [], vzkazy: [], vzkazId: 0, stripeCalls: [], tgCalls: [], tgFail: {}, sbCalls: [],
+  subs: {}, kolo: {}, anketa: {}, blizci: {}, pary: {}, naklady: [], dny: {}, dopisy: {}, spojeni: {}, nabidky: [], vzkazy: [], vzkazId: 0, stripeCalls: [], tgCalls: [], tgFail: {}, sbCalls: [],
   stripeSubStatus: null, stripeSubTid: null, slotQty: 0, ucty: [], uctyId: 0, kody: {}, mails: [], deleted: [], packs: [], packId: 0
 };
 const eqv = (u, k) => { const v = u.searchParams.get(k); return v && v.startsWith("eq.") ? v.slice(3) : null; };
-const ok = (body, status = 200) => ({ ok: status < 400, status, json: async () => body, text: async () => JSON.stringify(body) });
+const ok = (body, status = 200, headers = {}) => ({ ok: status < 400, status, json: async () => body, text: async () => JSON.stringify(body), headers: { get: k => headers[k.toLowerCase()] || null } });
 
 global.fetch = async (url, opt = {}) => {
   const method = opt.method || "GET";
@@ -38,12 +38,12 @@ global.fetch = async (url, opt = {}) => {
     if (body.stream) {
       // the reply in three SSE pieces, a dash split across two of them
       const parts = state.claudeStreamParts || [state.claudeReply.slice(0, 12), state.claudeReply.slice(12, 30), state.claudeReply.slice(30)];
-      const sse = parts.map(t => `event: content_block_delta\ndata: ${JSON.stringify({ type: "content_block_delta", delta: { type: "text_delta", text: t } })}\n\n`).join("") + "event: message_stop\ndata: {\"type\":\"message_stop\"}\n\n";
+      const sse = `event: message_start\ndata: ${JSON.stringify({ type: "message_start", message: { usage: { input_tokens: 100, cache_read_input_tokens: 9000 } } })}\n\n` + parts.map(t => `event: content_block_delta\ndata: ${JSON.stringify({ type: "content_block_delta", delta: { type: "text_delta", text: t } })}\n\n`).join("") + `event: message_delta\ndata: ${JSON.stringify({ type: "message_delta", usage: { output_tokens: 70 } })}\n\n` + "event: message_stop\ndata: {\"type\":\"message_stop\"}\n\n";
       const enc = new TextEncoder(); let sent = false;
       const stream = new ReadableStream({ pull(c) { if (sent) { c.close(); return; } sent = true; c.enqueue(enc.encode(sse)); } });
       return { ok: true, status: 200, body: stream, json: async () => ({}) };
     }
-    return ok({ content: [{ type: "text", text: state.claudeReply }] });
+    return ok({ content: [{ type: "text", text: state.claudeReply }], usage: { input_tokens: 120, output_tokens: 80, cache_read_input_tokens: 9000, cache_creation_input_tokens: 0 } });
   }
   if (url.startsWith("https://api.stripe.com")) {
     const p = new URL(url).pathname.replace("/v1/", "");
@@ -65,7 +65,9 @@ global.fetch = async (url, opt = {}) => {
   }
   if (url.startsWith("https://api.resend.com")) {
     if (!opt.headers.Authorization.includes("re_test")) return ok({ message: "bad key" }, 401);
-    state.mails.push(JSON.parse(opt.body)); return ok({ id: "em_" + state.mails.length });
+    const mb = JSON.parse(opt.body); const mf = state.mailFail && state.mailFail[mb.to[0]];
+    if (mf) return ok({ message: "Invalid `to` field" }, mf);
+    state.mails.push(mb); return ok({ id: "em_" + state.mails.length });
   }
   if (url.startsWith("https://api.telegram.org")) {
     const b = JSON.parse(opt.body); state.tgCalls.push({ at: Date.now(), method: url.split("/").pop(), body: b });
@@ -74,6 +76,10 @@ global.fetch = async (url, opt = {}) => {
     return ok({ ok: true, result: { message_id: 1 } });
   }
   const u = new URL(url); const table = u.pathname.split("/").pop();
+  if ((opt.headers.Prefer || "").includes("count=exact")) {
+    const counts = { users: Object.values(state.users).length, subscriptions: Object.values(state.subs).filter(x => x.status === "active").length, dny: Object.values(state.dny).filter(x => x.note).length, dopisy: Object.keys(state.dopisy).length, messages: state.messages.length, balicky: state.packs.length };
+    return ok([], 200, { "content-range": `0-0/${counts[table] || 0}` });
+  }
   state.sbCalls.push({ table, method, url, body: opt.body });
   const tid = eqv(u, "telegram_id");
   const body = opt.body ? JSON.parse(opt.body) : null;
@@ -123,8 +129,10 @@ global.fetch = async (url, opt = {}) => {
     if (method === "PATCH") { if (state.users[tid]) Object.assign(state.users[tid], body); return ok(null, 204); }
     if (tid) return ok(state.users[tid] ? [state.users[tid]] : []);
     const limit = +u.searchParams.get("limit"), offset = +u.searchParams.get("offset");
-    const gt = (u.searchParams.get("telegram_id") || "").startsWith("gt.") ? Number(u.searchParams.get("telegram_id").slice(3)) : -Infinity;
-    const rows = Object.values(state.users).filter(x => x.birth_day && x.birth_month && x.notify !== false && Number(x.telegram_id) > gt).sort((a, b) => a.telegram_id - b.telegram_id);
+    const tf = u.searchParams.get("telegram_id") || "";
+    const gt = tf.startsWith("gt.") ? Number(tf.slice(3)) : -Infinity, lt = tf.startsWith("lt.") ? Number(tf.slice(3)) : Infinity;
+    const needMail = u.searchParams.get("email") === "not.is.null";
+    const rows = Object.values(state.users).filter(x => x.birth_day && x.birth_month && x.notify !== false && Number(x.telegram_id) > gt && Number(x.telegram_id) < lt && (!needMail || x.email)).sort((a, b) => a.telegram_id - b.telegram_id);
     return ok(rows.slice(offset, offset + limit));
   }
   if (table === "kolo") {
@@ -145,6 +153,11 @@ global.fetch = async (url, opt = {}) => {
     const since = u.searchParams.get("created_at");
     if (since) return ok(mine.filter(m => m.created_at >= since.slice(4)));
     return ok(mine.slice(-6).reverse());
+  }
+  if (table === "naklady") {
+    if (method === "POST") { state.naklady.push(body); return ok(null, 201); }
+    const since = (u.searchParams.get("created_at") || "").replace("gte.", "");
+    return ok(state.naklady.filter(r => !since || (r.created_at || new Date().toISOString()) >= since));
   }
   if (table === "pary") {
     if (method === "POST") { state.pary[body.telegram_id + "|" + body.slot] = body; return ok(null, 201); }
@@ -301,7 +314,7 @@ const noDash = s => assert.ok(!/[—–]/.test(s), "dash must be removed: " + s)
   const me = require("../api/me");
   r = await call(me, { initData: "bad" }); assert.equal(r.code, 401);
   r = await call(me, { initData: good }); assert.equal(r.code, 200, JSON.stringify(r));
-  assert.deepEqual(r.body.user, { id: 42, first_name: "Lucie", email: null, via: "tg" });
+  assert.deepEqual(r.body.user, { id: 42, first_name: "Lucie", email: null, via: "tg", admin: false });
   assert.deepEqual(r.body.profile, { name: "Lucie", date: "14.09.1992", sex: "z", notify: true, birthdateChangedAt: null });
   assert.equal(r.body.access.active, true); assert.equal(r.body.access.managed, false);
   assert.deepEqual(r.body.limits, { questions: 3, spreads: 3, single: 1, questionsLeft: 3, spreadsLeft: 3, singleLeft: 1 });
@@ -391,6 +404,20 @@ const noDash = s => assert.ok(!/[—–]/.test(s), "dash must be removed: " + s)
   r = await call(pary, { initData: good, slot: 1 }); assert.equal(state.claudeCalls.length, before + 2, "new relation, new text");
   r = await call(blizci, { ...bl, relation: "matka", date: "04.05.1965" }); assert.equal(r.code, 200);
   console.log("pary ok: paid only, Nina's pair texts, one text per pair");
+
+  // costs: every Claude call leaves a row; the overview is Nina's only
+  await new Promise(r => setTimeout(r, 20));
+  assert.ok(state.naklady.length >= 3, "cost rows logged: " + state.naklady.length);
+  const nk = state.naklady.find(r => r.kind === "pary"); assert.ok(nk && nk.model === "claude-sonnet-5-5" && nk.cache_read === 9000 && nk.output_tokens === 80, JSON.stringify(nk));
+  assert.ok(state.naklady.some(r => r.kind === "guide" && r.output_tokens === 70), "streamed call logged with its usage");
+  const admin = require("../api/admin");
+  r = await call(admin, { initData: good }); assert.equal(r.code, 403, "not an admin");
+  process.env.ADMIN_IDS = "42";
+  r = await call(admin, { initData: good }); assert.equal(r.code, 200, JSON.stringify(r));
+  assert.ok(r.body.users.total >= 1 && typeof r.body.subs.active === "number" && r.body.costs.week.lines.length >= 1 && r.body.costs.week.czk >= 0, JSON.stringify(r.body));
+  assert.ok(r.body.costs.week.lines.some(l => l.kind === "pary"));
+  delete process.env.ADMIN_IDS;
+  console.log("admin ok: token rows per call, overview for Nina only");
   r = await call(guide, { initData: good, question: "Máma a já: proč se hádáme?" }); assert.ok(state.claudeCalls.at(-1).messages.at(-1).content.includes("Máma (matka"), "people in context");
   r = await call(spread, { initData: good, type: "vz", partnerDob: "04.05.1965" }); assert.ok(state.claudeCalls.at(-1).messages[0].content.includes("(Máma, matka)"), "partner recognised among people");
   state.usage = {};
@@ -617,6 +644,23 @@ const noDash = s => assert.ok(!/[—–]/.test(s), "dash must be removed: " + s)
   r = await callReq(cron, cronReq("sunday")); assert.equal(r.body.sent, 0, "no notes in the week on offer yet");
   state.dny["42|x"] = { telegram_id: 42, day: dopis.letterWeek().to, energy: 5, note: "Neděle." }; state.users[42].sunday_sent_on = null;
   r = await callReq(cron, cronReq("sunday")); assert.equal(r.body.sent, 1); assert.ok(state.tgCalls[0].body.text.includes("nedělní dopis"));
+  // e-mail accounts get the same three moments as e-mails, only once a mail provider is configured
+  state.users[-5] = { telegram_id: -5, email: "eva@example.cz", birth_day: 6, birth_month: 6, birth_year: 1975, notify: true };
+  state.users[-6] = { telegram_id: -6, email: "bad@example.cz", birth_day: 7, birth_month: 7, birth_year: 1975, notify: true };
+  state.users[-7] = { telegram_id: -7, birth_day: 8, birth_month: 8, birth_year: 1975, notify: true };   // no address, never mailed
+  state.tgCalls = []; state.mails = [];
+  r = await callReq(cron, cronReq("morning")); assert.equal(r.body.mailed, 0, "no provider, no mail"); assert.equal(state.mails.length, 0);
+  process.env.RESEND_API_KEY = "re_test"; state.mailFail = { "bad@example.cz": 422 };
+  for (const id of [-5, -6, -7]) state.users[id].morning_sent_on = null;
+  r = await callReq(cron, cronReq("morning")); assert.equal(r.code, 200, JSON.stringify(r));
+  assert.equal(r.body.mailed, 1, JSON.stringify(r.body)); assert.equal(r.body.disabled, 1, "rejected address switched off"); assert.equal(state.users[-6].notify, false);
+  assert.equal(state.mails.length, 1); assert.equal(state.mails[0].to[0], "eva@example.cz"); assert.ok(/^Energie dne: \d+\. /.test(state.mails[0].subject)); assert.ok(state.mails[0].html.includes("Otevřít Numerellu")); noDash(state.mails[0].text);
+  assert.equal(state.tgCalls.length, 0, "no bot calls for e-mail accounts"); assert.equal(state.users[-5].morning_sent_on, today);
+  r = await callReq(cron, cronReq("morning")); assert.equal(r.body.mailed, 0, "no duplicate mail");
+  state.mails = []; state.users[-5].evening_sent_on = null;
+  r = await callReq(cron, cronReq("evening")); assert.equal(r.body.mailed, 1); assert.ok(state.mails[0].html.includes("?open=vecer"));
+  delete process.env.RESEND_API_KEY; delete state.mailFail; delete state.users[-5]; delete state.users[-6]; delete state.users[-7]; state.mails = [];
+  console.log("cron mail ok: e-mail accounts get the three moments once Resend is configured, rejected addresses switched off");
   // many users, budget: the run stops early and the next run resumes
   for (let i = 100; i < 1140; i++) state.users[i] = { telegram_id: i, birth_day: 5, birth_month: 5, birth_year: 1990, notify: true };
   state.tgCalls = [];

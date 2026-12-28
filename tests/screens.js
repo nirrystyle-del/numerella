@@ -23,6 +23,7 @@ const FLOWS = {
   anketa: ["", ["#t-matice", '[data-act="anketaOpen"]']], anketaQ: ["", ["#t-matice", '[data-act="anketaOpen"]', '[data-act="anketaStart"]']],
   blizci: ["", ["#t-matice", '[data-part="blizci"]']], blform: ["", ["#t-matice", '[data-part="blizci"]', ".bl-row"]],
   blsaved: ["", ["#t-matice", '[data-part="blizci"]', ".bl-row", ["fill", "#bn", "Máma"], '[data-rel="matka"]', ["fill", "#bd", "03.05.1965"], '[data-act="blizciSave"]']],
+  sprava: ["?admin=1", ["#t-ja", '.ja-card[data-act="openSprava"]', ["wait", 600]]],
   osoba: ["", ["#t-matice", '[data-part="blizci"]', ".bl-row", ["fill", "#bn", "Máma"], '[data-rel="matka"]', ["fill", "#bd", "03.05.1965"], '[data-act="blizciSave"]', '.bl-row[data-act="blizciOpen"]', ["wait", 1000]]],
   cesta: ["", ["#t-matice", '[data-part="cesta"]']],
   vdnes: ["", [], 20], vecer: ["", ["#t-ja", '.ja-card[data-act="openCesta"]', '[data-act="openVecer"]'], 20],

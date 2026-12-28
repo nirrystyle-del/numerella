@@ -51,7 +51,7 @@ module.exports = async function handler(req, res) {
       comment = await ask({
         system: data().system,
         messages: [{ role: "user", content: ctx.text + "\n\n## Úkol\nOkomentuj kolo rovnováhy podle pravidel pro kolo." }],
-        model: MODELS.kolo,
+        model: MODELS.kolo, log: { tid, kind: "kolo" },
         maxTokens: 700
       });
       await db.sb(`kolo?telegram_id=eq.${encodeURIComponent(tid)}&month_key=eq.${monthKey}`, {

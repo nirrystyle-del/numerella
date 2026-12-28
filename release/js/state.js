@@ -48,6 +48,7 @@ export const S = {
   blizciEdit: null, // slot being edited on the Blízcí page
   blizciOpen: null, // slot whose person page ("Co je mezi Vámi") is open
   pary: {},         // slot -> { loading } | { text, zones } | { error }
+  sprava: null,     // Nina's overview (views/sprava.js)
   slotAsk: null,    // "add" | "remove": confirmation before a monthly slot changes
   dopis: null,      // {loading} or the letter being shown
   vecerEditing: false,

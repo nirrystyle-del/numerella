@@ -49,7 +49,7 @@ module.exports = async function handler(req, res) {
       text = await ask({
         system: data().system,
         messages: [{ role: "user", content: prompt(fc) }],
-        model: MODELS.spojeni || MODELS.vecer,
+        model: MODELS.spojeni || MODELS.vecer, log: { tid, kind: "spojeni" },
         maxTokens: 220
       });
       await db.saveSpojeni(key, text);

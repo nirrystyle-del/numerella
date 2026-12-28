@@ -43,7 +43,7 @@ module.exports = async function handler(req, res) {
       res.setHeader("Cache-Control", "no-cache, no-transform");
       res.setHeader("X-Accel-Buffering", "no");
       try {
-        answer = await askStream({ system: data().system, messages, model: MODELS.guide, maxTokens: 900, onText: piece => res.write(`data: ${JSON.stringify({ t: piece })}\n\n`) });
+        answer = await askStream({ system: data().system, messages, model: MODELS.guide, maxTokens: 900, log: { tid, kind: "guide" }, onText: piece => res.write(`data: ${JSON.stringify({ t: piece })}\n\n`) });
       } catch (e) {
         console.error("guide stream", e.message);
         res.write(`data: ${JSON.stringify({ error: "Výklad se teď nepodařilo dokončit. Zkuste to prosím za chvíli." })}\n\n`);
@@ -51,7 +51,7 @@ module.exports = async function handler(req, res) {
       }
       if (!answer) { res.write(`data: ${JSON.stringify({ error: "Numerella teď neodpověděla. Zkuste to prosím znovu." })}\n\n`); return res.end(); }
     } else {
-      answer = await ask({ system: data().system, messages, model: MODELS.guide, maxTokens: 900 });
+      answer = await ask({ system: data().system, messages, model: MODELS.guide, maxTokens: 900, log: { tid, kind: "guide" } });
     }
     let packLeft = null, count = used;
     if (fromPack) packLeft = await packs.spendOne(tid); else count = await db.bumpUsage(tid, KIND.questions);

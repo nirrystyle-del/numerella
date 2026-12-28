@@ -840,3 +840,13 @@ body.public { background: var(--bg); }
 .pary-more { margin-top: 16px; }
 .bl-edit { margin-top: 18px; }
 .linkish.inline { display: inline; padding: 0; margin: 0; }
+
+/* Já → Správa */
+.sp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 18px; }
+.sp-tile { padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: rgba(255, 255, 255, .03); }
+.sp-tile b { display: block; font-family: var(--display); font-weight: 400; font-size: 1.7rem; color: var(--cream); line-height: 1.1; }
+.sp-tile small { font-size: .74rem; color: var(--muted); }
+.sp-tbl { width: 100%; border-collapse: collapse; margin-bottom: 18px; font-size: .86rem; }
+.sp-tbl th { text-align: left; font-weight: 500; font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding: 0 6px 6px 0; }
+.sp-tbl td { padding: 7px 6px 7px 0; border-top: 1px solid var(--line); }
+.sp-tbl td:nth-child(3), .sp-tbl td:nth-child(4), .sp-tbl th:nth-child(3), .sp-tbl th:nth-child(4) { text-align: right; padding-right: 0; }

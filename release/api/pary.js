@@ -86,7 +86,7 @@ module.exports = async function handler(req, res) {
     const text = await ask({
       system: data().system,
       messages: [{ role: "user", content: prompt(profile, person, shelves) }],
-      model: MODELS.spojeni,
+      model: MODELS.spojeni, log: { tid, kind: "pary" },
       maxTokens: 600
     });
     await db.savePara(tid, slot, { pair_key: key, text, zones });

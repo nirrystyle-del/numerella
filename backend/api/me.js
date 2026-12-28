@@ -4,6 +4,7 @@
 // Creates the users row on first visit and marks today as lived (energy mosaic).
 const { authed } = require("../lib/telegram");
 const db = require("../lib/supabase");
+const { isAdmin } = require("./admin");
 const plans = require("../lib/plans");
 const packs = require("../lib/packs");
 const V = require("../lib/vzkaz");
@@ -75,7 +76,7 @@ module.exports = async function handler(req, res) {
 
     const k = koloRows && koloRows[0];
     return res.status(200).json({
-      user: { id: user.id, first_name: user.first_name || "", email: user.email || null, via },
+      user: { id: user.id, first_name: user.first_name || "", email: user.email || null, via, admin: isAdmin(tid) },
       profile,
       access: { active, expiresAt: (sub && sub.expires_at) || null, managed: !!(sub && sub.stripe_customer_id) },
       limits: {

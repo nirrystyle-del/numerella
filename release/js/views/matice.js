@@ -62,6 +62,6 @@ export function profileForm(p, first) {
    <label for="pn">Jméno</label><input type="text" id="pn" maxlength="60" value="${esc(p.name || "")}" autocomplete="given-name">
    <label for="pd">Datum narození (DD.MM.RRRR)</label><input type="text" id="pd" inputmode="numeric" placeholder="14.09.1992" value="${esc(p.date || "")}">
    <div class="seg" role="group" aria-label="Pohlaví"><button data-sex="z" class="${p.sex !== "m" ? "on" : ""}" aria-pressed="${p.sex !== "m"}">Žena</button><button data-sex="m" class="${p.sex === "m" ? "on" : ""}" aria-pressed="${p.sex === "m"}">Muž</button></div>
-   ${first ? "" : `<label class="switch"><input type="checkbox" id="pnotify" ${p.notify !== false ? "checked" : ""}> Ranní zpráva s energií dne</label>`}
+   ${first ? "" : `<label class="switch"><input type="checkbox" id="pnotify" ${p.notify !== false ? "checked" : ""}> ${S.mode === "web" ? "Zprávy od Numerelly e-mailem: ráno energie dne, večer otázka, v neděli dopis" : "Zprávy od Numerelly: ráno energie dne, večer otázka, v neděli dopis"}</label>`}
    <button class="btn ${first ? "solid" : "ghost"}" data-act="saveProfile">${first ? "Spočítat moji matici" : "Uložit profil"}</button><span id="pmsg" class="note" aria-live="polite"></span></div>`;
 }
