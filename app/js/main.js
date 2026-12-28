@@ -103,7 +103,8 @@ async function boot() {
   // outside Telegram the web version installs on the phone and opens offline (sw.js); Telegram's webview gets none of this
   if (!inTelegram() && "serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => null);
   // back from Stripe Checkout outside Telegram
-  if (q.get("platba") === "ok") $("screen").insertAdjacentHTML("afterbegin", `<p class="note" style="text-align:center;font-style:normal;color:var(--champagne)">Děkuji, platba proběhla. Numerella už na Vás čeká s celým dnem.</p>`);
+  if (q.get("platba") === "ok" && q.get("dar")) { S.tab = "ja"; S.sub = "dar"; S.dar = null; render(); actions.darLoad(); $("screen").insertAdjacentHTML("afterbegin", `<p class="note" style="text-align:center;font-style:normal;color:var(--champagne)">Děkuji, dárek je zaplacený. Kód se objeví níže během chvilky, pak ho stačí poslat dál.</p>`); }
+  else if (q.get("platba") === "ok") $("screen").insertAdjacentHTML("afterbegin", `<p class="note" style="text-align:center;font-style:normal;color:var(--champagne)">Děkuji, platba proběhla. Numerella už na Vás čeká s celým dnem.</p>`);
   // opened from a Telegram message: ?open=vecer | dopis (also as the start parameter of a direct link)
   const open = new URLSearchParams(location.search).get("open") || (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || "";
   if (open === "vecer" && profile()) actions.openVecer();

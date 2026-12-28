@@ -7,6 +7,7 @@ const { stripe, verifySignature } = require("../lib/stripe");
 const { readRaw } = require("../lib/body");
 const slots = require("../lib/slots");
 const packs = require("../lib/packs");
+const gifts = require("../lib/gifts");
 
 const getSubscription = id => stripe(`subscriptions/${encodeURIComponent(id)}`, { method: "GET" });
 const telegramIdOf = sub => { const t = sub.metadata && sub.metadata.telegram_id; return t && /^-?\d+$/.test(String(t)) ? String(t) : null; };   // negative = e-mail account
@@ -57,6 +58,11 @@ async function processEvent(event) {
       if (obj.mode === "payment" && obj.metadata && obj.metadata.kind === "pack" && obj.payment_status === "paid") {
         const tid = telegramIdOf(obj);
         if (tid) await packs.credit(tid, obj.id);
+        break;
+      }
+      // a gift: one-off payment, one code per session
+      if (obj.mode === "payment" && obj.metadata && obj.metadata.kind === "gift" && obj.payment_status === "paid") {
+        await gifts.credit({ sessionId: obj.id, buyerId: telegramIdOf(obj), months: obj.metadata.months, currency: obj.currency, amount: obj.amount_total });
         break;
       }
       if (subId) await saveAccess(await getSubscription(subId));

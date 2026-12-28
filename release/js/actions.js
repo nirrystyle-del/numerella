@@ -2,7 +2,7 @@
 import { S, store, limits, limitTotal, profile, isActive, live } from "./state.js";
 import { SPREADS, DEEP_READING_URL, REL_READING_URL, BOT_LINK, DEMO, LIVE_HOST } from "./config.js";
 import { $, esc, paras, busy } from "./util.js";
-import { api, apiOpen, apiStream } from "./api.js";
+import { api, apiOpen, apiStream, loadMe } from "./api.js";
 import * as voice from "./voice.js";
 import { tarotText, minorText, isMinor, cardName, cardSrc, dayLines, today } from "./texts.js";
 import { accordion } from "./components.js";
@@ -75,6 +75,55 @@ export const actions = {
   finishReveal() { S.reveal = false; S.tab = "dnes"; render(); toTop(); },
   paywall() { S.pay = true; render(); toTop(); syncBack(); },
   openProfile() { S.sub = "profil"; render(); toTop(); syncBack(); savePos(); },
+  /* ----- gifts ----- */
+  openDar() { S.sub = "dar"; S.darRedeemed = ""; render(); toTop(); syncBack(); savePos(); if (!S.dar || !S.dar.options) actions.darLoad(); },
+  async darLoad() {
+    S.dar = { loading: true }; render();
+    try { S.dar = live() ? await api("/api/dar", { action: "list" }) : DEMO.dar; if (!S.darMonths && S.dar.options) S.darMonths = (S.dar.options.find(o => o.months === 3) || S.dar.options[0]).months; }
+    catch (e) { S.dar = { error: e.message }; }
+    if (S.sub === "dar") render();
+  },
+  darPick(btn) { S.darMonths = Number(btn.dataset.months); haptic("sel"); render(); },
+  darCur(btn) { S.darCur = btn.dataset.cur === "eur" ? "eur" : "czk"; render(); },
+  async darBuy(btn) {
+    if (!live()) { showError("V ukázce se dárek nekupuje. V aplikaci Vás tlačítko zavede k platbě a kód pak najdete tady."); return; }
+    busy(btn, true);
+    try { openLink((await api("/api/checkout", { kind: "gift", months: S.darMonths, currency: S.darCur })).url); } catch (e) { showError(e.message); }
+    busy(btn, false);
+  },
+  async darCopy(btn) {
+    try { await navigator.clipboard.writeText(btn.dataset.code); btn.textContent = "Zkopírováno"; haptic("ok"); } catch { showError(`Kód: ${btn.dataset.code}`); }
+  },
+  async darRedeem(btn) {
+    const inp = $("darCode"); const code = inp ? inp.value.trim() : "";
+    if (!code) { if (inp) inp.focus(); return; }
+    busy(btn, true);
+    try {
+      let r;
+      if (live()) { r = await api("/api/dar", { action: "redeem", code }); await loadMe(); }
+      else { await new Promise(res => setTimeout(res, 500)); r = { ok: true, months: 1 }; }
+      S.darRedeemed = `Hotovo, ${r.months === 1 ? "měsíc" : `${r.months} měsíce`} Numerelly jsou Vaše.`;
+      haptic("ok"); render(); toTop();
+    } catch (e) { busy(btn, false); showError(e.message); }
+  },
+
+  /* ----- my data ----- */
+  async exportData(btn) {
+    if (!live()) { S.exportMsg = "V ukázce není co stahovat. V aplikaci dostanete soubor se vším, co o Vás Numerella má."; render(); return; }
+    busy(btn, true); S.exportMsg = "";
+    try {
+      const r = await api("/api/export", {});
+      if (r.sent) S.exportMsg = "Soubor jsem Vám poslala do chatu s botem.";
+      else {
+        const blob = new Blob([JSON.stringify(r.data, null, 2)], { type: "application/json" });
+        const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `numerella-udaje-${new Date().toISOString().slice(0, 10)}.json`; a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+        S.exportMsg = "Soubor se stahuje.";
+      }
+    } catch (e) { S.exportMsg = e.message; }
+    render();
+  },
+
   openSprava() { S.sub = "sprava"; render(); toTop(); syncBack(); actions.spravaLoad(); },
   async spravaLoad() {
     S.sprava = { loading: true }; render();

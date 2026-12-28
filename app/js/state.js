@@ -49,6 +49,8 @@ export const S = {
   blizciOpen: null, // slot whose person page ("Co je mezi Vámi") is open
   pary: {},         // slot -> { loading } | { text, zones } | { error }
   sprava: null,     // Nina's overview (views/sprava.js)
+  dar: null, darMonths: null, darCur: "czk", darRedeemed: "", // gifts (views/dar.js)
+  exportMsg: "",
   slotAsk: null,    // "add" | "remove": confirmation before a monthly slot changes
   dopis: null,      // {loading} or the letter being shown
   vecerEditing: false,

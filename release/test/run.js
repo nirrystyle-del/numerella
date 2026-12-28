@@ -26,7 +26,7 @@ const state = {
   usage: {}, messages: [], active: true, claudeCalls: [], claudeReply: "Milá Lucie, dnešní energie — testovací odpověď v rozmezí 5–7 dní.",
   users: { 42: { telegram_id: 42, display_name: "Lucie", birth_day: 14, birth_month: 9, birth_year: 1992, sex: "z" } },
   subs: {}, kolo: {}, anketa: {}, blizci: {}, pary: {}, naklady: [], sttCalls: [], sttText: "Co mi dnes říká energie o práci?", dny: {}, dopisy: {}, spojeni: {}, nabidky: [], vzkazy: [], vzkazId: 0, stripeCalls: [], tgCalls: [], tgFail: {}, sbCalls: [],
-  stripeSubStatus: null, stripeSubTid: null, slotQty: 0, ucty: [], uctyId: 0, kody: {}, mails: [], deleted: [], packs: [], packId: 0
+  stripeSubStatus: null, stripeSubTid: null, slotQty: 0, ucty: [], uctyId: 0, kody: {}, mails: [], deleted: [], packs: [], packId: 0, dary: {}
 };
 const eqv = (u, k) => { const v = u.searchParams.get(k); return v && v.startsWith("eq.") ? v.slice(3) : null; };
 const ok = (body, status = 200, headers = {}) => ({ ok: status < 400, status, json: async () => body, text: async () => JSON.stringify(body), headers: { get: k => headers[k.toLowerCase()] || null } });
@@ -75,6 +75,7 @@ global.fetch = async (url, opt = {}) => {
     state.mails.push(mb); return ok({ id: "em_" + state.mails.length });
   }
   if (url.startsWith("https://api.telegram.org")) {
+    if (opt.body instanceof FormData) { const doc = opt.body.get("document"); state.tgCalls.push({ at: Date.now(), method: url.split("/").pop(), body: { chat_id: opt.body.get("chat_id"), document: doc && { name: doc.name, size: doc.size, type: doc.type }, caption: opt.body.get("caption") } }); return ok({ ok: true, result: { message_id: 2 } }); }
     const b = JSON.parse(opt.body); state.tgCalls.push({ at: Date.now(), method: url.split("/").pop(), body: b });
     const f = state.tgFail[b.chat_id];
     if (f) return ok({ ok: false, error_code: f, description: f === 403 ? "Forbidden: bot was blocked by the user" : "Bad Request: chat not found" }, f);
@@ -158,6 +159,12 @@ global.fetch = async (url, opt = {}) => {
     const since = u.searchParams.get("created_at");
     if (since) return ok(mine.filter(m => m.created_at >= since.slice(4)));
     return ok(mine.slice(-6).reverse());
+  }
+  if (table === "dary") {
+    const code = eqv(u, "code"), sess = eqv(u, "stripe_session"), buyer = eqv(u, "buyer_id");
+    if (method === "POST") { state.dary[body.code] = body; return ok(null, 201); }
+    if (method === "PATCH") { if (state.dary[code]) Object.assign(state.dary[code], body); return ok(null, 204); }
+    return ok(Object.values(state.dary).filter(g => (!code || g.code === code) && (!sess || g.stripe_session === sess) && (!buyer || String(g.buyer_id) === buyer)));
   }
   if (table === "naklady") {
     if (method === "POST") { state.naklady.push(body); return ok(null, 201); }
@@ -438,6 +445,7 @@ const noDash = s => assert.ok(!/[—–]/.test(s), "dash must be removed: " + s)
   r = await call(me, { initData: good }); assert.equal(r.body.voice, true);
   delete process.env.OPENAI_API_KEY;
   console.log("prepis ok: 503 without key, paid only, size limits, Czech transcription, voice flag in /api/me");
+
   r = await call(guide, { initData: good, question: "Máma a já: proč se hádáme?" }); assert.ok(state.claudeCalls.at(-1).messages.at(-1).content.includes("Máma (matka"), "people in context");
   r = await call(spread, { initData: good, type: "vz", partnerDob: "04.05.1965" }); assert.ok(state.claudeCalls.at(-1).messages[0].content.includes("(Máma, matka)"), "partner recognised among people");
   state.usage = {};
@@ -639,6 +647,50 @@ const noDash = s => assert.ok(!/[—–]/.test(s), "dash must be removed: " + s)
   r = await callReq(webhook, hookReq(negEvt, stripeSig(negEvt))); assert.ok(state.packs.some(p => p.telegram_id === -1), "e-mail accounts (negative id) are credited too");
   delete process.env.STRIPE_PACK_PRICE_ID; state.packs = []; state.usage = {};
   console.log("packs ok: offered at 429 only with a price, one-off checkout, credited once per session, spent after the daily three, expiry respected");
+  // ---------- gifts ----------
+  const dar = require("../api/dar");
+  r = await call(dar, { initData: good, action: "list" }); assert.equal(r.code, 200, JSON.stringify(r));
+  assert.deepEqual(r.body.options.map(o => [o.months, o.czk, o.eur]), [[1, "349 Kč", "14 €"], [3, "789 Kč", "32 €"]]); assert.deepEqual(r.body.bought, []);
+  r = await call(checkout, { initData: good, kind: "gift", months: 3, currency: "eur" }); assert.equal(r.code, 200, JSON.stringify(r));
+  let gc = state.stripeCalls.at(-1).params;
+  assert.equal(gc.mode, "payment"); assert.equal(gc["line_items[0][price_data][currency]"], "eur"); assert.equal(gc["line_items[0][price_data][unit_amount]"], "3200"); assert.equal(gc["metadata[kind]"], "gift"); assert.equal(gc["metadata[months]"], "3"); assert.ok(gc.success_url.includes("dar=1"));
+  r = await call(checkout, { initData: good, kind: "gift", months: 2 }); assert.equal(r.code, 400, "unknown length");
+  const giftEvt = JSON.stringify({ type: "checkout.session.completed", data: { object: { id: "cs_gift1", mode: "payment", payment_status: "paid", currency: "eur", amount_total: 3200, metadata: { telegram_id: "42", kind: "gift", months: "3" } } } });
+  r = await callReq(webhook, hookReq(giftEvt, stripeSig(giftEvt))); assert.equal(r.code, 200);
+  r = await callReq(webhook, hookReq(giftEvt, stripeSig(giftEvt))); assert.equal(Object.keys(state.dary).length, 1, "one code per session");
+  const gcode = Object.keys(state.dary)[0]; assert.ok(/^NUMA-[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(gcode), gcode); assert.equal(state.dary[gcode].months, 3); assert.equal(state.dary[gcode].buyer_id, 42);
+  r = await call(dar, { initData: good, action: "list" }); assert.equal(r.body.bought.length, 1); assert.equal(r.body.bought[0].code, gcode); assert.equal(r.body.bought[0].redeemed, false);
+  // the recipient (77) redeems it; lower-case and without dashes is fine
+  state.subs["77"] = { telegram_id: 77, status: "expired", expires_at: new Date(Date.now() - 864e5).toISOString() };
+  const other = sign({ id: 77, first_name: "Eva" });
+  r = await call(dar, { initData: other, action: "redeem", code: "xyz" }); assert.equal(r.code, 400, "unknown code");
+  r = await call(dar, { initData: other, action: "redeem", code: gcode.toLowerCase().replace(/-/g, "") }); assert.equal(r.code, 200, JSON.stringify(r));
+  assert.equal(r.body.months, 3); const exp = new Date(r.body.expiresAt); assert.ok(exp.getTime() > Date.now() + 85 * 864e5 && exp.getTime() < Date.now() + 95 * 864e5, "three months from now");
+  assert.equal(state.subs["77"].payment_provider, "gift"); assert.equal(state.subs["77"].status, "active"); assert.equal(state.dary[gcode].redeemed_by, 77);
+  r = await call(me, { initData: other }); assert.equal(r.body.access.active, true, "access after the gift");
+  r = await call(dar, { initData: other, action: "redeem", code: gcode }); assert.equal(r.code, 400); assert.ok(r.body.error.includes("už máte"));
+  r = await call(dar, { initData: good, action: "redeem", code: gcode }); assert.equal(r.code, 400); assert.ok(r.body.error.includes("někdo"));
+  r = await call(dar, { initData: good, action: "list" }); assert.equal(r.body.bought[0].redeemed, true);
+  // a second gift stacks on the remaining months; a renewing Stripe subscription cannot take one
+  const gift2 = JSON.stringify({ type: "checkout.session.completed", data: { object: { id: "cs_gift2", mode: "payment", payment_status: "paid", currency: "czk", amount_total: 34900, metadata: { telegram_id: "42", kind: "gift", months: "1" } } } });
+  await callReq(webhook, hookReq(gift2, stripeSig(gift2))); const g2 = Object.keys(state.dary).find(c => c !== gcode);
+  r = await call(dar, { initData: other, action: "redeem", code: g2 }); assert.equal(r.code, 200); assert.ok(new Date(r.body.expiresAt).getTime() > exp.getTime() + 27 * 864e5, "stacked after the first gift");
+  const gift3 = JSON.stringify({ type: "checkout.session.completed", data: { object: { id: "cs_gift3", mode: "payment", payment_status: "paid", currency: "czk", amount_total: 34900, metadata: { telegram_id: "42", kind: "gift", months: "1" } } } });
+  await callReq(webhook, hookReq(gift3, stripeSig(gift3))); const g3 = Object.keys(state.dary).find(c => c !== gcode && c !== g2);
+  state.subs["42"] = { telegram_id: 42, status: "active", subscription_status: "active", stripe_subscription_id: "sub_42", expires_at: new Date(Date.now() + 10 * 864e5).toISOString() }; state.subCancelAtEnd = false; state.stripeSubStatus = "active";
+  r = await call(dar, { initData: good, action: "redeem", code: g3 }); assert.equal(r.code, 400); assert.ok(r.body.error.includes("obnovuje"), r.body.error); assert.ok(!state.dary[g3].redeemed_by, "code kept for later");
+  state.subCancelAtEnd = true;
+  r = await call(dar, { initData: good, action: "redeem", code: g3 }); assert.equal(r.code, 200, JSON.stringify(r)); assert.ok(new Date(r.body.expiresAt).getTime() > Date.now() + 38 * 864e5, "added after the cancelled subscription runs out");
+  state.subCancelAtEnd = false; delete state.subs["42"]; delete state.subs["77"]; state.dary = {};
+  console.log("gifts ok: inline price checkout, one code per session, redeem stacks months, renewing Stripe subscription refused");
+
+  // ---------- my data ----------
+  const exportApi = require("../api/export");
+  state.tgCalls = [];
+  r = await call(exportApi, { initData: good }); assert.equal(r.code, 200, JSON.stringify(r)); assert.equal(r.body.sent, true);
+  const dc = state.tgCalls.at(-1); assert.equal(dc.method, "sendDocument"); assert.equal(dc.body.chat_id, "42"); assert.ok(dc.body.document.name.startsWith("numerella-udaje-")); assert.ok(dc.body.document.size > 50);
+  const data = await exportApi.collect("42"); assert.ok(data.users && data.users[0].first_name !== undefined || data.users, "users row"); assert.ok(!JSON.stringify(data).includes("stripe_customer_id"), "no Stripe ids in the file");
+  console.log("export ok: Telegram gets the file in the chat, Stripe ids left out");
 
   // ---------- cron ----------
   const cron = require("../api/cron-morning");

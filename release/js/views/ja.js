@@ -9,6 +9,7 @@ import { received, vzkazy } from "./vzkazy.js";
 import { viewKolo } from "./kolo.js";
 import { viewProfile } from "./matice.js";
 import { viewSprava } from "./sprava.js";
+import { viewDar } from "./dar.js";
 
 /** One card: title, a line that says where the person stands, a lock when the part is paid and not yet open. */
 function card(act, title, state, { locked = false, data = "" } = {}) {
@@ -20,6 +21,7 @@ export function viewJa(t) {
   if (S.sub === "kolo") return viewKolo(t);
   if (S.sub === "profil") return viewProfile();
   if (S.sub === "sprava") return viewSprava();
+  if (S.sub === "dar") return viewDar();
   const p = profile() || {}, paid = isActive();
   const done = answeredCount(), total = QUESTIONS.length;
   const entry = todayEntry(t), lived = days().filter(d => d.note).length, mail = letters().length;
@@ -37,6 +39,7 @@ export function viewJa(t) {
     ${card("openVzkazy", "Anketa pro blízké", received().length ? `${received().length} ${received().length === 1 ? "vzkaz" : received().length < 5 ? "vzkazy" : "vzkazů"} o Vás` : vzkazy().length ? "Odkaz čeká na odpověď" : "Co o Vás vidí blízcí", { locked: !paid })}
     ${card("openObdobi", "Měsíc a rok", `Měsíc ${t.mE} · rok ${t.yE}`)}
     ${card("openProfile", "Profil a předplatné", paid ? "Předplatné je aktivní" : `${PRICE} měsíčně`)}
+    ${card("openDar", "Darovat Numerellu", "Kód na měsíce pro někoho blízkého")}
     ${S.me && S.me.user && S.me.user.admin ? card("openSprava", "Správa", "Lidé, předplatné, náklady") : ""}
   </div>`;
 }

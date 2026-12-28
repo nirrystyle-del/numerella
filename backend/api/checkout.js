@@ -11,6 +11,7 @@ const slots = require("../lib/slots");
 const { FREE_SLOTS } = require("../lib/blizci");
 const plans = require("../lib/plans");
 const packs = require("../lib/packs");
+const gifts = require("../lib/gifts");
 
 async function slotChange(res, tid, kind) {
   if (!slots.slotPriceId()) return res.status(400).json({ error: "Další místa pro blízké zatím nejde přidat." });
@@ -54,6 +55,34 @@ async function packCheckout(res, tid, user, via) {
   return res.status(200).json({ url: session.url });
 }
 
+/** A gift: one payment with an inline price (no Stripe price to create), the webhook writes the code. */
+async function giftCheckout(res, tid, user, via, body) {
+  const months = Number(body.months) || 1;
+  const price = gifts.prices()[months];
+  if (!price) return res.status(400).json({ error: "Takovou délku dárku nenabízím." });
+  const currency = body.currency === "eur" ? "eur" : "czk";
+  const appUrl = (process.env.APP_URL || "").replace(/\/$/, "");
+  const sub = await db.getSubscription(tid);
+  const bot = process.env.BOT_LINK ? `&bot=${encodeURIComponent(process.env.BOT_LINK)}` : "";
+  const params = new URLSearchParams();
+  params.append("mode", "payment");
+  params.append("line_items[0][price_data][currency]", currency);
+  params.append("line_items[0][price_data][unit_amount]", String(price[currency]));
+  params.append("line_items[0][price_data][product_data][name]", `Numerella dárkem: ${price.label}`);
+  params.append("line_items[0][price_data][product_data][description]", "Dárkový kód na předplatné Numerelly. Po zaplacení ho najdete v aplikaci v části Já → Darovat Numerellu.");
+  params.append("line_items[0][quantity]", "1");
+  params.append("success_url", via === "email" ? `${appUrl}/?platba=ok&dar=1` : `${appUrl}/platba.html?stav=ok&dar=1${bot}`);
+  params.append("cancel_url", via === "email" ? `${appUrl}/?platba=zruseno` : `${appUrl}/platba.html?stav=zruseno${bot}`);
+  params.append("client_reference_id", tid);
+  params.append("metadata[telegram_id]", tid);
+  params.append("metadata[kind]", "gift");
+  params.append("metadata[months]", String(months));
+  if (sub && sub.stripe_customer_id) params.append("customer", sub.stripe_customer_id);
+  else if (via === "email" && user.email) params.append("customer_email", user.email);
+  const session = await stripe("checkout/sessions", { params });
+  return res.status(200).json({ url: session.url });
+}
+
 module.exports = async function handler(req, res) {
   try {
     const a = await authed(req, res); if (!a) return;
@@ -61,6 +90,7 @@ module.exports = async function handler(req, res) {
     const kind = body.kind || "subscription";
     if (kind === "slot" || kind === "slot_remove") return slotChange(res, tid, kind);
     if (kind === "pack") return packCheckout(res, tid, user, via);
+    if (kind === "gift") return giftCheckout(res, tid, user, via, body);
 
     const plan = plans.priceFor(body.plan);
     const priceId = plan.priceId;

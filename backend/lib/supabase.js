@@ -135,6 +135,14 @@ async function getSpojeni(key) {
 }
 const saveSpojeni = (key, text) => upsert("spojeni", "key", { key, text, created_at: new Date().toISOString() });
 
+/* ---------- gifts (sql/014) ---------- */
+async function getGift(code) { const r = await sb(`dary?code=eq.${encodeURIComponent(code)}&select=*`); return r && r[0] ? r[0] : null; }
+async function getGiftBySession(sessionId) { const r = await sb(`dary?stripe_session=eq.${encodeURIComponent(sessionId)}&select=code`); return r && r[0] ? r[0] : null; }
+const addGift = row => sb("dary", { method: "POST", body: JSON.stringify(row), headers: { Prefer: "return=minimal" } });
+const updateGift = (code, patch) => sb(`dary?code=eq.${encodeURIComponent(code)}`, { method: "PATCH", body: JSON.stringify(patch), headers: { Prefer: "return=minimal" } });
+/** Gifts a person bought, newest first, with whether each was redeemed. */
+const giftsBought = tid => sb(`dary?buyer_id=eq.${q(tid)}&select=code,months,redeemed_at,created_at&order=created_at.desc&limit=20`);
+
 /* ---------- costs: one row per Claude call (sql/013) ---------- */
 const logCost = row => sb("naklady", { method: "POST", body: JSON.stringify(row), headers: { Prefer: "return=minimal" } });
 /** Token counts since `sinceIso`, summed per kind and model. */
@@ -240,6 +248,6 @@ module.exports = {
   getUsage, bumpUsage, recentMessages, messagesSince, saveMessage, purgeOldMessages,
   getAnketa, saveAnketa, getPeople, savePerson, patchPerson,
   getDays, getDay, getDaysBetween, touchDay, saveDay, getLetters, getLetter, saveLetter,
-  getSpojeni, saveSpojeni, getPara, savePara, logCost, costsSince, countRows, countOffers, saveOffer,
+  getSpojeni, saveSpojeni, getPara, savePara, getGift, getGiftBySession, addGift, updateGift, giftsBought, logCost, costsSince, countRows, countOffers, saveOffer,
   getVzkazy, getVzkazByToken, createVzkaz, patchVzkaz, answerVzkaz, deleteVzkaz
 };

@@ -34,5 +34,6 @@ export function accountCard() {
   const del = d
     ? `<p class="part-body" style="margin-top:14px">Smažeme Váš profil, zápisy, dopisy, blízké, vzkazy i předplatné. Zpět to nejde. Opravdu?</p><button class="btn ghost danger" data-act="deleteAccount">Ano, smazat všechno</button><button class="linkish" data-act="deleteCancel">Nechat být</button>`
     : `<button class="linkish" data-act="deleteAsk">Smazat účet a všechna data ›</button>`;
-  return `<h2 class="sec-title">Účet</h2><div class="card">${who}${del}</div>`;
+  const ex = S.exportMsg ? `<p class="note" style="margin:6px 0 0;font-style:normal">${esc(S.exportMsg)}</p>` : "";
+  return `<h2 class="sec-title">Účet</h2><div class="card">${who}<button class="linkish" data-act="exportData">Stáhnout moje údaje ›</button>${ex}${del}</div>`;
 }

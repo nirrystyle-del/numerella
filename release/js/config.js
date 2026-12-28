@@ -104,6 +104,7 @@ export const DEMO = {
   reading: "V ukázce Numerella výklad nepíše. Otevřete aplikaci v Telegramu.",
   kolo: "V ukázce Numerella kolo nekomentuje.",
   vecer: "Tady Vám k dnešnímu zápisu napíšu dvě věty. V této ukázce ještě mlčím.",
+  dar: { options: [{ months: 1, label: "1 měsíc", czk: "349 Kč", eur: "14 €" }, { months: 3, label: "3 měsíce", czk: "789 Kč", eur: "32 €" }], bought: [{ code: "NUMA-K7PM-3RWQ", months: 3, redeemed: false }] },
   sprava: { at: "2026-12-28T12:00:00Z", users: { total: 212, email: 14, new7: 19, new30: 61 }, subs: { active: 87, perUserCzk30: 31 }, week: { questions: 412, spreads: 96, notes: 338, letters: 54, packs30: 9 },
     costs: { czkPerUsd: 23, estimated: true, week: { usd: 29.4, czk: 676, lines: [{ kind: "guide", model: "claude-sonnet-5-5", calls: 412, usd: 11.2 }, { kind: "spread", model: "claude-opus-5-5", calls: 96, usd: 9.8 }, { kind: "letter", model: "claude-opus-5-5", calls: 54, usd: 4.1 }, { kind: "vecer", model: "claude-sonnet-5-5", calls: 338, usd: 3.3 }, { kind: "kolo", model: "claude-sonnet-5-5", calls: 21, usd: 1 }] },
       month: { usd: 117, czk: 2691, lines: [{ kind: "guide", model: "claude-sonnet-5-5", calls: 1630, usd: 44 }, { kind: "spread", model: "claude-opus-5-5", calls: 380, usd: 39 }, { kind: "letter", model: "claude-opus-5-5", calls: 210, usd: 16 }, { kind: "vecer", model: "claude-sonnet-5-5", calls: 1290, usd: 13 }, { kind: "kolo", model: "claude-sonnet-5-5", calls: 80, usd: 5 }] } } },

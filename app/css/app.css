@@ -856,3 +856,13 @@ body.public { background: var(--bg); }
 .mic.rec { color: #1a0a10; background: var(--champagne); animation: micPulse 1.4s ease-in-out infinite; }
 .mic:disabled { opacity: .45; animation: none; }
 @keyframes micPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(233, 207, 159, .45); } 50% { box-shadow: 0 0 0 9px rgba(233, 207, 159, 0); } }
+
+/* gifts */
+.dar-seg { margin: 4px auto 14px; max-width: 180px; }
+.gift-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); font-size: .9rem; }
+.gift-row code { font-family: var(--display); font-size: 1.1rem; letter-spacing: .06em; color: var(--cream); }
+.gift-row span { color: var(--muted); flex: 1; font-size: .8rem; }
+.gift-row .linkish { margin: 0; padding: 0; }
+.dar-redeem { display: flex; gap: 12px; align-items: center; }
+.dar-redeem input { flex: 1; min-width: 0; }
+.dar-redeem .btn { flex: 0 0 auto; }
