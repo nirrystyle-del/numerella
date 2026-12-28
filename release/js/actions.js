@@ -3,6 +3,7 @@ import { S, store, limits, limitTotal, profile, isActive, live } from "./state.j
 import { SPREADS, DEEP_READING_URL, REL_READING_URL, BOT_LINK, DEMO, LIVE_HOST } from "./config.js";
 import { $, esc, paras, busy } from "./util.js";
 import { api, apiOpen, apiStream } from "./api.js";
+import * as voice from "./voice.js";
 import { tarotText, minorText, isMinor, cardName, cardSrc, dayLines, today } from "./texts.js";
 import { accordion } from "./components.js";
 import { parseDate, formatDate } from "./numerology.js";
@@ -185,6 +186,35 @@ export const actions = {
     const q = $("q"); if (q) { q.value = btn.dataset.ask || ""; q.focus(); q.setSelectionRange(q.value.length, q.value.length); }
   },
   relReading() { openLink(REL_READING_URL); },
+
+  /* ----- voice input: tap to record, tap to stop, the text lands in the composer ----- */
+  async voice(btn) {
+    const q = $("q"); if (!q) return;
+    if (voice.recording()) {
+      btn.classList.remove("rec"); btn.setAttribute("aria-label", "Nadiktovat"); btn.disabled = true; q.placeholder = "Přepisuji…";
+      try {
+        const r = await voice.stop();
+        if (!r) { q.placeholder = "Napište Numerelle…"; btn.disabled = false; return; }
+        if (r.seconds < 1) { q.placeholder = "Napište Numerelle…"; btn.disabled = false; return; }
+        let text = "";
+        if (live()) { const res = await api("/api/prepis", { audio: await voice.toBase64(r.blob), mime: r.mime }); text = res.text || ""; }
+        else { await new Promise(res => setTimeout(res, 900)); text = "Co mi dnes chce říct moje energie o práci?"; }
+        q.value = (q.value ? q.value.trimEnd() + " " : "") + text; q.focus();
+        q.setSelectionRange(q.value.length, q.value.length); q.dispatchEvent(new Event("input"));
+        q.placeholder = text ? "Napište Numerelle…" : "Nic jsem nezachytila, zkuste to znovu";
+      } catch (e) { q.placeholder = e.message || "Nahrávku se nepodařilo přepsat"; }
+      btn.disabled = false; haptic("light");
+      return;
+    }
+    if (!voice.supported()) { q.placeholder = "Tenhle prohlížeč neumí nahrávat, napište prosím."; return; }
+    try {
+      await voice.start({
+        onTick: s => { q.placeholder = `Nahrávám ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}…`; },
+        onLimit: () => actions.voice(btn)
+      });
+      btn.classList.add("rec"); btn.setAttribute("aria-label", "Zastavit nahrávání"); q.placeholder = "Nahrávám…"; haptic("light");
+    } catch { q.placeholder = "Bez přístupu k mikrofonu to nejde, napište prosím."; }
+  },
   async blizciSave(btn) {
     const slot = Number(btn.dataset.slot), name = $("bn").value.trim(), date = $("bd").value.trim();
     const relation = (document.querySelector("[data-rel].on") || {}).dataset?.rel || "";

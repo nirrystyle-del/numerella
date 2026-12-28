@@ -5,6 +5,7 @@
 const { authed } = require("./_lib/telegram");
 const db = require("./_lib/supabase");
 const { isAdmin } = require("./admin");
+const prepis = require("./prepis");
 const plans = require("./_lib/plans");
 const packs = require("./_lib/packs");
 const V = require("./_lib/vzkaz");
@@ -79,6 +80,7 @@ module.exports = async function handler(req, res) {
       user: { id: user.id, first_name: user.first_name || "", email: user.email || null, via, admin: isAdmin(tid) },
       profile,
       access: { active, expiresAt: (sub && sub.expires_at) || null, managed: !!(sub && sub.stripe_customer_id) },
+      voice: prepis.enabled(),
       limits: {
         questions: LIMITS.questions, spreads: LIMITS.spreads, single: LIMITS.single,
         questionsLeft: left("questions", qUsed), spreadsLeft: left("spreads", sUsed), singleLeft: left("single", oneUsed)

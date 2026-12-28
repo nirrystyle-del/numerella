@@ -25,7 +25,7 @@ function sign(user, token = process.env.TELEGRAM_BOT_TOKEN, authDate = Math.floo
 const state = {
   usage: {}, messages: [], active: true, claudeCalls: [], claudeReply: "Milá Lucie, dnešní energie — testovací odpověď v rozmezí 5–7 dní.",
   users: { 42: { telegram_id: 42, display_name: "Lucie", birth_day: 14, birth_month: 9, birth_year: 1992, sex: "z" } },
-  subs: {}, kolo: {}, anketa: {}, blizci: {}, pary: {}, naklady: [], dny: {}, dopisy: {}, spojeni: {}, nabidky: [], vzkazy: [], vzkazId: 0, stripeCalls: [], tgCalls: [], tgFail: {}, sbCalls: [],
+  subs: {}, kolo: {}, anketa: {}, blizci: {}, pary: {}, naklady: [], sttCalls: [], sttText: "Co mi dnes říká energie o práci?", dny: {}, dopisy: {}, spojeni: {}, nabidky: [], vzkazy: [], vzkazId: 0, stripeCalls: [], tgCalls: [], tgFail: {}, sbCalls: [],
   stripeSubStatus: null, stripeSubTid: null, slotQty: 0, ucty: [], uctyId: 0, kody: {}, mails: [], deleted: [], packs: [], packId: 0
 };
 const eqv = (u, k) => { const v = u.searchParams.get(k); return v && v.startsWith("eq.") ? v.slice(3) : null; };
@@ -44,6 +44,11 @@ global.fetch = async (url, opt = {}) => {
       return { ok: true, status: 200, body: stream, json: async () => ({}) };
     }
     return ok({ content: [{ type: "text", text: state.claudeReply }], usage: { input_tokens: 120, output_tokens: 80, cache_read_input_tokens: 9000, cache_creation_input_tokens: 0 } });
+  }
+  if (url.startsWith("https://api.openai.com/v1/audio/transcriptions")) {
+    if (!(opt.headers.Authorization || "").includes("sk-test")) return ok({ error: { message: "bad key" } }, 401);
+    const f = opt.body.get("file"); state.sttCalls.push({ model: opt.body.get("model"), lang: opt.body.get("language"), name: f && f.name, size: f && f.size, type: f && f.type });
+    return ok({ text: state.sttText });
   }
   if (url.startsWith("https://api.stripe.com")) {
     const p = new URL(url).pathname.replace("/v1/", "");
@@ -418,6 +423,21 @@ const noDash = s => assert.ok(!/[—–]/.test(s), "dash must be removed: " + s)
   assert.ok(r.body.costs.week.lines.some(l => l.kind === "pary"));
   delete process.env.ADMIN_IDS;
   console.log("admin ok: token rows per call, overview for Nina only");
+
+  // voice: the recording goes to the transcription model in Czech and comes back as text
+  const prepis = require("../api/prepis");
+  const audio = Buffer.alloc(4000, 1).toString("base64");
+  r = await call(prepis, { initData: good, audio, mime: "audio/webm" }); assert.equal(r.code, 503, "no OpenAI key yet");
+  process.env.OPENAI_API_KEY = "sk-test";
+  state.active = false; r = await call(prepis, { initData: good, audio, mime: "audio/webm" }); assert.equal(r.code, 402); state.active = true;
+  r = await call(prepis, { initData: good, audio: Buffer.alloc(100).toString("base64"), mime: "audio/webm" }); assert.equal(r.code, 400, "too short");
+  r = await call(prepis, { initData: good, audio: Buffer.alloc(3 * 1024 * 1024).toString("base64"), mime: "audio/mp4" }); assert.equal(r.code, 400, "too long");
+  r = await call(prepis, { initData: good, audio, mime: "audio/mp4;codecs=mp4a" }); assert.equal(r.code, 200, JSON.stringify(r));
+  assert.equal(r.body.text, state.sttText); const sc = state.sttCalls.at(-1);
+  assert.deepEqual([sc.model, sc.lang, sc.name, sc.size, sc.type], ["gpt-4o-mini-transcribe", "cs", "hlas.m4a", 4000, "audio/mp4"]);
+  r = await call(me, { initData: good }); assert.equal(r.body.voice, true);
+  delete process.env.OPENAI_API_KEY;
+  console.log("prepis ok: 503 without key, paid only, size limits, Czech transcription, voice flag in /api/me");
   r = await call(guide, { initData: good, question: "Máma a já: proč se hádáme?" }); assert.ok(state.claudeCalls.at(-1).messages.at(-1).content.includes("Máma (matka"), "people in context");
   r = await call(spread, { initData: good, type: "vz", partnerDob: "04.05.1965" }); assert.ok(state.claudeCalls.at(-1).messages[0].content.includes("(Máma, matka)"), "partner recognised among people");
   state.usage = {};

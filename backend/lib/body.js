@@ -11,7 +11,7 @@ function readRaw(req) {
     let size = 0;
     req.on("data", c => {
       size += c.length;
-      if (size > 1e6) { reject(new Error("Body too large")); req.destroy(); return; }
+      if (size > 4e6) { reject(new Error("Body too large")); req.destroy(); return; }
       chunks.push(Buffer.isBuffer(c) ? c : Buffer.from(c));
     });
     req.on("end", () => resolve(Buffer.concat(chunks).toString("utf8")));

@@ -23,6 +23,7 @@ The cron skips negative ids (no bot to message).
 | `/api/vecer` | `{note}` | `{day, energy, note, reply}`; subscribers get one reply per day |
 | `/api/dopis` | | `{ready, letter?, letters}`; the Sunday letter of the week on offer (from Sunday 18:00 Prague), written once |
 | `/api/pary` | `{slot}` | `{text, zones}`; "Co je mezi Vámi": three short paragraphs about the person and one close person from Nina's relationship texts for their joint matrix, plus four numbers with names; subscribers; written once per pair (both dates, relation, sex) and kept in `pary` |
+| `/api/prepis` | `{audio: base64, mime}` | `{text}`; voice input for the chat: up to ~60 s of audio transcribed in Czech by OpenAI (`OPENAI_API_KEY`, `STT_MODEL`, default `gpt-4o-mini-transcribe`); 503 without the key (the app then hides the microphone), subscribers only, nothing stored |
 | `/api/admin` | | Nina's overview for Já → Správa: people, active subscriptions, this week's activity, Claude cost per part and model (estimated from `naklady`); only ids in `ADMIN_IDS` (fallback `FREE_ACCESS_IDS`) |
 | `/api/spojeni` | | `{key, year, month, day, text}`; two sentences on how today's energy sits in the person's year and month; subscribers; written once per Prague day and triple of energies and shared (no personal data in it) |
 | `/api/checkout` | `{kind?, plan?}` | `{url}` Stripe Checkout for the subscription (409 when active); `plan` m1 / m3 / m6 / m12 picks the price (lib/plans.js), monthly when the plan has no price id; `kind: "slot"` / `"slot_remove"` changes the monthly add-on for one more close person and returns `{slots, extra}` |
@@ -49,6 +50,7 @@ Optional:
 - `BOT_LINK` (`https://t.me/maticeosudu_bot`): the button back to Telegram on the thank-you page.
 - `FREE_ACCESS_IDS` (`123,456`): Telegram ids with full access without paying (Nina, testers).
 - `ADMIN_IDS` (optional): who sees Já → Správa and may call `/api/admin`; without it the free-access ids. `CLAUDE_PRICES_JSON` (optional) overrides the USD-per-million-token prices used for the cost estimate, `CZK_PER_USD` (default 23) the rate.
+- `OPENAI_API_KEY` (optional): turns on voice input in the chat (`/api/prepis`), `STT_MODEL` picks the transcription model.
 - Cron e-mails: once `RESEND_API_KEY` is set, e-mail accounts get the morning energy, the evening question and the Sunday letter note as e-mails (2 per second); a rejected address switches that person's notifications off.
 - `STRIPE_SLOT_PRICE_ID`: recurring monthly price for one more close-person slot, added to the
   subscription as an item whose quantity is the number of extra slots. Without it the button is hidden.

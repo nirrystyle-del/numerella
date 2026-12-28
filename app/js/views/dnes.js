@@ -122,6 +122,9 @@ export function packLine() {
   return "";
 }
 
+/** The microphone shows when the server can transcribe (or in the demo) and the browser can record. */
+const voiceOn = () => Boolean((S.me && S.me.voice) || S.mode === "demo") && typeof MediaRecorder !== "undefined";
+
 function viewChat(t) {
   const p = profile(), log = chatLog(t);
   const pk = (S.me && S.me.pack) || {};
@@ -133,6 +136,6 @@ function viewChat(t) {
     <div id="ans" aria-live="polite"></div></div>
     ${log.length ? "" : `<div class="ideas">${[...CHAT_IDEAS, ...people().slice(0, 2).map(p => `${p.name} a já: co se mezi námi děje?`)].map(q => `<button class="idea" data-q="${esc(q)}">${esc(q)}</button>`).join("")}</div>`}
     ${anketaCard("chat")}
-    <div class="composer"><textarea id="q" maxlength="1500" rows="1" placeholder="${left > 0 ? "Napište Numerelle…" : "Další otázky zítra"}" ${off}></textarea><button class="send" data-act="ask" aria-label="Odeslat" ${off}>↑</button></div>
+    <div class="composer"><textarea id="q" maxlength="1500" rows="1" placeholder="${left > 0 ? "Napište Numerelle…" : "Další otázky zítra"}" ${off}></textarea>${voiceOn() && left > 0 ? `<button class="mic" data-act="voice" aria-label="Nadiktovat" title="Nadiktovat"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>` : ""}<button class="send" data-act="ask" aria-label="Odeslat" ${off}>↑</button></div>
     <div class="counter" id="qLeft" style="text-align:center">${limits().questionsLeft ?? limitTotal("questions")} ze ${limitTotal("questions")} dnes</div><div id="packBox">${packLine()}</div>`;
 }
